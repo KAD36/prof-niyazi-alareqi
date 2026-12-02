@@ -1,0 +1,287 @@
+---
+import { NAV_ITEMS, UI_STRINGS, getCanonicalPath, type Locale } from '../data/site';
+
+interface Props {
+  locale: Locale;
+  currentPath: string;
+  altUrl: string;
+}
+
+const { locale, currentPath, altUrl } = Astro.props;
+const cleanPath = getCanonicalPath(currentPath);
+const homeHref = locale === 'ar' ? '/ar' : '/';
+const switchLabel = UI_STRINGS.languageLabel[locale];
+const switchAria = UI_STRINGS.languageSwitchAria[locale];
+const menuLabel = UI_STRINGS.menuToggle[locale];
+const closeLabel = locale === 'ar' ? 'إغلاق' : 'Close';
+const navAriaLabel = UI_STRINGS.primaryNavAria[locale];
+const monogram = locale === 'ar' ? 'أ.د. نيازي العريقي' : 'Prof. Niyazi A. S. Al-Areqi';
+const monogramSub = locale === 'ar' ? 'قسم الكيمياء · جامعة تعز · JINR دوبنا' : 'Dept. of Chemistry · Taiz University · JINR Dubna';
+
+const isItemActive = (href: string) => {
+  const cleanHref = getCanonicalPath(href);
+  if (cleanHref === '/' || cleanHref === '/ar') return cleanPath === cleanHref;
+  return cleanPath === cleanHref || cleanPath.startsWith(`${cleanHref}/`);
+};
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="wordmark" href={homeHref}>
+      <span class="wordmark-name">{monogram}</span>
+      <span class="wordmark-dept">{monogramSub}</span>
+    </a>
+
+    <nav class="primary-nav" aria-label={navAriaLabel}>
+      {
+        NAV_ITEMS.map((item) => (
+          <a
+            class:list={['nav-item', { 'is-active': isItemActive(item.href[locale]) }]}
+            href={item.href[locale]}
+            aria-current={isItemActive(item.href[locale]) ? 'page' : undefined}
+          >
+            {item.label[locale]}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="header-actions">
+      <a
+        class="lang-btn"
+        href={altUrl}
+        hreflang={locale === 'ar' ? 'en' : 'ar'}
+        aria-label={switchAria}
+        data-astro-reload
+      >
+        {switchLabel}
+      </a>
+
+      <button
+        type="button"
+        class="menu-toggle-btn"
+        data-menu-toggle
+        aria-expanded="false"
+        aria-controls="mobile-nav-drawer"
+        data-menu-open-label={menuLabel}
+        data-menu-close-label={closeLabel}
+      >
+        {menuLabel}
+      </button>
+    </div>
+  </div>
+
+  <div id="mobile-nav-drawer" class="mobile-drawer" hidden>
+    <div class="container mobile-drawer-list">
+      {
+        NAV_ITEMS.map((item) => (
+          <a
+            class:list={['mobile-drawer-link', { 'is-active': isItemActive(item.href[locale]) }]}
+            href={item.href[locale]}
+            aria-current={isItemActive(item.href[locale]) ? 'page' : undefined}
+          >
+            {item.label[locale]}
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</header>
+
+<script is:inline>
+  (() => {
+    const setupMenu = () => {
+      const btn = document.querySelector('.menu-toggle-btn');
+      const drawer = document.getElementById('mobile-nav-drawer');
+      if (!btn || !drawer || btn.dataset.bound === 'true') return;
+      btn.dataset.bound = 'true';
+
+      const setOpen = (open) => {
+        btn.setAttribute('aria-expanded', String(open));
+        drawer.hidden = !open;
+        btn.textContent = open
+          ? btn.getAttribute('data-menu-close-label') || 'Close'
+          : btn.getAttribute('data-menu-open-label') || 'Menu';
+      };
+
+      btn.addEventListener('click', () => {
+        const isOpen = btn.getAttribute('aria-expanded') === 'true';
+        setOpen(!isOpen);
+      });
+
+      drawer.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', () => setOpen(false));
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') {
+          setOpen(false);
+          btn.focus();
+        }
+      });
+    };
+
+    setupMenu();
+    document.addEventListener('astro:page-load', setupMenu);
+  })();
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 200;
+    background-color: rgba(248, 246, 241, 0.96);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--rule-light);
+    color: var(--ink-1);
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: var(--header-height);
+  }
+
+  .wordmark {
+    display: grid;
+    gap: 0.08rem;
+    min-width: 0;
+    color: var(--ink-1);
+  }
+
+  .wordmark-name {
+    font-family: var(--font-display-en);
+    font-size: 1.04rem;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    white-space: nowrap;
+  }
+
+  html[lang='ar'] .wordmark-name {
+    font-family: var(--font-display-ar);
+    font-size: 1.06rem;
+    letter-spacing: 0;
+    font-weight: 700;
+  }
+
+  .wordmark-dept {
+    display: none;
+    font-size: 0.74rem;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  @media (min-width: 580px) {
+    .wordmark-dept {
+      display: block;
+    }
+  }
+
+  .primary-nav {
+    display: none;
+    align-items: center;
+    gap: 1.35rem;
+  }
+
+  .nav-item {
+    font-size: 0.91rem;
+    font-weight: 500;
+    color: var(--ink-2);
+    padding-block: 0.45rem;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: color var(--t-fast) ease, border-color var(--t-fast) ease;
+  }
+
+  .nav-item:hover {
+    color: var(--cobalt);
+  }
+
+  .nav-item.is-active {
+    color: var(--cobalt);
+    font-weight: 600;
+    border-bottom-color: var(--oxide);
+  }
+
+  .header-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-shrink: 0;
+  }
+
+  .lang-btn,
+  .menu-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 0.3rem 0.65rem;
+    border-radius: var(--radius-sharp);
+    border: 1px solid var(--rule-mid);
+    background-color: var(--paper-white);
+    color: var(--ink-1);
+    font-size: 0.83rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: border-color var(--t-fast) ease, background-color var(--t-fast) ease, color var(--t-fast) ease;
+  }
+
+  @media (min-width: 560px) {
+    .lang-btn,
+    .menu-toggle-btn {
+      padding: 0.32rem 0.8rem;
+      font-size: 0.85rem;
+    }
+  }
+
+  .lang-btn:hover,
+  .menu-toggle-btn:hover {
+    border-color: var(--cobalt);
+    background-color: var(--cobalt-soft);
+    color: var(--cobalt);
+  }
+
+  .mobile-drawer {
+    border-top: 1px solid var(--rule-light);
+    background-color: var(--paper-white);
+  }
+
+  .mobile-drawer-list {
+    display: grid;
+    padding-block: 0.85rem 1.25rem;
+  }
+
+  .mobile-drawer-link {
+    padding: 0.72rem 0.25rem;
+    font-size: 1rem;
+    font-weight: 500;
+    border-bottom: 1px solid var(--rule-light);
+    color: var(--ink-1);
+  }
+
+  .mobile-drawer-link:last-child {
+    border-bottom: 0;
+  }
+
+  .mobile-drawer-link.is-active {
+    color: var(--cobalt);
+    font-weight: 700;
+  }
+
+  @media (min-width: 1020px) {
+    .primary-nav {
+      display: flex;
+    }
+
+    .menu-toggle-btn {
+      display: none;
+    }
+  }
+</style>

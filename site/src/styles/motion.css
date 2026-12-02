@@ -1,0 +1,70 @@
+/* Restrained University Press Transitions — Immediate Content Visibility */
+::view-transition-old(root) {
+  animation: 140ms ease-out both vtFadeOut;
+}
+
+::view-transition-new(root) {
+  animation: 180ms ease-out both vtFadeIn;
+}
+
+@keyframes vtFadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vtFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.u-sweep {
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: color var(--t-fast) ease, border-bottom-color var(--t-fast) ease;
+}
+
+.u-sweep:hover,
+.u-sweep:focus-visible {
+  border-bottom-color: currentColor;
+}
+
+.monograph-spine-rail {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  width: 2px;
+  height: 100%;
+  background-color: var(--cobalt);
+  transform-origin: top center;
+}
+
+.read-progress-rail {
+  position: sticky;
+  top: var(--header-height);
+  z-index: 40;
+  height: 2px;
+  width: 100%;
+  background-color: var(--cobalt);
+  transform-origin: left center;
+}
+
+html[dir='rtl'] .read-progress-rail {
+  transform-origin: right center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root),
+  .u-sweep {
+    animation: none !important;
+    transition: none !important;
+  }
+}

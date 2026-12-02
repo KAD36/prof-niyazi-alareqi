@@ -1,0 +1,19 @@
+---
+import ProjectDetailView from '../../views/ProjectDetailView.astro';
+import { RESEARCH_LINES, type ResearchLine } from '../../data/researchLines';
+
+export function getStaticPaths() {
+  return RESEARCH_LINES.map((line) => ({
+    params: { slug: line.slug },
+    props: { line },
+  }));
+}
+
+interface Props {
+  line: ResearchLine;
+}
+
+const { line } = Astro.props;
+---
+
+<ProjectDetailView locale="en" line={line} />

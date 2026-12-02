@@ -1,0 +1,635 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import MolecularStage from '../components/MolecularStage.astro';
+import {
+  IDENTITY,
+  SITE_ORIGIN,
+  VERIFIED_METRICS,
+  VERIFIED_PROFILES,
+  type Locale,
+} from '../data/site';
+import { RESEARCH_LINES } from '../data/researchLines';
+import { JOURNAL_ARTICLES, PUB_STATUS_LABELS } from '../data/publications';
+import { ACADEMIC_BOOKS } from '../data/booksAndConferences';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isAr = locale === 'ar';
+const prefix = isAr ? '/ar' : '';
+const currentPath = isAr ? '/ar' : '/';
+
+const meta = {
+  en: {
+    title: `${IDENTITY.shortName.en} — Physical Chemistry, Taiz University & JINR`,
+    description:
+      'Academic webpage of Prof. Niyazi A. S. Al-Areqi (Full Professor of Physical Chemistry, Taiz University; Senior Research Scientist, FLNR/JINR Dubna): Aurivillius BIMEVOX solid electrolytes, photocatalysis, heavy-ion tracks, DFT, 77 articles, and 13 books.',
+  },
+  ar: {
+    title: `${IDENTITY.shortName.ar} — أستاذ الكيمياء الفيزيائية بجامعة تعز وJINR`,
+    description:
+      'الصفحة الأكاديمية للأستاذ الدكتور نيازي عبد المولى سالم العريقي: أستاذ الكيمياء الفيزيائية بجامعة تعز وعالم بحثي في مختبر التفاعلات النووية JINR بدوبنا — 77 بحثاً محكّماً و13 كتاباً جامعياً.',
+  },
+}[locale];
+
+const heroCopy = isAr
+  ? {
+      subtitle:
+        'أستاذ الكيمياء الفيزيائية (كيمياء وفيزياء المواد) · جامعة تعز — باحث في مختبر التفاعلات النووية (JINR، دوبنا) — عميد مركز السعيد للبحث العلمي',
+      bio:
+        'تتركز أبحاثي منذ أكثر من خمسة وعشرين عاماً على تخليق موصلات الأكسيد الطبقية BIMEVOX وتثبيت أطوارها البلورية لخلايا الوقود الصلبة متوسطة الحرارة (IT-SOFCs)، وتحفيز الفانادات تحت الضوء المرئي، ودراسة المسارات الإشعاعية بالأيونات الثقيلة السريعة في JINR، والنمذجة الكمومية DFT للتفاعلات الدوائية–البروتينية والتحاليل الطيفية.',
+      primaryCta: 'الأبحاث المنشورة (77)',
+      secondaryCta: 'المحاور البحثية',
+    }
+  : {
+      subtitle:
+        'Full Professor of Physical Chemistry (Materials Chemistry & Physics) · Taiz University — Senior Research Scientist, FLNR / JINR (Dubna, Russia) — Dean, Al-Saeed Center for Scientific Research',
+      bio:
+        'For over twenty-five years my laboratory and international collaborations have focused on aliovalent phase stabilization and AC impedance of Aurivillius BIMEVOX oxide-ion conductors for IT-SOFCs, visible-light vanadate photocatalysis, swift heavy-ion latent tracks at JINR Dubna, DFT drug–albumin binding models, and electroanalytical pharmaceutical assays.',
+      primaryCta: 'Publications (77)',
+      secondaryCta: 'Research Programs',
+    };
+
+const factsRow = isAr
+  ? [
+      { label: 'جامعة تعز', value: 'أستاذ الكيمياء الفيزيائية (2022) وعميد دائرة المعامل' },
+      { label: 'JINR دوبنا', value: 'عالم بحثي كبير في مختبر التفاعلات النووية (منذ 2023)' },
+      { label: 'جامعة السعيد', value: 'عميد مركز البحث العلمي ومدير دار النشر (2026)' },
+      { label: 'الإنتاج العلمي', value: '77 بحثاً محكّماً · 13 كتاباً ودليلاً · 40 ورقة مؤتمرات' },
+    ]
+  : [
+      { label: 'Taiz University', value: 'Full Professor (2022) & Dean of Laboratories' },
+      { label: 'FLNR / JINR Dubna', value: 'Senior Research Scientist (Nuclear Reactions, 2023–)' },
+      { label: 'Al-Saeed University', value: 'Dean of Scientific Research & Publishing House (2026–)' },
+      { label: 'Scholarly Output', value: '77 Journal Articles · 13 Books · 40 Conf. Papers' },
+    ];
+
+const sectionCopy = isAr
+  ? {
+      programsHeading: 'المحاور البحثية الرئيسية',
+      programLink: 'تفاصيل المحور',
+      papersHeading: 'أحدث الأبحاث المنشورة (2023–2026)',
+      papersAll: 'استعراض السجل الكامل (77 بحثاً)',
+      sidebarBooksHeading: 'الكتب والأدلة الجامعية (13)',
+      sidebarBooksText:
+        'تضم 13 كتاباً ودليلاً عملياً باللغتين العربية والإنجليزية في الكيمياء الفيزيائية والكيمياء الكهربائية (منها ترجمة كتاب فيليب ريجر) والكيمياء الدوائية والهندسة الكيميائية.',
+      sidebarBooksCta: 'قائمة الكتب الـ 13',
+      sidebarMetricsHeading: 'المؤشرات القياسية الموثّقة',
+      sidebarProfilesHeading: 'قواعد البيانات والملفات البحثية',
+      contactHeading: 'الإشراف الأكاديمي والتواصل العلمي',
+      contactText:
+        'لاستفسارات الإشراف على رسائل الماجستير والدكتوراه، والتعاون البحثي في قياسات الحالة الصلبة والتشعيع النووي، ودعوات التحكيم ومناقشة الأطروحات.',
+      contactCta: 'بيانات التواصل والإرشادات',
+      careerCta: 'المسيرة الأكاديمية والتدريس',
+    }
+  : {
+      programsHeading: 'Core Research Programs',
+      programLink: 'View program',
+      papersHeading: 'Recent Peer-Reviewed Publications (2023–2026)',
+      papersAll: 'Complete 77-article bibliography',
+      sidebarBooksHeading: 'Textbooks & Laboratory Manuals (13)',
+      sidebarBooksText:
+        'Includes two English Physical Chemistry textbooks published with Sukhoi State Technical University of Gomel (2026) and seven Arabic textbooks & laboratory manuals—highlighted by an authorized translation of Philip H. Rieger’s Electrochemistry.',
+      sidebarBooksCta: 'View all 13 editions',
+      sidebarMetricsHeading: 'Verified Citation Metrics',
+      sidebarProfilesHeading: 'External Research Profiles',
+      contactHeading: 'Graduate Supervision & Academic Inquiries',
+      contactText:
+        'Prospective M.Sc. and Ph.D. candidates, visiting collaborators in solid-state characterization or heavy-ion irradiation, and editorial or thesis examination invitations may correspond directly by institutional email.',
+      contactCta: 'Contact & Supervision Guide',
+      careerCta: 'Academic Career & Teaching',
+    };
+
+const romanNumerals = ['I', 'II', 'III', 'IV'];
+const lineFormulas = ['Bi₄V₂O₁₁₋δ', 'BiFeVOx·y / SHI', 'DFT · Cefepime–HSA', 'HDPE / PANI / γ-Ray'];
+const featuredPapers = JOURNAL_ARTICLES.filter((p) => Boolean(p.doi)).slice(0, 6);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: meta.title,
+  description: meta.description,
+  url: new URL(currentPath, SITE_ORIGIN).toString(),
+  inLanguage: locale,
+};
+---
+
+<BaseLayout
+  locale={locale}
+  title={meta.title}
+  description={meta.description}
+  currentPath={currentPath}
+  schemaExtras={[jsonLd]}
+>
+  <!-- FACULTY HEADER HERO -->
+  <section class="faculty-hero band-vellum">
+    <div class="container hero-layout">
+      <div class="hero-identity stack-md">
+        <div class="identity-top">
+          <figure class="faculty-portrait">
+            <img
+              src={IDENTITY.portrait}
+              alt={IDENTITY.portraitAlt[locale]}
+              width="138"
+              height="170"
+              loading="eager"
+              decoding="async"
+            />
+          </figure>
+
+          <div class="identity-text stack-xs">
+            <h1 class="h1-faculty">{IDENTITY.fullName[locale]}</h1>
+            <p class="faculty-rank">{heroCopy.subtitle}</p>
+            <p class="faculty-ids mono-value">
+              ORCID <a href="https://orcid.org/0000-0003-0269-4619" target="_blank" rel="noopener noreferrer">0000-0003-0269-4619</a> · Scopus <a href="https://www.scopus.com/authid/detail.uri?authorId=25225132400" target="_blank" rel="noopener noreferrer">25225132400</a>
+            </p>
+          </div>
+        </div>
+
+        <p class="faculty-bio prose">{heroCopy.bio}</p>
+
+        <div class="hero-actions">
+          <a href={`${prefix}/research`} class="btn btn--cobalt">{heroCopy.primaryCta}</a>
+          <a href={`${prefix}/projects`} class="editorial-link">{heroCopy.secondaryCta}</a>
+        </div>
+      </div>
+
+      <div class="hero-crystal-col">
+        <MolecularStage locale={locale} />
+      </div>
+    </div>
+
+    <div class="container">
+      <dl class="appointments-strip">
+        {
+          factsRow.map((f) => (
+            <div class="fact-cell">
+              <dt>{f.label}</dt>
+              <dd>{f.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <!-- RESEARCH PROGRAMS RULED TABLE -->
+  <section class="band-white chapter-rule-top section-pad">
+    <div class="container stack-md">
+      <h2 class="h2-section">{sectionCopy.programsHeading}</h2>
+
+      <ol class="programs-table">
+        {
+          RESEARCH_LINES.map((line, idx) => (
+            <li class="program-row">
+              <div class="prog-num">
+                <span class="roman-idx">{romanNumerals[idx]}</span>
+                <span class="formula-code mono-value"><bdi dir="ltr">{lineFormulas[idx]}</bdi></span>
+              </div>
+
+              <div class="prog-content stack-xs">
+                <h3 class="h3-card" transition:name={`line-title-${line.slug}`}>
+                  <a href={`${prefix}/projects/${line.slug}`} class="u-sweep">
+                    {line.title[locale]}
+                  </a>
+                </h3>
+                <p class="prog-summary">{line.summary[locale]}</p>
+                <p class="prog-meta">
+                  <span>{line.category[locale]}</span> · <span class="num-tabular">{line.timeframe[locale]}</span>
+                </p>
+              </div>
+
+              <div class="prog-action">
+                <a href={`${prefix}/projects/${line.slug}`} class="editorial-link">
+                  {sectionCopy.programLink}
+                </a>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- RECENT ARTICLES + TEXTBOOKS & CITATION SIDEBAR -->
+  <section class="band-vellum hair-rule-top section-pad">
+    <div class="container spread-layout">
+      <div class="recent-articles stack-md">
+        <header class="spread-head">
+          <h2 class="h2-section spread-title">{sectionCopy.papersHeading}</h2>
+          <a href={`${prefix}/research`} class="editorial-link">{sectionCopy.papersAll}</a>
+        </header>
+
+        <ul class="bib-brief-list">
+          {
+            featuredPapers.map((pub) => (
+              <li class="bib-brief-row">
+                <h3 class="brief-title rtl-align-ltr">{pub.title}</h3>
+                <p class="brief-authors rtl-align-ltr">{pub.authors}</p>
+                <p class="brief-venue rtl-align-ltr">
+                  <strong>{pub.journal}</strong>, {pub.citationMeta}
+                  {pub.status === 'accepted' && ` [${PUB_STATUS_LABELS.accepted[locale]}]`}
+                  {pub.doi && (
+                    <>
+                      {' · '}
+                      <a
+                        href={`https://doi.org/${pub.doi}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="mono-value brief-doi u-sweep"
+                      >
+                        DOI: {pub.doi}
+                      </a>
+                    </>
+                  )}
+                </p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <aside class="scholarly-sidebar stack-md">
+        <div class="sidebar-block stack-xs">
+          <h2 class="sidebar-h2">{sectionCopy.sidebarBooksHeading}</h2>
+          <p class="sidebar-text">{sectionCopy.sidebarBooksText}</p>
+          <a href={`${prefix}/research#books-press`} class="editorial-link">
+            {sectionCopy.sidebarBooksCta} ({ACADEMIC_BOOKS.length})
+          </a>
+        </div>
+
+        <div class="sidebar-block stack-xs">
+          <h2 class="sidebar-h2">{sectionCopy.sidebarMetricsHeading}</h2>
+          <p class="sidebar-cutoff">{VERIFIED_METRICS.cutoff[locale]}</p>
+          <dl class="sidebar-metrics">
+            {
+              VERIFIED_METRICS.items.slice(0, 3).map((m) => (
+                <div class="sidebar-metric-row">
+                  <dt>{m.source[locale]}</dt>
+                  <dd class="num-tabular">
+                    <strong>{m.primaryValue}</strong> {m.primaryLabel[locale]} · {m.detail[locale]}
+                  </dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+
+        <div class="sidebar-block stack-xs">
+          <h2 class="sidebar-h2">{sectionCopy.sidebarProfilesHeading}</h2>
+          <ul class="sidebar-links">
+            {
+              VERIFIED_PROFILES.slice(0, 5).map((p) => (
+                <li>
+                  <a href={p.url} target="_blank" rel="noopener noreferrer" class="editorial-link">
+                    {p.label[locale]}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- CORRESPONDENCE & SUPERVISION -->
+  <section class="band-white hair-rule-top contact-dispatch">
+    <div class="container dispatch-flex">
+      <div class="stack-xs">
+        <h2 class="h2-section">{sectionCopy.contactHeading}</h2>
+        <p class="prose">{sectionCopy.contactText}</p>
+      </div>
+
+      <div class="dispatch-controls stack-xs">
+        <a href={`mailto:${IDENTITY.email}`} class="mono-value dispatch-mail u-sweep">
+          {IDENTITY.email}
+        </a>
+        <div class="dispatch-buttons">
+          <a href={`${prefix}/contact`} class="btn btn--cobalt">{sectionCopy.contactCta}</a>
+          <a href={`${prefix}/experience`} class="btn btn--outline">{sectionCopy.careerCta}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .faculty-hero {
+    padding-block: clamp(2rem, 4vw, 3.2rem) clamp(2rem, 4vw, 3.2rem);
+  }
+
+  .hero-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2.25rem 3rem;
+    align-items: start;
+    padding-bottom: clamp(1.8rem, 3.5vw, 2.75rem);
+  }
+
+  @media (min-width: 980px) {
+    .hero-layout {
+      grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.92fr);
+    }
+  }
+
+  .identity-top {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 1.35rem;
+    align-items: start;
+  }
+
+  .faculty-portrait {
+    width: 136px;
+    border: 1px solid var(--rule-strong);
+    background-color: var(--paper-white);
+    padding: 3px;
+    border-radius: var(--radius-sharp);
+  }
+
+  .faculty-portrait img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: top center;
+  }
+
+  .h1-faculty {
+    font-size: clamp(1.95rem, 3.6vw, 3.05rem);
+    line-height: 1.08;
+    color: var(--ink-1);
+  }
+
+  html[lang='ar'] .h1-faculty {
+    font-size: clamp(1.75rem, 3.2vw, 2.65rem);
+    line-height: 1.25;
+  }
+
+  .faculty-rank {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--cobalt);
+    line-height: 1.5;
+  }
+
+  .faculty-ids {
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+  }
+
+  .faculty-ids a {
+    color: var(--ink-2);
+    text-decoration: underline;
+  }
+
+  .faculty-bio {
+    font-size: 1rem;
+    color: var(--ink-2);
+    line-height: 1.72;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.25rem;
+  }
+
+  .appointments-strip {
+    display: grid;
+    grid-template-columns: 1fr;
+    border-top: 1px solid var(--rule-mid);
+    padding-top: 1.15rem;
+    gap: 1rem 1.5rem;
+  }
+
+  @media (min-width: 780px) {
+    .appointments-strip {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .fact-cell dt {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--oxide);
+    margin-bottom: 0.18rem;
+  }
+
+  .fact-cell dd {
+    font-size: 0.88rem;
+    color: var(--ink-1);
+    line-height: 1.45;
+  }
+
+  /* Programs Table */
+  .programs-table {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-top: 2px solid var(--rule-strong);
+  }
+
+  .program-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.75rem 1.75rem;
+    padding-block: 1.45rem;
+    border-bottom: 1px solid var(--rule-light);
+  }
+
+  @media (min-width: 860px) {
+    .program-row {
+      grid-template-columns: 10.5rem minmax(0, 1fr) auto;
+      align-items: start;
+    }
+  }
+
+  .prog-num {
+    display: grid;
+    gap: 0.2rem;
+  }
+
+  .roman-idx {
+    font-family: var(--font-display-en);
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: var(--cobalt);
+    line-height: 1;
+  }
+
+  .formula-code {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--oxide);
+  }
+
+  .prog-summary {
+    font-size: 0.94rem;
+    color: var(--ink-2);
+    max-width: 66ch;
+  }
+
+  .prog-meta {
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+  }
+
+  /* Print Spread */
+  .spread-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2.25rem 3rem;
+    align-items: start;
+  }
+
+  @media (min-width: 960px) {
+    .spread-layout {
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 0.95fr);
+    }
+  }
+
+  .spread-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.65rem 1.25rem;
+    padding-bottom: 0.85rem;
+    border-bottom: 2px solid var(--rule-strong);
+  }
+
+  .spread-title {
+    font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+  }
+
+  .bib-brief-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .bib-brief-row {
+    display: grid;
+    gap: 0.28rem;
+    padding-block: 1rem;
+    border-bottom: 1px solid var(--rule-light);
+  }
+
+  .brief-title {
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: var(--ink-1);
+    line-height: 1.42;
+  }
+
+  .brief-authors {
+    font-size: 0.85rem;
+    color: var(--ink-2);
+  }
+
+  .brief-venue {
+    font-size: 0.83rem;
+    color: var(--ink-muted);
+  }
+
+  .brief-doi {
+    font-size: 0.77rem;
+    color: var(--cobalt);
+  }
+
+  .scholarly-sidebar {
+    background-color: var(--paper-recessed);
+    border-top: 2px solid var(--cobalt);
+    padding: clamp(1.3rem, 2.6vw, 1.85rem);
+    border-radius: var(--radius-sharp);
+  }
+
+  .sidebar-block {
+    padding-bottom: 1.15rem;
+    border-bottom: 1px solid var(--rule-mid);
+  }
+
+  .sidebar-block:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .sidebar-h2 {
+    font-size: 1.12rem;
+    color: var(--ink-1);
+  }
+
+  .sidebar-text {
+    font-size: 0.89rem;
+    color: var(--ink-2);
+    line-height: 1.62;
+  }
+
+  .sidebar-cutoff {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--oxide);
+  }
+
+  .sidebar-metrics {
+    display: grid;
+    gap: 0.6rem;
+    padding-top: 0.2rem;
+  }
+
+  .sidebar-metric-row dt {
+    font-size: 0.79rem;
+    color: var(--cobalt);
+    font-weight: 600;
+  }
+
+  .sidebar-metric-row dd {
+    font-size: 0.87rem;
+    color: var(--ink-1);
+  }
+
+  .sidebar-links {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.1rem;
+  }
+
+  /* Correspondence Footer Dispatch */
+  .contact-dispatch {
+    padding-block: clamp(2.4rem, 4.5vw, 3.6rem);
+  }
+
+  .dispatch-flex {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem 2.5rem;
+    align-items: center;
+  }
+
+  @media (min-width: 880px) {
+    .dispatch-flex {
+      grid-template-columns: minmax(0, 1.35fr) auto;
+    }
+  }
+
+  .dispatch-mail {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--cobalt);
+    justify-self: start;
+  }
+
+  .dispatch-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+</style>

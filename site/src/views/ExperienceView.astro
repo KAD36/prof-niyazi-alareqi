@@ -1,0 +1,502 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import {
+  ACADEMIC_TIMELINE,
+  AWARDS,
+  EXAMINED_THESES,
+  PEER_REVIEW_LEDGER,
+  SUPERVISED_THESES,
+  TEACHING_PORTFOLIO,
+} from '../data/experience';
+import { IDENTITY, SITE_ORIGIN, type Locale } from '../data/site';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isAr = locale === 'ar';
+const prefix = isAr ? '/ar' : '';
+const currentPath = `${prefix}/experience`;
+
+const meta = {
+  en: {
+    title: `Teaching, Career & Honors — ${IDENTITY.shortName.en}`,
+    description:
+      'Academic career chronology (2000–2026), undergraduate & M.Sc. courses taught, supervised & examined theses, peer-review ledger across 19 venues, and academic awards of Prof. Niyazi A. S. Al-Areqi.',
+  },
+  ar: {
+    title: `المسيرة والتدريس والتحكيم — ${IDENTITY.shortName.ar}`,
+    description:
+      'المسيرة الأكاديمية والقيادية (2000–2026)، المقررات التدريسية وتوصيف البرامج، الإشراف على رسائل الماجستير والدكتوراه، سجل التحكيم في 19 مجلة ومؤتمراً، والجوائز العلمية للأستاذ الدكتور نيازي العريقي.',
+  },
+}[locale];
+
+const copy = isAr
+  ? {
+      heading: 'المسيرة الأكاديمية والتدريس والتحكيم',
+      intro:
+        'مسيرة ممتدة لأكثر من 25 عاماً بين التدريس الجامعي وإدارة المختبرات والبحث في التفاعلات النووية والإشراف على الدراسات العليا والتحكيم العلمي الدولي.',
+      timelineHeading: 'المناصب والترقيات الأكاديمية (2000–2026)',
+      teachingHeading: 'الحقيبة التدريسية وتطوير المناهج',
+      pgLabel: 'مقررات الدراسات العليا (الماجستير)',
+      ugLabel: 'المقررات والمجالات التدريسية الجامعية',
+      specsLabel: 'توصيف المقررات المعتمدة (برنامجا ICP وBETEP)',
+      supervisionHeading: 'الإشراف على الدراسات العليا ومناقشة الأطروحات',
+      supervisedLabel: 'الأطروحات المشرف عليها (6 رسائل دكتوراه وماجستير)',
+      examinedLabel: 'الأطروحات المحكّمة خارجياً وداخلياً (5 أطروحات)',
+      reviewHeading: 'سجل التحكيم العلمي للمجلات والمؤتمرات (19 مجلة ومؤتمراً)',
+      reviewLead:
+        'مقالات محكّمة في مجلات Elsevier وSpringer والجمعية الملكية للكيمياء ومؤتمرات أكاديمية وفق السجل الموثّق في السيرة الذاتية.',
+      colVenue: 'المجلة أو المؤتمر',
+      colPublisher: 'الناشر / الجهة',
+      colCount: 'عدد المقالات',
+      awardsHeading: 'الجوائز والتكريمات الأكاديمية',
+    }
+  : {
+      heading: 'Academic Career, Teaching & Peer Review',
+      intro:
+        'Twenty-five years across university instruction, laboratory directorship, nuclear-reaction research at JINR Dubna, graduate thesis supervision, and international peer review.',
+      timelineHeading: 'Appointments & Academic Progression (2000–2026)',
+      teachingHeading: 'Teaching Portfolio & Curriculum Development',
+      pgLabel: 'Postgraduate Courses (M.Sc.)',
+      ugLabel: 'Undergraduate Chemistry Disciplines (11 Subjects)',
+      specsLabel: 'Formal Course Specifications Authored (ICP & BETEP)',
+      supervisionHeading: 'Graduate Supervision & Thesis Examination',
+      supervisedLabel: 'Supervised & Co-Supervised Theses (6)',
+      examinedLabel: 'External & Internal Theses Examined (5)',
+      reviewHeading: 'International Peer Review Ledger (19 Venues)',
+      reviewLead:
+        'Manuscripts refereed across Elsevier, Springer, Royal Society of Chemistry, and academic proceedings per CV documentation.',
+      colVenue: 'Journal / Conference Venue',
+      colPublisher: 'Publisher / Host',
+      colCount: 'Reviewed',
+      awardsHeading: 'Honors & Academic Awards',
+    };
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  name: meta.title,
+  url: new URL(currentPath, SITE_ORIGIN).toString(),
+  inLanguage: locale,
+};
+---
+
+<BaseLayout
+  locale={locale}
+  title={meta.title}
+  description={meta.description}
+  currentPath={currentPath}
+  schemaExtras={[jsonLd]}
+>
+  <section class="band-vellum section-pad">
+    <div class="container stack-sm">
+      <h1 class="h1-hero">{copy.heading}</h1>
+      <p class="exp-lead prose">{copy.intro}</p>
+    </div>
+  </section>
+
+  <!-- PRINTED COBALT CHRONOLOGICAL AXIS (#FFFFFF) -->
+  <section class="band-white chapter-rule-top section-pad">
+    <div class="container stack-md">
+      <h2 class="h2-section">{copy.timelineHeading}</h2>
+
+      <div class="cobalt-spine-wrap">
+        <div class="monograph-spine-rail" aria-hidden="true" data-gsap="spine-progress"></div>
+
+        <ol class="spine-entries">
+          {
+            ACADEMIC_TIMELINE.map((item) => (
+              <li class="spine-row">
+                <div class="spine-period">
+                  <span class="period-year num-tabular">{item.period[locale]}</span>
+                  <span class="spine-org">{item.organization[locale]}</span>
+                  <span class="spine-loc">{item.location[locale]}</span>
+                </div>
+
+                <div class="spine-body stack-xs">
+                  <h3 class="h3-card spine-role">{item.role[locale]}</h3>
+                  <ul class="spine-bullets prose">
+                    {item.highlights[locale].map((bullet) => <li>{bullet}</li>)}
+                  </ul>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- RULED TEACHING SYLLABUS MATRIX (ZERO CARD CHROME) -->
+  <section class="band-vellum hair-rule-top section-pad">
+    <div class="container stack-lg">
+      <h2 class="h2-section">{copy.teachingHeading}</h2>
+
+      <div class="syllabus-columns">
+        <div class="syllabus-group">
+          <h3 class="syllabus-kicker">{copy.pgLabel}</h3>
+          <ul class="syllabus-list">
+            {TEACHING_PORTFOLIO.postgraduate.map((c) => <li>{c[locale]}</li>)}
+          </ul>
+        </div>
+
+        <div class="syllabus-group">
+          <h3 class="syllabus-kicker">{copy.specsLabel}</h3>
+          <ul class="syllabus-list">
+            {TEACHING_PORTFOLIO.courseSpecs.map((c) => <li>{c[locale]}</li>)}
+          </ul>
+        </div>
+      </div>
+
+      <div class="syllabus-group syllabus-wide">
+        <h3 class="syllabus-kicker">{copy.ugLabel}</h3>
+        <ul class="ug-ledger">
+          {TEACHING_PORTFOLIO.undergraduate.map((c) => <li>{c[locale]}</li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- THESES SUPERVISION & EXAMINATION -->
+  <section class="band-white chapter-rule-top section-pad">
+    <div class="container stack-lg">
+      <h2 class="h2-section">{copy.supervisionHeading}</h2>
+
+      <div class="grid-12 theses-cols">
+        <div class="col-6 stack-sm">
+          <h3 class="syllabus-kicker">{copy.supervisedLabel}</h3>
+          <ul class="theses-ledger">
+            {
+              SUPERVISED_THESES.map((th) => (
+                <li class="thesis-item stack-xs">
+                  <div class="thesis-top">
+                    <span class="degree-text">{th.degree}</span>
+                    <span aria-hidden="true">·</span>
+                    <span class="thesis-role">{th.role[locale]}</span>
+                  </div>
+                  <strong class="thesis-cand">{th.candidate}</strong>
+                  <p class="thesis-title rtl-align-ltr">{th.title}</p>
+                  <span class="thesis-inst">{th.institution[locale]}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <div class="col-6 stack-sm">
+          <h3 class="syllabus-kicker">{copy.examinedLabel}</h3>
+          <ul class="theses-ledger">
+            {
+              EXAMINED_THESES.map((th) => (
+                <li class="thesis-item stack-xs">
+                  <div class="thesis-top">
+                    <span class="degree-text">{th.degree}</span>
+                    <span aria-hidden="true">·</span>
+                    <span class="thesis-role">{th.role[locale]}</span>
+                    {th.awardedDate && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span class="num-tabular thesis-date">{th.awardedDate}</span>
+                      </>
+                    )}
+                  </div>
+                  <strong class="thesis-cand">{th.candidate}</strong>
+                  <p class="thesis-title rtl-align-ltr">{th.title}</p>
+                  <span class="thesis-inst">{th.institution[locale]}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PEER REVIEW LEDGER & AWARDS -->
+  <section class="band-vellum chapter-rule-top section-pad">
+    <div class="container grid-12">
+      <div class="col-7 stack-md">
+        <div class="stack-xs">
+          <h2 class="h2-section">{copy.reviewHeading}</h2>
+          <p class="prose">{copy.reviewLead}</p>
+        </div>
+
+        <div class="ledger-scroll">
+          <table class="review-table">
+            <thead>
+              <tr>
+                <th>{copy.colVenue}</th>
+                <th>{copy.colPublisher}</th>
+                <th class="col-num">{copy.colCount}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                PEER_REVIEW_LEDGER.map((row) => (
+                  <tr>
+                    <td class="rtl-align-ltr venue-name">{row.venue}</td>
+                    <td class="rtl-align-ltr venue-pub">{row.publisher}</td>
+                    <td class="col-num num-tabular">{row.count}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <aside class="col-5 stack-md">
+        <h2 class="h2-section">{copy.awardsHeading}</h2>
+        <ol class="awards-ledger">
+          {
+            AWARDS.map((aw) => (
+              <li class="award-row stack-xs">
+                <span class="award-date num-tabular">{aw.date[locale]}</span>
+                <strong class="award-title">{aw.title[locale]}</strong>
+                <span class="award-scope">{aw.scope[locale]}</span>
+              </li>
+            ))
+          }
+        </ol>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .exp-lead {
+    font-size: 1.07rem;
+  }
+
+  .cobalt-spine-wrap {
+    position: relative;
+    padding-inline-start: 1.65rem;
+  }
+
+  .spine-entries {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-top: 2px solid var(--rule-strong);
+  }
+
+  .spine-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.75rem 2rem;
+    padding-block: 1.45rem;
+    border-bottom: 1px solid var(--rule-light);
+  }
+
+  @media (min-width: 860px) {
+    .spine-row {
+      grid-template-columns: 17.5rem minmax(0, 1fr);
+    }
+  }
+
+  .spine-period {
+    display: grid;
+    align-content: start;
+    gap: 0.2rem;
+  }
+
+  .period-year {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--oxide);
+  }
+
+  .spine-org {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--cobalt);
+  }
+
+  .spine-loc {
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+  }
+
+  .spine-role {
+    color: var(--ink-1);
+  }
+
+  .spine-bullets {
+    margin: 0;
+    padding-inline-start: 1.15rem;
+    display: grid;
+    gap: 0.35rem;
+    font-size: 0.93rem;
+  }
+
+  .syllabus-columns {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  @media (min-width: 840px) {
+    .syllabus-columns {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .syllabus-group {
+    border-top: 2px solid var(--cobalt);
+    padding-top: 1rem;
+  }
+
+  .syllabus-wide {
+    border-top: 2px solid var(--rule-strong);
+  }
+
+  .syllabus-kicker {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--oxide);
+    margin-bottom: 0.75rem;
+  }
+
+  .syllabus-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.4rem;
+    font-size: 0.93rem;
+    color: var(--ink-1);
+  }
+
+  .syllabus-list li {
+    padding-block: 0.3rem;
+    border-bottom: 1px solid var(--rule-light);
+  }
+
+  .ug-ledger {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.5rem 1.4rem;
+    font-size: 0.92rem;
+    color: var(--ink-1);
+  }
+
+  .ug-ledger li {
+    padding-block: 0.38rem;
+    border-bottom: 1px solid var(--rule-light);
+  }
+
+  .theses-ledger,
+  .awards-ledger {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-top: 1px solid var(--rule-mid);
+  }
+
+  .thesis-item,
+  .award-row {
+    padding-block: 1rem;
+    border-bottom: 1px solid var(--rule-light);
+  }
+
+  .thesis-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.82rem;
+  }
+
+  .degree-text {
+    font-weight: 700;
+    color: var(--cobalt);
+  }
+
+  .thesis-role {
+    font-weight: 600;
+    color: var(--oxide);
+  }
+
+  .thesis-date {
+    color: var(--ink-muted);
+  }
+
+  .thesis-cand {
+    font-size: 0.98rem;
+    color: var(--ink-1);
+  }
+
+  .thesis-title {
+    font-size: 0.88rem;
+    color: var(--ink-2);
+    line-height: 1.5;
+  }
+
+  .thesis-inst {
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+  }
+
+  .ledger-scroll {
+    overflow-x: auto;
+    border: 1px solid var(--rule-light);
+    background-color: var(--paper-white);
+  }
+
+  .review-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+  }
+
+  .review-table th,
+  .review-table td {
+    padding: 0.65rem 0.85rem;
+    text-align: start;
+    border-bottom: 1px solid var(--rule-light);
+  }
+
+  .review-table th {
+    background-color: var(--paper-recessed);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--cobalt);
+    border-bottom: 1px solid var(--rule-mid);
+  }
+
+  .review-table .col-num {
+    text-align: end;
+    font-weight: 600;
+    color: var(--oxide);
+  }
+
+  .venue-name {
+    font-weight: 600;
+    color: var(--ink-1);
+  }
+
+  .venue-pub {
+    color: var(--ink-muted);
+  }
+
+  .award-date {
+    font-size: 0.82rem;
+    color: var(--oxide);
+    font-weight: 600;
+  }
+
+  .award-title {
+    font-size: 0.98rem;
+    color: var(--ink-1);
+  }
+
+  .award-scope {
+    font-size: 0.85rem;
+    color: var(--ink-muted);
+  }
+</style>

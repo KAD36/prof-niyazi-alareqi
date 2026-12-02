@@ -1,0 +1,7 @@
+# Accessibility Audit Report (WCAG 2.2 AA Focus)
+
+- **Document Landmarks & Skip Links:** Every route uses a single `<header>`, `<main id="main-content">`, and `<footer>`, preceded by a keyboard-focusable `.skip-link` localized per `en` / `ar`.
+- **High-Contrast Daylight Ink Palette:** `#11161C` (`--ink-1`) and `#173B6B` (`--cobalt`) on `#F8F6F1` / `#FFFFFF` exceed WCAG AAA text contrast (`> 10:1` primary text; `> 7:1` Cobalt interactive elements); `#8F351A` (`--oxide`) maintains `>= 6:1` against Vellum and White; the Evening Books Press chapter uses `#F6F4EF` & `#E2AE74` on `#132238` (`> 8:1`).
+- **Keyboard Navigation & Focus Indicators:** Crisp `2px solid var(--cobalt)` (`--press-gold` inside Evening Press sections) `:focus-visible` outlines across all links, filter buttons, BibTeX buttons, and mobile drawers; mobile drawer supports `Escape` close + focus return; `MolecularStage` 4-track hairline tabs support `ArrowLeft`/`ArrowRight` (RTL-aware).
+- **RTL & BiDi Typographic Integrity:** `lang="ar" dir="rtl"` activates `Alexandria` & `IBM Plex Sans Arabic` with zero letter-spacing adjustments; chemical formulas, DOIs, emails, and tabular `01 / 04` step counters isolate cleanly with `<bdi dir="ltr">` or `dir="ltr"`.
+- **Live Announcements & Reduced Motion:** Filter count updates (`[data-filter-status]`), BibTeX copy notifications (`[data-copy-live]`), and 3D system switch captions (`[data-molecular-live]`) announce via `aria-live="polite"`; `prefers-reduced-motion: reduce` halts continuous canvas loops and GSAP scroll animations automatically.

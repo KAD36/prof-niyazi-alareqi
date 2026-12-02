@@ -1,0 +1,168 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { RESEARCH_LINES } from '../data/researchLines';
+import { IDENTITY, SITE_ORIGIN, type Locale } from '../data/site';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isAr = locale === 'ar';
+const prefix = isAr ? '/ar' : '';
+const currentPath = `${prefix}/projects`;
+
+const meta = {
+  en: {
+    title: `Research Lines — ${IDENTITY.shortName.en}`,
+    description:
+      'Four flagship chemistry research programs led by Prof. Niyazi A. S. Al-Areqi: Aurivillius BIMEVOX solid electrolytes, visible-light photocatalysis & JINR heavy-ion tracks, DFT & bioinorganic analytics, and polymer valorization.',
+  },
+  ar: {
+    title: `المحاور البحثية — ${IDENTITY.shortName.ar}`,
+    description:
+      'أربعة مسارات بحثية رئيسية يقودها أ.د. نيازي العريقي: موصلات BIMEVOX الأكسيدية، التحفيز الضوئي ومسارات الأيونات الثقيلة، حسابات DFT والكيمياء التحليلية، وتثمين البوليمرات.',
+  },
+}[locale];
+
+const copy = isAr
+  ? {
+      heading: 'المحاور البحثية التخصصية',
+      intro:
+        'عرض منهجي للإشكاليات العلمية، والطرائق التخليقية والطيفية والحاسوبية، وأبرز النتائج المنشورة عبر أربعة مسارات بحثية متكاملة.',
+      openLine: 'عرض التفاصيل والنتائج',
+      keywordsLabel: 'المواد والطرائق الأساسية',
+    }
+  : {
+      heading: 'Chemistry Research Programs',
+      intro:
+        'Scientific scope, synthetic and spectroscopic methodologies, and verified journal outputs across Prof. Al-Areqi’s four sustained research programs.',
+      openLine: 'View research details',
+      keywordsLabel: 'Core Systems & Instrumentation',
+    };
+
+const roman = ['I', 'II', 'III', 'IV'];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: meta.title,
+  url: new URL(currentPath, SITE_ORIGIN).toString(),
+  inLanguage: locale,
+};
+---
+
+<BaseLayout
+  locale={locale}
+  title={meta.title}
+  description={meta.description}
+  currentPath={currentPath}
+  schemaExtras={[jsonLd]}
+>
+  <section class="band-vellum section-pad">
+    <div class="container stack-sm">
+      <h1 class="h1-hero">{copy.heading}</h1>
+      <p class="prose">{copy.intro}</p>
+    </div>
+  </section>
+
+  <section class="band-white chapter-rule-top section-pad">
+    <div class="container folio-stack">
+      {
+        RESEARCH_LINES.map((line, idx) => (
+          <article class="program-dossier">
+            <div class="dossier-index">
+              <span class="dossier-roman">{roman[idx]}</span>
+              <span class="dossier-time num-tabular">{line.timeframe[locale]}</span>
+            </div>
+
+            <div class="dossier-main stack-sm">
+              <span class="dossier-cat">{line.category[locale]}</span>
+              <h2 class="h2-section dossier-heading" transition:name={`line-title-${line.slug}`}>
+                <a href={`${prefix}/projects/${line.slug}`} class="u-sweep">
+                  {line.title[locale]}
+                </a>
+              </h2>
+              <p class="prose">{line.context[locale]}</p>
+
+              <div class="dossier-bottom">
+                <p class="dossier-kw">
+                  <strong>{copy.keywordsLabel}:</strong>{' '}
+                  <bdi dir="ltr">{line.keywords.join(' · ')}</bdi>
+                </p>
+                <a href={`${prefix}/projects/${line.slug}`} class="editorial-link">
+                  {copy.openLine}
+                </a>
+              </div>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .folio-stack {
+    display: grid;
+    border-top: 2px solid var(--rule-strong);
+  }
+
+  .program-dossier {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem 2.25rem;
+    padding-block: 2rem;
+    border-bottom: 1px solid var(--rule-light);
+  }
+
+  @media (min-width: 860px) {
+    .program-dossier {
+      grid-template-columns: 10.5rem minmax(0, 1fr);
+    }
+  }
+
+  .dossier-index {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .dossier-roman {
+    font-family: var(--font-display-en);
+    font-size: 2rem;
+    font-weight: 600;
+    color: var(--cobalt);
+    line-height: 1;
+  }
+
+  .dossier-time {
+    font-size: 0.82rem;
+    color: var(--oxide);
+    font-weight: 600;
+  }
+
+  .dossier-cat {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--cobalt);
+  }
+
+  .dossier-heading {
+    font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+  }
+
+  .dossier-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding-top: 0.4rem;
+  }
+
+  .dossier-kw {
+    font-size: 0.85rem;
+    color: var(--ink-muted);
+  }
+</style>

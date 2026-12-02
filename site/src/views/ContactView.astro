@@ -1,0 +1,260 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { IDENTITY, SITE_ORIGIN, VERIFIED_PROFILES, type Locale } from '../data/site';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isAr = locale === 'ar';
+const prefix = isAr ? '/ar' : '';
+const currentPath = `${prefix}/contact`;
+const phoneHref = `tel:${IDENTITY.phone.replace(/[^+\d]/g, '')}`;
+
+const meta = {
+  en: {
+    title: `Academic Contact — ${IDENTITY.shortName.en}`,
+    description:
+      'Institutional office, email addresses, direct phone (+967-738123525), ORCID, Google Scholar, Scopus, and graduate supervision inquiry guide for Prof. Niyazi A. S. Al-Areqi.',
+  },
+  ar: {
+    title: `التواصل الأكاديمي — ${IDENTITY.shortName.ar}`,
+    description:
+      'بيانات المكتب الجامعي، البريد الإلكتروني، الهاتف المباشر (+967-738123525)، ومعرّفات الباحث العلمية وإرشادات التواصل لطلبة الدراسات العليا والتعاون البحثي مع أ.د. نيازي العريقي.',
+  },
+}[locale];
+
+const copy = isAr
+  ? {
+      heading: 'التواصل الأكاديمي والمراسلات البحثية',
+      intro:
+        'قنوات التواصل المباشرة لاستفسارات الإشراف على رسائل الماجستير والدكتوراه، والمشاريع البحثية المشتركة، وتحكيم الأوراق والمجلات العلمية.',
+      directHeading: 'القنوات المباشرة والمكتب الجامعي',
+      primaryEmailLabel: 'البريد الجامعي الرسمي',
+      secondaryEmailLabel: 'البريد الأكاديمي البديل',
+      phoneLabel: 'الهاتف المباشر',
+      officeLabel: 'مقر المكتب العلمي',
+      profilesHeading: 'المعرّفات العلمية الموثّقة',
+      inquiryHeading: 'إرشادات المراسلة الأكاديمية',
+      inquiryItems: [
+        {
+          title: 'طلبة الماجستير والدكتوراه المتقدمون للإشراف',
+          body: 'يُفضّل إرفاق ملخص الخلفية الأكاديمية وتحديد المسار البحثي المرغوب (موصلات BIMEVOX، التحفيز الضوئي، حسابات DFT، أو الكيمياء التحليلية الكهربائية) مع مقترح مبدئي موجز.',
+        },
+        {
+          title: 'التعاون البحثي الدولي والتحكيم العلمي',
+          body: 'نرحب بالتواصل بشأن الشراكات المخبرية وتوصيف المواد الصلبة وأبحاث التشعيع بالأيونات الثقيلة ودعوات التحكيم ومناقشة الأطروحات العلمية.',
+        },
+        {
+          title: 'السجل البحثي والكتب العلمية',
+          body: 'تتوافر قائمة الـ 77 بحثاً والـ 13 كتاباً وروابط المستودعات مباشرة في قسم الأبحاث، ويمكن طلب النسخ الرسمية المحدّثة عبر البريد الإلكتروني.',
+        },
+      ],
+    }
+  : {
+      heading: 'Academic Contact & Research Inquiries',
+      intro:
+        'Direct correspondence for graduate thesis supervision (M.Sc. / Ph.D.), collaborative materials & spectroscopy research, journal editorial correspondence, and institutional inquiries.',
+      directHeading: 'Direct Channels & Institutional Office',
+      primaryEmailLabel: 'Institutional Email',
+      secondaryEmailLabel: 'Academic Email',
+      phoneLabel: 'Direct Phone / WhatsApp',
+      officeLabel: 'Departmental Office',
+      profilesHeading: 'Verified Research Identifiers',
+      inquiryHeading: 'Correspondence Notes',
+      inquiryItems: [
+        {
+          title: 'Prospective M.Sc. & Ph.D. Researchers',
+          body: 'Include your academic background, specific subfield interest (BIMEVOX solid electrolytes, photocatalysis, DFT modeling, or electroanalytical chemistry), and a concise research statement.',
+        },
+        {
+          title: 'International Collaborations & Peer Review',
+          body: 'Joint solid-state characterization, heavy-ion irradiation materials studies (JINR), editorial board correspondence, and external thesis examination requests are welcomed via email.',
+        },
+        {
+          title: 'CV & Documentation Requests',
+          body: 'The complete 77-article bibliography, 13 books/manuals, and verified metrics are published directly on the Publications page; institutional documentation can be requested by email.',
+        },
+      ],
+    };
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ContactPage',
+  name: meta.title,
+  url: new URL(currentPath, SITE_ORIGIN).toString(),
+  inLanguage: locale,
+};
+---
+
+<BaseLayout
+  locale={locale}
+  title={meta.title}
+  description={meta.description}
+  currentPath={currentPath}
+  schemaExtras={[jsonLd]}
+>
+  <section class="band-vellum section-pad">
+    <div class="container stack-sm">
+      <h1 class="h1-hero">{copy.heading}</h1>
+      <p class="contact-lead prose">{copy.intro}</p>
+    </div>
+  </section>
+
+  <section class="band-white chapter-rule-top section-pad">
+    <div class="container grid-12">
+      <div class="col-6 stack-md">
+        <h2 class="h2-section">{copy.directHeading}</h2>
+        <dl class="channels-ledger">
+          <div class="channel-row">
+            <dt>{copy.primaryEmailLabel}</dt>
+            <dd>
+              <a href={`mailto:${IDENTITY.email}`} class="mono-value channel-link u-sweep">
+                {IDENTITY.email}
+              </a>
+            </dd>
+          </div>
+          <div class="channel-row">
+            <dt>{copy.secondaryEmailLabel}</dt>
+            <dd>
+              <a href={`mailto:${IDENTITY.secondaryEmail}`} class="mono-value channel-link u-sweep">
+                {IDENTITY.secondaryEmail}
+              </a>
+            </dd>
+          </div>
+          <div class="channel-row">
+            <dt>{copy.phoneLabel}</dt>
+            <dd>
+              <a href={phoneHref} class="mono-value channel-link u-sweep">
+                {IDENTITY.phone}
+              </a>
+            </dd>
+          </div>
+          <div class="channel-row">
+            <dt>{copy.officeLabel}</dt>
+            <dd class="office-addr">{IDENTITY.officeAddress[locale]}</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="col-6 stack-md">
+        <h2 class="h2-section">{copy.profilesHeading}</h2>
+        <ul class="registry-list">
+          {
+            VERIFIED_PROFILES.map((p) => (
+              <li class="registry-row">
+                <div class="stack-xs">
+                  <strong class="reg-label">{p.label[locale]}</strong>
+                  <span class="mono-value reg-handle">{p.handle}</span>
+                </div>
+                <a href={p.url} target="_blank" rel="noopener noreferrer" class="editorial-link">
+                  {p.id.toUpperCase()}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="band-vellum hair-rule-top section-pad">
+    <div class="container stack-md">
+      <h2 class="h2-section">{copy.inquiryHeading}</h2>
+      <dl class="notes-ledger">
+        {
+          copy.inquiryItems.map((item) => (
+            <div class="note-row">
+              <dt class="note-title">{item.title}</dt>
+              <dd class="note-body prose">{item.body}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .contact-lead {
+    font-size: 1.07rem;
+  }
+
+  .channels-ledger,
+  .registry-list,
+  .notes-ledger {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-top: 2px solid var(--rule-strong);
+  }
+
+  .channel-row {
+    display: grid;
+    gap: 0.25rem;
+    padding-block: 1rem;
+    border-bottom: 1px solid var(--rule-light);
+  }
+
+  .channel-row dt {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--oxide);
+  }
+
+  .channel-link {
+    font-size: 0.96rem;
+    font-weight: 600;
+    color: var(--cobalt);
+  }
+
+  .office-addr {
+    font-size: 0.94rem;
+    color: var(--ink-1);
+    line-height: 1.55;
+  }
+
+  .registry-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-block: 0.8rem;
+    border-bottom: 1px solid var(--rule-light);
+  }
+
+  .reg-label {
+    font-size: 0.94rem;
+    color: var(--ink-1);
+  }
+
+  .reg-handle {
+    font-size: 0.76rem;
+    color: var(--ink-muted);
+  }
+
+  .note-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.4rem 2rem;
+    padding-block: 1.15rem;
+    border-bottom: 1px solid var(--rule-light);
+  }
+
+  @media (min-width: 780px) {
+    .note-row {
+      grid-template-columns: 20rem minmax(0, 1fr);
+    }
+  }
+
+  .note-title {
+    font-weight: 700;
+    font-size: 0.96rem;
+    color: var(--cobalt);
+  }
+
+  .note-body {
+    font-size: 0.93rem;
+    color: var(--ink-2);
+  }
+</style>

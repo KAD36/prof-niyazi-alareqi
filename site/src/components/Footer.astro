@@ -1,0 +1,163 @@
+---
+import { IDENTITY, NAV_ITEMS, VERIFIED_PROFILES, type Locale } from '../data/site';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isAr = locale === 'ar';
+const phoneHref = `tel:${IDENTITY.phone.replace(/[^+\d]/g, '')}`;
+
+const labels = isAr
+  ? {
+      sectionsTitle: 'أقسام الموقع',
+      profilesTitle: 'التواصل والمعرّفات البحثية',
+      summary:
+        'الصفحة الأكاديمية الرسمية الموثقة استناداً إلى السيرة الذاتية المعتمدة وقواعد البيانات العلمية (ORCID وScopus وباحث جوجل).',
+      location: 'جامعة تعز (الجمهورية اليمنية) · المعهد المشترك للبحوث النووية JINR (دوبنا، روسيا)',
+      copyright: '© 2026 أ.د. نيازي عبد المولى سالم العريقي',
+    }
+  : {
+      sectionsTitle: 'Site Navigation',
+      profilesTitle: 'Correspondence & Researcher IDs',
+      summary:
+        'Faculty research archive maintained from curriculum vitae records and verified publication registries (ORCID, Scopus, Google Scholar).',
+      location: 'Taiz University (Republic of Yemen) · Joint Institute for Nuclear Research (Dubna, Russia)',
+      copyright: '© 2026 Prof. Niyazi A. S. Al-Areqi',
+    };
+---
+
+<footer class="faculty-footer band-press">
+  <div class="container footer-grid">
+    <div class="stack-xs">
+      <p class="footer-brand">{IDENTITY.fullName[locale]}</p>
+      <p class="footer-role">{IDENTITY.academicTitle[locale]}</p>
+      <p class="footer-summary">{labels.summary}</p>
+      <p class="footer-loc">{labels.location}</p>
+    </div>
+
+    <div class="stack-xs">
+      <p class="footer-col-title">{labels.sectionsTitle}</p>
+      <ul class="footer-list">
+        {
+          NAV_ITEMS.map((item) => (
+            <li>
+              <a class="footer-link u-sweep" href={item.href[locale]}>
+                {item.label[locale]}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="stack-xs">
+      <p class="footer-col-title">{labels.profilesTitle}</p>
+      <ul class="footer-list">
+        <li>
+          <a class="footer-link mono-value u-sweep" href={`mailto:${IDENTITY.email}`}>
+            {IDENTITY.email}
+          </a>
+        </li>
+        <li>
+          <a class="footer-link mono-value u-sweep" href={phoneHref}>
+            {IDENTITY.phone}
+          </a>
+        </li>
+        {
+          VERIFIED_PROFILES.slice(0, 5).map((ext) => (
+            <li>
+              <a class="footer-link u-sweep" href={ext.url} target="_blank" rel="noopener noreferrer">
+                {ext.label[locale]}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+
+  <div class="container footer-bottom">
+    <p>{labels.copyright}</p>
+  </div>
+</footer>
+
+<style>
+  .faculty-footer {
+    border-top: 2px solid var(--press-border);
+    padding-block: clamp(2.4rem, 4.5vw, 3.6rem) 1.8rem;
+    background-color: var(--press-bg);
+    color: var(--press-ink);
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2.2rem;
+    padding-bottom: 1.9rem;
+    border-bottom: 1px solid var(--press-border);
+  }
+
+  @media (min-width: 820px) {
+    .footer-grid {
+      grid-template-columns: 1.45fr 0.78fr 1fr;
+    }
+  }
+
+  .footer-brand {
+    font-family: var(--font-display-en);
+    font-size: 1.18rem;
+    font-weight: 600;
+    color: var(--press-ink);
+  }
+
+  html[lang='ar'] .footer-brand {
+    font-family: var(--font-display-ar);
+    font-weight: 700;
+  }
+
+  .footer-role {
+    font-size: 0.89rem;
+    font-weight: 500;
+    color: var(--press-gold);
+  }
+
+  .footer-summary,
+  .footer-loc {
+    font-size: 0.87rem;
+    color: var(--press-muted);
+    max-width: 46ch;
+  }
+
+  .footer-col-title {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--press-gold);
+    padding-bottom: 0.3rem;
+  }
+
+  .footer-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .footer-link {
+    font-size: 0.89rem;
+    color: var(--press-ink);
+    display: inline-block;
+  }
+
+  .footer-link:hover {
+    color: var(--press-gold);
+  }
+
+  .footer-bottom {
+    padding-top: 1.15rem;
+    font-size: 0.8rem;
+    color: var(--press-muted);
+  }
+</style>

@@ -1,0 +1,445 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { MEMBERSHIPS } from '../data/experience';
+import { IDENTITY, SITE_ORIGIN, VERIFIED_PROFILES, type Locale } from '../data/site';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isAr = locale === 'ar';
+const prefix = isAr ? '/ar' : '';
+const currentPath = `${prefix}/about`;
+
+const meta = {
+  en: {
+    title: `Academic Profile — ${IDENTITY.shortName.en}`,
+    description:
+      'Academic biography, educational qualifications (Taiz Univ. & Aligarh Muslim Univ.), international appointments (JINR Dubna, Al-Saeed Univ., YSMO), laboratory instrumentation, and memberships of Prof. Niyazi A. S. Al-Areqi.',
+  },
+  ar: {
+    title: `السيرة الأكاديمية — ${IDENTITY.shortName.ar}`,
+    description:
+      'السيرة العلمية، المؤهلات والترقيات الأكاديمية (جامعة تعز وجامعة عليجار الإسلامية)، المناصب البحثية الدولية (JINR دوبنا، جامعة السعيد، YSMO)، والعضويات والهيئات التحريرية للأستاذ الدكتور نيازي العريقي.',
+  },
+}[locale];
+
+const degrees = [
+  {
+    year: '20 Dec 2022',
+    degree: { en: 'Full Professor of Physical Chemistry', ar: 'أستاذ (بروفيسور) في الكيمياء الفيزيائية' },
+    inst: { en: 'Dept. of Chemistry, Faculty of Applied Science, Taiz University, Yemen', ar: 'قسم الكيمياء، كلية العلوم التطبيقية، جامعة تعز' },
+  },
+  {
+    year: 'Apr 2017',
+    degree: { en: 'Associate Professor of Physical Chemistry', ar: 'أستاذ مشارك في الكيمياء الفيزيائية' },
+    inst: { en: 'Dept. of Chemistry, Faculty of Applied Science, Taiz University, Yemen', ar: 'قسم الكيمياء، كلية العلوم التطبيقية، جامعة تعز' },
+  },
+  {
+    year: '28 Jun 2010',
+    degree: { en: 'Assistant Professor of Physical Chemistry', ar: 'أستاذ مساعد في الكيمياء الفيزيائية' },
+    inst: { en: 'Dept. of Chemistry, Faculty of Applied Science, Taiz University, Yemen', ar: 'قسم الكيمياء، كلية العلوم التطبيقية، جامعة تعز' },
+  },
+  {
+    year: '20 May 2010',
+    degree: { en: 'Ph.D. in Materials Chemistry & Physics', ar: 'دكتوراه الفلسفة في كيمياء وفيزياء المواد' },
+    inst: { en: 'Aligarh Muslim University (AMU), India · Best Presented Ph.D. Thesis (2010)', ar: 'جامعة عليجار الإسلامية (AMU)، الهند · جائزة أفضل أطروحة دكتوراه' },
+  },
+  {
+    year: '27 Aug 2007',
+    degree: { en: 'M.Sc. in Physical Chemistry', ar: 'ماجستير العلوم في الكيمياء الفيزيائية' },
+    inst: { en: 'Aligarh Muslim University (AMU), India', ar: 'جامعة عليجار الإسلامية (AMU)، الهند' },
+  },
+  {
+    year: '17 Sep 2000',
+    degree: { en: 'B.Sc. in Chemistry (Major) / Biology (Minor)', ar: 'بكالوريوس العلوم في الكيمياء (رئيسي) / البيولوجيا (فرعي)' },
+    inst: { en: 'Taiz University, Yemen', ar: 'جامعة تعز، الجمهورية اليمنية' },
+  },
+];
+
+const instrumentationGroups = [
+  {
+    title: { en: 'Solid-State Synthesis & Diffraction', ar: 'التخليق الصلب والتوصيف البلوري' },
+    items: {
+      en: 'Ethylene glycol–citrate sol–gel synthesis, microwave-assisted calcination, chemical bath deposition (CBD), powder XRD, Rietveld structural analysis, and FE-SEM.',
+      ar: 'التخليق بالسول–جل (إيثيلين جليكول–سترات)، التكليس الميكروي، الترسيب بالحمام الكيميائي CBD، حيود الأشعة السينية XRD، والمجهر الإلكتروني FE-SEM.',
+    },
+  },
+  {
+    title: { en: 'Electrochemical & Impedance Analytics', ar: 'التحليل الكهروكيميائي وطيف المعاوقة' },
+    items: {
+      en: 'AC complex impedance spectroscopy (bulk & grain-boundary ionic conductivity), cyclic voltammetry (CV), and custom potentiometric ion-selective electrodes (ISEs).',
+      ar: 'مطيافية المعاوقة الكهربائية المترددة (AC Impedance)، الفولتامترية الحلقية (CV)، وتصميم الأقطاب الانتقائية للأيونات (ISEs).',
+    },
+  },
+  {
+    title: { en: 'Spectroscopy, Chromatography & Catalysis', ar: 'المطيافية والكروماتوغرافيا والتحفيز الضوئي' },
+    items: {
+      en: 'UV–Vis diffuse reflectance & Tauc optical band-gap estimation, FTIR, Raman, atomic absorption spectrometry (AAS), LC-ESI-QTOF/MS, and visible-light dye photodegradation kinetics.',
+      ar: 'مطيافية UV–Vis وحساب فجوة الطاقة (Tauc)، ومطيافية الأشعة تحت الحمراء FTIR وRaman، والامتصاص الذري، وLC-ESI-QTOF/MS.',
+    },
+  },
+  {
+    title: { en: 'Computational DFT & Polymer Testing', ar: 'النمذجة الكمومية DFT واختبارات البوليمرات' },
+    items: {
+      en: 'Density Functional Theory (DFT) structural & HOMO–LUMO optimization, molecular docking with Human Serum Albumin, γ-irradiation polymer stability, DSC/DTA, and semi-batch catalytic pyrolysis.',
+      ar: 'حسابات الكثافة الوظيفية (DFT) ومدارات HOMO–LUMO، الإرساء الجزيئي مع ألبيومين المصل البشري، التشعيع بأشعة غاما، والتحليل الحراري DSC/DTA.',
+    },
+  },
+];
+
+const languages = [
+  { name: isAr ? 'العربية' : 'Arabic', level: isAr ? 'اللغة الأم' : 'Native' },
+  { name: isAr ? 'الإنجليزية' : 'English', level: isAr ? 'ممتازة (التدريس والبحث والتأليف)' : 'Excellent (Teaching, Research & Authorship)' },
+  { name: isAr ? 'الألمانية' : 'German', level: isAr ? 'جيدة (وفق السيرة الذاتية)' : 'Good (per CV record)' },
+];
+
+const copy = isAr
+  ? {
+      heading: 'السيرة الأكاديمية والمناصب العلمية',
+      lead:
+        'بروفيسور في الكيمياء الفيزيائية وكيمياء وفيزياء المواد بجامعة تعز، وعالم بحثي كبير في مختبر التفاعلات النووية بالمعهد المشترك للبحوث النووية (JINR، دوبنا)، وعميد مركز السعيد للبحث العلمي.',
+      degreesHeading: 'الترقيات الأكاديمية والشهادات العلمية',
+      profilesHeading: 'المعرّفات البحثية الموثّقة عالمياً',
+      toolsHeading: 'المنهجيات التجريبية والأدوات الحاسوبية',
+      languagesHeading: 'اللغات',
+      membershipsHeading: 'الجمعيات العلمية وهيئات التحرير والمجالس',
+    }
+  : {
+      heading: 'Academic Profile & Institutional Appointments',
+      lead:
+        'Full Professor of Physical Chemistry at Taiz University, Senior Research Scientist at the Laboratory of Nuclear Reactions (JINR, Dubna), and Dean of the Al-Saeed Center for Scientific Research.',
+      degreesHeading: 'Academic Ranks & University Degrees',
+      profilesHeading: 'Verified Scholarly Identifiers',
+      toolsHeading: 'Experimental & Computational Methodology',
+      languagesHeading: 'Languages',
+      membershipsHeading: 'Editorial Boards & Scientific Societies',
+    };
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  name: meta.title,
+  url: new URL(currentPath, SITE_ORIGIN).toString(),
+  inLanguage: locale,
+};
+---
+
+<BaseLayout
+  locale={locale}
+  title={meta.title}
+  description={meta.description}
+  currentPath={currentPath}
+  schemaExtras={[jsonLd]}
+>
+  <section class="band-vellum section-pad">
+    <div class="container about-opener">
+      <div class="stack-md">
+        <h1 class="h1-hero">{copy.heading}</h1>
+        <p class="prose about-lead">{copy.lead}</p>
+
+        <ul class="institution-list">
+          {IDENTITY.institutions[locale].map((inst) => <li>{inst}</li>)}
+        </ul>
+      </div>
+
+      <figure class="about-portrait">
+        <img
+          src={IDENTITY.portrait}
+          alt={IDENTITY.portraitAlt[locale]}
+          width="240"
+          height="292"
+          loading="eager"
+          decoding="async"
+        />
+        <figcaption class="about-figcap">
+          <strong>{IDENTITY.fullName[locale]}</strong>
+          <span>{IDENTITY.location[locale]}</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- DEGREES & ACADEMIC RANKS + SCHOLARLY IDS -->
+  <section class="band-white chapter-rule-top section-pad">
+    <div class="container grid-12">
+      <div class="col-7 stack-md">
+        <h2 class="h2-section">{copy.degreesHeading}</h2>
+        <ol class="ledger-table">
+          {
+            degrees.map((d) => (
+              <li class="ledger-item">
+                <span class="ledger-date num-tabular">{d.year}</span>
+                <div class="stack-xs">
+                  <strong class="ledger-title">{d.degree[locale]}</strong>
+                  <span class="ledger-sub">{d.inst[locale]}</span>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+
+      <aside class="col-5 stack-md">
+        <h2 class="h2-section">{copy.profilesHeading}</h2>
+        <ul class="profiles-ledger">
+          {
+            VERIFIED_PROFILES.map((p) => (
+              <li class="profile-row">
+                <div class="stack-xs">
+                  <span class="profile-name">{p.label[locale]}</span>
+                  <span class="profile-handle mono-value">{p.handle}</span>
+                </div>
+                <a href={p.url} target="_blank" rel="noopener noreferrer" class="editorial-link">
+                  {p.id.toUpperCase()}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+
+        <div class="lang-box stack-xs">
+          <h3 class="h3-card">{copy.languagesHeading}</h3>
+          <ul class="lang-list">
+            {
+              languages.map((lang) => (
+                <li>
+                  <strong>{lang.name}</strong> — <span>{lang.level}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- RULED METHODOLOGY TABLE (ZERO BOXED NUMBERED CARDS) -->
+  <section class="band-vellum hair-rule-top section-pad">
+    <div class="container stack-md">
+      <h2 class="h2-section">{copy.toolsHeading}</h2>
+      <dl class="methods-ledger">
+        {
+          instrumentationGroups.map((grp) => (
+            <div class="method-row">
+              <dt class="method-domain">{grp.title[locale]}</dt>
+              <dd class="method-desc">{grp.items[locale]}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <!-- MEMBERSHIPS & EDITORIAL BOARDS -->
+  <section class="band-white chapter-rule-top section-pad">
+    <div class="container stack-md">
+      <h2 class="h2-section">{copy.membershipsHeading}</h2>
+      <ul class="member-grid">
+        {
+          MEMBERSHIPS.map((m) => (
+            <li class="member-row">
+              <span class="member-role">{m.role[locale]}</span>
+              <strong class="member-org">{m.org[locale]}</strong>
+              <span class="member-since num-tabular">{m.since}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .about-opener {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem 3rem;
+    align-items: start;
+  }
+
+  @media (min-width: 900px) {
+    .about-opener {
+      grid-template-columns: minmax(0, 1fr) 232px;
+    }
+  }
+
+  .about-lead {
+    font-size: 1.07rem;
+  }
+
+  .institution-list {
+    margin: 0;
+    padding-inline-start: 1.2rem;
+    display: grid;
+    gap: 0.45rem;
+    color: var(--ink-1);
+    font-size: 0.94rem;
+    font-weight: 500;
+  }
+
+  .about-portrait {
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius-sharp);
+    background-color: var(--paper-white);
+    padding: 0.5rem;
+  }
+
+  .about-portrait img {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: top center;
+  }
+
+  .about-figcap {
+    display: grid;
+    gap: 0.15rem;
+    padding-top: 0.5rem;
+    font-size: 0.84rem;
+    color: var(--ink-2);
+  }
+
+  .ledger-table,
+  .profiles-ledger {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-top: 1px solid var(--rule-mid);
+  }
+
+  .ledger-item {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.35rem 1.25rem;
+    padding-block: 1rem;
+    border-bottom: 1px solid var(--rule-light);
+  }
+
+  @media (min-width: 600px) {
+    .ledger-item {
+      grid-template-columns: 8.5rem minmax(0, 1fr);
+    }
+  }
+
+  .ledger-date {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--oxide);
+  }
+
+  .ledger-title {
+    font-size: 1rem;
+    color: var(--ink-1);
+  }
+
+  .ledger-sub {
+    font-size: 0.87rem;
+    color: var(--ink-muted);
+  }
+
+  .profile-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-block: 0.72rem;
+    border-bottom: 1px solid var(--rule-light);
+  }
+
+  .profile-name {
+    font-weight: 600;
+    font-size: 0.92rem;
+    color: var(--ink-1);
+  }
+
+  .profile-handle {
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+  }
+
+  .lang-box {
+    margin-top: 1.5rem;
+    padding-top: 1.15rem;
+    border-top: 2px solid var(--rule-strong);
+  }
+
+  .lang-list {
+    margin: 0;
+    padding-inline-start: 1.1rem;
+    display: grid;
+    gap: 0.35rem;
+    font-size: 0.91rem;
+    color: var(--ink-2);
+  }
+
+  .methods-ledger {
+    border-top: 2px solid var(--rule-strong);
+  }
+
+  .method-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.4rem 2rem;
+    padding-block: 1.15rem;
+    border-bottom: 1px solid var(--rule-light);
+  }
+
+  @media (min-width: 780px) {
+    .method-row {
+      grid-template-columns: 20rem minmax(0, 1fr);
+    }
+  }
+
+  .method-domain {
+    font-weight: 700;
+    font-size: 0.96rem;
+    color: var(--cobalt);
+  }
+
+  .method-desc {
+    font-size: 0.93rem;
+    color: var(--ink-2);
+    line-height: 1.65;
+  }
+
+  .member-grid {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-top: 1px solid var(--rule-mid);
+  }
+
+  .member-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.25rem 1.25rem;
+    padding-block: 0.85rem;
+    border-bottom: 1px solid var(--rule-light);
+  }
+
+  @media (min-width: 780px) {
+    .member-row {
+      grid-template-columns: 14rem minmax(0, 1fr) 7rem;
+      align-items: center;
+    }
+  }
+
+  .member-role {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--cobalt);
+  }
+
+  .member-org {
+    font-size: 0.93rem;
+    font-weight: 500;
+    color: var(--ink-1);
+  }
+
+  .member-since {
+    font-size: 0.82rem;
+    color: var(--oxide);
+    font-weight: 600;
+  }
+</style>

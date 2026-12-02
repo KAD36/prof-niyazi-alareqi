@@ -1,0 +1,36 @@
+---
+interface Props {
+  tone: 'published' | 'accepted' | 'book' | 'conference';
+  label: string;
+}
+
+const { tone, label } = Astro.props;
+---
+
+<span class={`inline-status inline-status--${tone}`}>
+  [{label}]
+</span>
+
+<style>
+  .inline-status {
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .inline-status--accepted {
+    color: var(--oxide);
+  }
+
+  .inline-status--published {
+    color: var(--ink-muted);
+  }
+
+  .inline-status--book {
+    color: var(--cobalt);
+  }
+
+  .inline-status--conference {
+    color: #164b35;
+  }
+</style>

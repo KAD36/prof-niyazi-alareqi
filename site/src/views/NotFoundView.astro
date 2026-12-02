@@ -1,0 +1,59 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { IDENTITY, type Locale } from '../data/site';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isAr = locale === 'ar';
+const homeHref = isAr ? '/ar' : '/';
+const resHref = isAr ? '/ar/research' : '/research';
+
+const copy = isAr
+  ? {
+      title: `الصفحة غير موجودة — ${IDENTITY.shortName.ar}`,
+      desc: 'الصفحة المطلوبة غير متوفرة في هذا المسار.',
+      heading: 'الصفحة غير موجودة (404)',
+      body: 'قد يكون الرابط قد تغيّر أو أن المسار غير مسجل. يمكنك العودة إلى الصفحة الرئيسية أو استعراض فهرس الأبحاث الـ 77 مباشرة.',
+      home: 'العودة إلى الرئيسية',
+      research: 'الأبحاث المنشورة (77)',
+    }
+  : {
+      title: `Page Not Found — ${IDENTITY.shortName.en}`,
+      desc: 'The requested page could not be found.',
+      heading: 'Page Not Found (404)',
+      body: 'The requested URL is not active on this faculty website. Return to the main profile or open the complete 77-article publications index.',
+      home: 'Return to Profile',
+      research: 'Publications (77)',
+    };
+---
+
+<BaseLayout
+  locale={locale}
+  title={copy.title}
+  description={copy.desc}
+  currentPath={isAr ? '/ar/404' : '/404'}
+  noindex={true}
+>
+  <section class="band-vellum section-pad">
+    <div class="container stack-md">
+      <h1 class="h1-hero">{copy.heading}</h1>
+      <p class="prose">{copy.body}</p>
+      <div class="notfound-actions">
+        <a href={homeHref} class="btn btn--cobalt">{copy.home}</a>
+        <a href={resHref} class="btn btn--outline">{copy.research}</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .notfound-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.9rem;
+    padding-top: 0.4rem;
+  }
+</style>

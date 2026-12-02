@@ -1,0 +1,789 @@
+---
+import type { Locale } from '../data/site';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isAr = locale === 'ar';
+
+const SYSTEMS = [
+  {
+    id: 'aurivillius',
+    shortLabel: { en: 'BIMEVOX', ar: 'موصلات BIMEVOX' },
+    formula: 'Bi₄V₂O₁₁₋δ',
+    title: {
+      en: 'Aurivillius Layered Perovskite (α → β → γ)',
+      ar: 'بنية الأوريفيليوس الطبقية (α → β → γ)',
+    },
+    caption: {
+      en: '[Bi₂O₂]²⁺ fluorite slabs bracketing an oxygen-deficient vanadium oxide layer.',
+      ar: 'صفائح [Bi₂O₂]²⁺ تحصر طبقة فجوات الأكسجين البيروفسكيتية الموصلة للأيونات.',
+    },
+    href: isAr ? '/ar/projects/bimevox-solid-electrolytes' : '/projects/bimevox-solid-electrolytes',
+  },
+  {
+    id: 'photocatalysis',
+    shortLabel: { en: 'Photocatalysis', ar: 'التحفيز الضوئي' },
+    formula: 'BiFeVOx·y / TiO₂',
+    title: {
+      en: 'Substituted Vanadate Photocatalyst Lattice',
+      ar: 'شبكة حفاز الفانادات المستبدلة تحت الضوء المرئي',
+    },
+    caption: {
+      en: 'Mixed-valence Fe/V octahedral polyhedra narrowing the optical bandgap for dye oxidation.',
+      ar: 'متعددات وجوه ثمانية السطوح تقلّص فجوة الطاقة لتحلل الأصباغ بالضوء المرئي.',
+    },
+    href: isAr ? '/ar/projects/photocatalysis-nuclear-tracks' : '/projects/photocatalysis-nuclear-tracks',
+  },
+  {
+    id: 'nuclear',
+    shortLabel: { en: 'JINR Ion Tracks', ar: 'المسارات الأيونية JINR' },
+    formula: 'Bi₂VO₅.₅ (SHI)',
+    title: {
+      en: 'Swift Heavy-Ion Latent Track Cylinder (JINR Dubna)',
+      ar: 'نواة المسار الكامن للأيونات الثقيلة السريعة (JINR)',
+    },
+    caption: {
+      en: 'Cylindrical radial damage zone and ion-induced stabilization in Bi₂VO₅.₅ / ODS steel.',
+      ar: 'منطقة الأثر الإشعاعي الأسطوانية وتثبيت الطور في جسيمات Bi₂VO₅.₅ النانوية.',
+    },
+    href: isAr ? '/ar/projects/photocatalysis-nuclear-tracks' : '/projects/photocatalysis-nuclear-tracks',
+  },
+  {
+    id: 'dft',
+    shortLabel: { en: 'DFT / HSA', ar: 'النمذجة الكمومية DFT' },
+    formula: 'Cefepime–HSA',
+    title: {
+      en: 'Quantum Orbital & Serum Albumin Complex',
+      ar: 'المدارات الجزيئية والارتباط مع ألبيومين المصل',
+    },
+    caption: {
+      en: 'Relaxed aromatic ring geometry and HOMO–LUMO frontier donor–acceptor orbitals.',
+      ar: 'الهندسة الجزيئية المستقرة ومدارات المانح–المستقبل في الارتباط الدوائي–البروتيني.',
+    },
+    href: isAr ? '/ar/projects/dft-bioinorganic-analytical' : '/projects/dft-bioinorganic-analytical',
+  },
+];
+
+const ui = isAr
+  ? {
+      dragHint: 'اسحب لتدوير النموذج البلوري ثلاثي الأبعاد',
+      pause: 'إيقاف التدوير',
+      resume: 'تشغيل التدوير',
+      inspectLink: 'تفاصيل المحور',
+      ariaLabel: 'عرض بلوري تفاعلي للأنظمة المدروسة',
+    }
+  : {
+      dragHint: 'Drag structure to rotate crystal axes',
+      pause: 'Pause',
+      resume: 'Rotate',
+      inspectLink: 'Research details',
+      ariaLabel: 'Interactive crystal structure schematic',
+    };
+---
+
+<section
+  class="crystal-figure"
+  aria-label={ui.ariaLabel}
+  data-molecular-stage
+  data-active-track="aurivillius"
+>
+  <header class="figure-header">
+    <span class="figure-formula mono-value" data-crystal-formula>{SYSTEMS[0].formula}</span>
+    <div class="figure-tools">
+      <button
+        type="button"
+        class="figure-motion-btn"
+        data-stage-motion-btn
+        aria-pressed="false"
+        data-label-pause={ui.pause}
+        data-label-resume={ui.resume}
+      >
+        {ui.pause}
+      </button>
+      <span class="figure-index mono-value" dir="ltr" data-stage-sector>
+        <span data-sector-cur>01</span>
+        <span aria-hidden="true">/</span>
+        <span>04</span>
+      </span>
+    </div>
+  </header>
+
+  <div class="crystal-viewport" title={ui.dragHint}>
+    <canvas class="crystal-canvas" data-molecular-canvas aria-hidden="true"></canvas>
+  </div>
+
+  <div class="crystal-system-tabs" role="group" aria-label={ui.ariaLabel}>
+    {
+      SYSTEMS.map((sys, idx) => (
+        <button
+          type="button"
+          class:list={['system-tab', { 'is-active': idx === 0 }]}
+          data-node-btn={sys.id}
+          data-formula={sys.formula}
+          aria-pressed={idx === 0 ? 'true' : 'false'}
+        >
+          {sys.shortLabel[locale]}
+        </button>
+      ))
+    }
+  </div>
+
+  <footer class="figure-caption">
+    {
+      SYSTEMS.map((sys, idx) => (
+        <div
+          class:list={['caption-entry', { 'is-active': idx === 0 }]}
+          data-node-panel={sys.id}
+          hidden={idx !== 0}
+        >
+          <p class="caption-title">{sys.title[locale]}</p>
+          <p class="caption-sub">{sys.caption[locale]}</p>
+          <a class="caption-link u-sweep" href={sys.href}>
+            {ui.inspectLink}
+          </a>
+        </div>
+      ))
+    }
+  </footer>
+
+  <span class="sr-only" aria-live="polite" data-molecular-live>
+    {SYSTEMS[0].title[locale]}
+  </span>
+</section>
+
+<script is:inline>
+  (() => {
+    const initCrystalPlate = () => {
+      document.querySelectorAll('[data-molecular-stage]').forEach((root) => {
+        if (root.dataset.bound === 'true') return;
+        root.dataset.bound = 'true';
+
+        const buttons = Array.from(root.querySelectorAll('[data-node-btn]'));
+        const panels = Array.from(root.querySelectorAll('[data-node-panel]'));
+        const curEl = root.querySelector('[data-sector-cur]');
+        const formulaBadge = root.querySelector('[data-crystal-formula]');
+        const liveEl = root.querySelector('[data-molecular-live]');
+        const motionBtn = root.querySelector('[data-stage-motion-btn]');
+        const canvas = root.querySelector('[data-molecular-canvas]');
+        const ctx = canvas ? canvas.getContext('2d') : null;
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        const TRACK_IDS = ['aurivillius', 'photocatalysis', 'nuclear', 'dft'];
+        let activeIndex = 0;
+        let userPaused = false;
+        let visible = true;
+        let rafId = 0;
+
+        let width = 460;
+        let height = 276;
+        let dpr = 1;
+        let rotY = 0.52;
+        let rotX = 0.34;
+        let dragVelX = 0;
+        let dragVelY = 0;
+        let dragging = false;
+        let dragLastX = 0;
+        let dragLastY = 0;
+
+        const lerp = (a, b, t) => a + (b - a) * t;
+
+        const MODELS = [
+          // 0: Bi4V2O11-d Aurivillius layered perovskite
+          (() => {
+            const nodes = [];
+            const edges = [];
+            for (let layer = -1; layer <= 1; layer += 2) {
+              const yBase = layer * 0.72;
+              const slabStart = nodes.length;
+              for (let ix = -1; ix <= 1; ix++) {
+                for (let iz = -1; iz <= 1; iz++) {
+                  nodes.push({
+                    x: ix * 0.56,
+                    y: yBase + ((ix + iz) % 2 === 0 ? 0.08 : -0.08),
+                    z: iz * 0.56,
+                    kind: 'bi',
+                    r: 4.6,
+                  });
+                }
+              }
+              for (let r = 0; r < 3; r++) {
+                for (let c = 0; c < 3; c++) {
+                  const cur = slabStart + r * 3 + c;
+                  if (c < 2) edges.push([cur, cur + 1]);
+                  if (r < 2) edges.push([cur, cur + 3]);
+                }
+              }
+            }
+            const centerStart = nodes.length;
+            const ringPts = 8;
+            nodes.push({ x: 0, y: 0, z: 0, kind: 'vacancy', r: 5.2 });
+            for (let i = 0; i < ringPts; i++) {
+              const ang = (i / ringPts) * Math.PI * 2;
+              const rad = i % 2 === 0 ? 0.62 : 0.92;
+              nodes.push({
+                x: Math.cos(ang) * rad,
+                y: i % 2 === 0 ? 0.14 : -0.14,
+                z: Math.sin(ang) * rad,
+                kind: i % 3 === 0 ? 'vacancy' : 'oxygen',
+                r: i % 3 === 0 ? 4.1 : 3.3,
+              });
+              edges.push([centerStart, centerStart + 1 + i]);
+              edges.push([centerStart + 1 + i, centerStart + 1 + ((i + 1) % ringPts)]);
+            }
+            edges.push([4, centerStart]);
+            edges.push([13, centerStart]);
+            return { nodes, edges };
+          })(),
+
+          // 1: BiFeVOx.y visible-light photocatalyst lattice
+          (() => {
+            const nodes = [];
+            const edges = [];
+            const cages = [
+              { cx: -0.58, cy: 0.12, cz: 0 },
+              { cx: 0.58, cy: -0.12, cz: 0 },
+            ];
+            cages.forEach((cg, ci) => {
+              const s = nodes.length;
+              const pts = [
+                [0, 0.52, 0],
+                [0.48, 0, 0],
+                [0, 0, 0.48],
+                [-0.48, 0, 0],
+                [0, 0, -0.48],
+                [0, -0.52, 0],
+                [0, 0, 0],
+              ];
+              pts.forEach(([px, py, pz], idx) => {
+                nodes.push({
+                  x: cg.cx + px,
+                  y: cg.cy + py,
+                  z: cg.cz + pz,
+                  kind: idx === 6 ? 'vacancy' : ci === 0 ? 'bi' : 'oxygen',
+                  r: idx === 6 ? 5.2 : 3.7,
+                });
+              });
+              for (let i = 1; i <= 4; i++) {
+                edges.push([s, s + i]);
+                edges.push([s + 5, s + i]);
+                edges.push([s + i, s + (i === 4 ? 1 : i + 1)]);
+                edges.push([s + 6, s + i]);
+              }
+            });
+            edges.push([1, 10]);
+            edges.push([6, 13]);
+            return { nodes, edges };
+          })(),
+
+          // 2: JINR swift heavy-ion cylindrical latent track
+          (() => {
+            const nodes = [];
+            const edges = [];
+            const rings = 5;
+            const perRing = 8;
+            for (let r = 0; r < rings; r++) {
+              const y = -0.85 + (r / (rings - 1)) * 1.7;
+              const start = nodes.length;
+              for (let i = 0; i < perRing; i++) {
+                const a = (i / perRing) * Math.PI * 2 + r * 0.22;
+                nodes.push({
+                  x: Math.cos(a) * 0.68,
+                  y,
+                  z: Math.sin(a) * 0.68,
+                  kind: r === 2 && i % 2 === 0 ? 'vacancy' : 'bi',
+                  r: 3.3,
+                });
+                edges.push([start + i, start + ((i + 1) % perRing)]);
+                if (r > 0) edges.push([start - perRing + i, start + i]);
+              }
+            }
+            const axisTop = nodes.length;
+            nodes.push({ x: 0, y: -1.06, z: 0, kind: 'vacancy', r: 4.8 });
+            const axisMid = nodes.length;
+            nodes.push({ x: 0, y: 0, z: 0, kind: 'vacancy', r: 5.2 });
+            const axisBot = nodes.length;
+            nodes.push({ x: 0, y: 1.06, z: 0, kind: 'vacancy', r: 4.8 });
+            edges.push([axisTop, axisMid]);
+            edges.push([axisMid, axisBot]);
+            return { nodes, edges };
+          })(),
+
+          // 3: DFT Cefepime–HSA complex rings
+          (() => {
+            const nodes = [];
+            const edges = [];
+            for (let i = 0; i < 6; i++) {
+              const a = (i / 6) * Math.PI * 2;
+              nodes.push({
+                x: -0.45 + Math.cos(a) * 0.48,
+                y: Math.sin(a) * 0.48,
+                z: Math.sin(a * 2) * 0.14,
+                kind: i === 0 || i === 3 ? 'vacancy' : 'bi',
+                r: 4.1,
+              });
+              edges.push([i, (i + 1) % 6]);
+            }
+            const s2 = nodes.length;
+            for (let i = 0; i < 6; i++) {
+              const a = (i / 6) * Math.PI * 2 + 0.35;
+              nodes.push({
+                x: 0.45 + Math.cos(a) * 0.44,
+                y: Math.sin(a) * 0.44 * 0.85,
+                z: Math.cos(a) * 0.32,
+                kind: i % 2 === 0 ? 'oxygen' : 'bi',
+                r: 3.7,
+              });
+              edges.push([s2 + i, s2 + ((i + 1) % 6)]);
+            }
+            edges.push([0, s2 + 3]);
+            edges.push([5, s2 + 2]);
+            for (let i = 0; i < 8; i++) {
+              const a = (i / 8) * Math.PI * 2;
+              nodes.push({
+                x: Math.cos(a) * 1.05,
+                y: Math.sin(a) * 0.36,
+                z: Math.sin(a) * 0.94,
+                kind: 'oxygen',
+                r: 2.5,
+              });
+            }
+            return { nodes, edges };
+          })(),
+        ];
+
+        const maxNodes = Math.max(...MODELS.map((m) => m.nodes.length));
+        const livePos = Array.from({ length: maxNodes }, (_, i) => {
+          const src = MODELS[0].nodes[i % MODELS[0].nodes.length];
+          return { x: src.x, y: src.y, z: src.z, kind: src.kind, r: src.r };
+        });
+
+        const resizeCanvas = () => {
+          if (!canvas || !canvas.parentElement) return;
+          const rect = canvas.parentElement.getBoundingClientRect();
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          width = Math.max(260, Math.floor(rect.width));
+          height = Math.max(210, Math.floor(rect.height));
+          canvas.width = Math.floor(width * dpr);
+          canvas.height = Math.floor(height * dpr);
+          if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        };
+
+        const project = (p) => {
+          const cy = Math.cos(rotY);
+          const sy = Math.sin(rotY);
+          const cx = Math.cos(rotX);
+          const sx = Math.sin(rotX);
+
+          const x1 = p.x * cy - p.z * sy;
+          const z1 = p.x * sy + p.z * cy;
+          const y2 = p.y * cx - z1 * sx;
+          const z2 = p.y * sx + z1 * cx;
+
+          const focal = Math.min(width, height) * 0.43;
+          const depth = 3.3 / (3.3 - z2);
+          return {
+            sx: width * 0.5 + x1 * focal * depth,
+            sy: height * 0.5 + y2 * focal * depth,
+            z: z2,
+            scale: depth,
+          };
+        };
+
+        const rotateVec = (vx, vy, vz) => {
+          const cy = Math.cos(rotY);
+          const sy = Math.sin(rotY);
+          const cx = Math.cos(rotX);
+          const sx = Math.sin(rotX);
+          const x1 = vx * cy - vz * sy;
+          const z1 = vx * sy + vz * cy;
+          const y2 = vy * cx - z1 * sx;
+          return { x: x1, y: y2 };
+        };
+
+        const renderFrame = (timeMs) => {
+          if (!ctx) return;
+          ctx.clearRect(0, 0, width, height);
+
+          // Real crystallographic orientation axes triad (a, b, c) in corner
+          const ox = 28;
+          const oy = height - 24;
+          const axLen = 24;
+          const axes = [
+            { vec: [1, 0, 0], label: 'a', color: '#8F351A' },
+            { vec: [0, -1, 0], label: 'c', color: '#173B6B' },
+            { vec: [0, 0, 1], label: 'b', color: '#55616D' },
+          ];
+          ctx.font = '600 10px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          axes.forEach((ax) => {
+            const p = rotateVec(ax.vec[0], ax.vec[1], ax.vec[2]);
+            ctx.strokeStyle = ax.color;
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.moveTo(ox, oy);
+            ctx.lineTo(ox + p.x * axLen, oy + p.y * axLen);
+            ctx.stroke();
+            ctx.fillStyle = ax.color;
+            ctx.fillText(ax.label, ox + p.x * (axLen + 8), oy + p.y * (axLen + 8) + 3);
+          });
+
+          const model = MODELS[activeIndex];
+          const easeRate = reduced ? 1 : 0.085;
+          for (let i = 0; i < livePos.length; i++) {
+            const target = model.nodes[i % model.nodes.length];
+            livePos[i].x = lerp(livePos[i].x, target.x, easeRate);
+            livePos[i].y = lerp(livePos[i].y, target.y, easeRate);
+            livePos[i].z = lerp(livePos[i].z, target.z, easeRate);
+            livePos[i].kind = target.kind;
+            livePos[i].r = target.r;
+          }
+
+          if (!dragging && !reduced && !userPaused) {
+            rotY += 0.0036;
+            rotX = 0.34 + Math.sin(timeMs * 0.0005) * 0.06;
+          } else if (!dragging) {
+            rotY += dragVelX;
+            rotX = Math.max(-1.0, Math.min(1.0, rotX + dragVelY));
+            dragVelX *= 0.9;
+            dragVelY *= 0.9;
+          }
+
+          const projected = [];
+          for (let i = 0; i < model.nodes.length; i++) {
+            const pr = project(livePos[i]);
+            projected.push({ ...pr, kind: livePos[i].kind, r: livePos[i].r, idx: i });
+          }
+
+          for (const [a, b] of model.edges) {
+            const pa = projected[a];
+            const pb = projected[b];
+            if (!pa || !pb) continue;
+            const depthAvg = (pa.z + pb.z) * 0.5;
+            const alpha = Math.max(0.2, Math.min(0.82, 0.5 + depthAvg * 0.25));
+            ctx.strokeStyle =
+              pa.kind === 'vacancy' || pb.kind === 'vacancy'
+                ? `rgba(143, 53, 26, ${(alpha * 0.9).toFixed(2)})`
+                : `rgba(23, 59, 107, ${alpha.toFixed(2)})`;
+            ctx.lineWidth = depthAvg > 0 ? 1.35 : 0.95;
+            ctx.beginPath();
+            ctx.moveTo(pa.sx, pa.sy);
+            ctx.lineTo(pb.sx, pb.sy);
+            ctx.stroke();
+          }
+
+          projected.sort((a, b) => a.z - b.z);
+          for (const node of projected) {
+            const radius = Math.max(2.1, node.r * node.scale);
+            ctx.beginPath();
+            ctx.arc(node.sx, node.sy, radius, 0, Math.PI * 2);
+            if (node.kind === 'vacancy') {
+              ctx.fillStyle = '#8F351A';
+            } else if (node.kind === 'oxygen') {
+              ctx.fillStyle = '#FFFFFF';
+            } else {
+              ctx.fillStyle = '#173B6B';
+            }
+            ctx.fill();
+            ctx.lineWidth = 1.25;
+            ctx.strokeStyle = node.kind === 'oxygen' ? '#173B6B' : '#FFFFFF';
+            ctx.stroke();
+          }
+        };
+
+        const tick = (now) => {
+          if (!visible || document.hidden || userPaused || reduced) return;
+          renderFrame(now);
+          rafId = requestAnimationFrame(tick);
+        };
+
+        const activateTrack = (id, triggeredByUser = false) => {
+          const idx = TRACK_IDS.indexOf(id);
+          activeIndex = idx >= 0 ? idx : 0;
+          root.setAttribute('data-active-track', TRACK_IDS[activeIndex]);
+
+          buttons.forEach((btn, i) => {
+            const active = i === activeIndex;
+            btn.classList.toggle('is-active', active);
+            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+            if (active && formulaBadge) {
+              formulaBadge.textContent = btn.getAttribute('data-formula') || '';
+            }
+          });
+
+          panels.forEach((panel) => {
+            const match = panel.getAttribute('data-node-panel') === TRACK_IDS[activeIndex];
+            panel.classList.toggle('is-active', match);
+            panel.hidden = !match;
+          });
+
+          if (curEl) {
+            curEl.textContent = `0${activeIndex + 1}`;
+          }
+
+          if (liveEl) {
+            const title =
+              root.querySelector(`[data-node-panel="${TRACK_IDS[activeIndex]}"] .caption-title`)?.textContent || '';
+            liveEl.textContent = title;
+          }
+
+          if (reduced || userPaused || triggeredByUser) {
+            renderFrame(performance.now());
+          }
+        };
+
+        buttons.forEach((btn, idx) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-node-btn') || 'aurivillius';
+            activateTrack(id, true);
+          });
+          btn.addEventListener('keydown', (e) => {
+            const isRtl = document.documentElement.dir === 'rtl';
+            const nextKey = isRtl ? 'ArrowLeft' : 'ArrowRight';
+            const prevKey = isRtl ? 'ArrowRight' : 'ArrowLeft';
+            if (e.key === nextKey) {
+              e.preventDefault();
+              const nextBtn = buttons[(idx + 1) % buttons.length];
+              nextBtn?.focus();
+              activateTrack(nextBtn?.getAttribute('data-node-btn') || 'aurivillius', true);
+            } else if (e.key === prevKey) {
+              e.preventDefault();
+              const prevBtn = buttons[(idx - 1 + buttons.length) % buttons.length];
+              prevBtn?.focus();
+              activateTrack(prevBtn?.getAttribute('data-node-btn') || 'aurivillius', true);
+            }
+          });
+        });
+
+        const onExternalTrack = (e) => {
+          const id = e?.detail?.id;
+          if (id && TRACK_IDS.includes(id)) {
+            activateTrack(id, true);
+          }
+        };
+        window.addEventListener('niyazi:set-track', onExternalTrack);
+
+        if (motionBtn) {
+          if (reduced) {
+            motionBtn.hidden = true;
+          } else {
+            motionBtn.addEventListener('click', () => {
+              userPaused = !userPaused;
+              motionBtn.setAttribute('aria-pressed', String(userPaused));
+              motionBtn.textContent = userPaused
+                ? motionBtn.getAttribute('data-label-resume') || 'Rotate'
+                : motionBtn.getAttribute('data-label-pause') || 'Pause';
+              if (userPaused) {
+                cancelAnimationFrame(rafId);
+                renderFrame(performance.now());
+              } else if (visible && !document.hidden) {
+                cancelAnimationFrame(rafId);
+                rafId = requestAnimationFrame(tick);
+              }
+            });
+          }
+        }
+
+        if (canvas && !reduced) {
+          canvas.addEventListener('pointerdown', (e) => {
+            dragging = true;
+            dragLastX = e.clientX;
+            dragLastY = e.clientY;
+            canvas.setPointerCapture?.(e.pointerId);
+          });
+          canvas.addEventListener('pointermove', (e) => {
+            if (!dragging) return;
+            const dx = e.clientX - dragLastX;
+            const dy = e.clientY - dragLastY;
+            dragLastX = e.clientX;
+            dragLastY = e.clientY;
+            dragVelX = dx * 0.008;
+            dragVelY = dy * 0.006;
+            rotY += dragVelX;
+            rotX = Math.max(-1.0, Math.min(1.0, rotX + dragVelY));
+            renderFrame(performance.now());
+          });
+          const endDrag = () => {
+            dragging = false;
+          };
+          canvas.addEventListener('pointerup', endDrag);
+          canvas.addEventListener('pointercancel', endDrag);
+        }
+
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              visible = entry.isIntersecting;
+              if (visible && !userPaused && !reduced && !document.hidden) {
+                cancelAnimationFrame(rafId);
+                rafId = requestAnimationFrame(tick);
+              } else {
+                cancelAnimationFrame(rafId);
+              }
+            }
+          },
+          { threshold: 0.08 }
+        );
+        io.observe(root);
+
+        const ro =
+          typeof ResizeObserver !== 'undefined' && canvas?.parentElement
+            ? new ResizeObserver(() => {
+                resizeCanvas();
+                renderFrame(performance.now());
+              })
+            : null;
+        if (ro && canvas?.parentElement) ro.observe(canvas.parentElement);
+
+        resizeCanvas();
+        activateTrack('aurivillius', false);
+        renderFrame(0);
+        if (!reduced) {
+          rafId = requestAnimationFrame(tick);
+        }
+
+        document.addEventListener(
+          'astro:before-swap',
+          () => {
+            cancelAnimationFrame(rafId);
+            io.disconnect();
+            if (ro) ro.disconnect();
+            window.removeEventListener('niyazi:set-track', onExternalTrack);
+          },
+          { once: true }
+        );
+      });
+    };
+
+    initCrystalPlate();
+    document.addEventListener('astro:page-load', initCrystalPlate);
+  })();
+</script>
+
+<style>
+  .crystal-figure {
+    display: grid;
+    gap: 0.55rem;
+  }
+
+  .figure-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-bottom: 0.45rem;
+    border-bottom: 1px solid var(--rule-mid);
+  }
+
+  .figure-formula {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--cobalt);
+  }
+
+  .figure-tools {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .figure-motion-btn {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--ink-muted);
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  .figure-motion-btn:hover {
+    color: var(--cobalt);
+  }
+
+  .figure-index {
+    display: inline-flex;
+    flex-direction: row;
+    gap: 0.2rem;
+    font-size: 0.76rem;
+    color: var(--ink-muted);
+  }
+
+  .crystal-viewport {
+    position: relative;
+    height: 276px;
+    background: transparent;
+    overflow: hidden;
+  }
+
+  .crystal-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+    touch-action: pan-y;
+  }
+
+  .crystal-canvas:active {
+    cursor: grabbing;
+  }
+
+  .crystal-system-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.15rem;
+    padding-block: 0.45rem;
+    border-top: 1px solid var(--rule-light);
+    border-bottom: 1px solid var(--rule-light);
+  }
+
+  .system-tab {
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    padding: 0.25rem 0;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+    cursor: pointer;
+    transition: color var(--t-fast) ease, border-color var(--t-fast) ease;
+  }
+
+  .system-tab:hover {
+    color: var(--cobalt);
+  }
+
+  .system-tab.is-active {
+    color: var(--cobalt);
+    border-bottom-color: var(--oxide);
+  }
+
+  .figure-caption {
+    display: grid;
+    gap: 0.2rem;
+    padding-top: 0.15rem;
+  }
+
+  .caption-title {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--ink-1);
+  }
+
+  .caption-sub {
+    font-size: 0.82rem;
+    color: var(--ink-2);
+    line-height: 1.5;
+  }
+
+  .caption-link {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--cobalt);
+    justify-self: start;
+    margin-top: 0.15rem;
+  }
+</style>

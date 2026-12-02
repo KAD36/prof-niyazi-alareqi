@@ -1,0 +1,550 @@
+---
+import type { Locale } from '../data/site';
+
+interface Stage {
+  label: string;
+  caption: string;
+}
+
+interface Props {
+  slug: string;
+  locale: Locale;
+  title: string;
+  subtitle: string;
+  stages: Stage[];
+}
+
+const { slug, locale, title, subtitle, stages } = Astro.props;
+const isAr = locale === 'ar';
+const figureCaptionLabel = isAr ? 'التمثيل التخطيطي والمنحنى القياسي' : 'Experimental Schematic & Quantitative Plot';
+---
+
+<section class="scientific-figure stack-sm" data-concept-visual data-chem-visual data-slug={slug}>
+  <header class="figure-top">
+    <div class="stack-xs">
+      <span class="figure-kind">{figureCaptionLabel}</span>
+      <h2 class="figure-heading">{title}</h2>
+    </div>
+  </header>
+
+  <div class="stage-strip" role="tablist" aria-label={title}>
+    {
+      stages.map((st, idx) => (
+        <button
+          type="button"
+          class:list={['stage-tab', { 'is-active': idx === 0 }]}
+          role="tab"
+          aria-selected={idx === 0 ? 'true' : 'false'}
+          data-stage-btn={idx}
+          data-caption={st.caption}
+        >
+          {st.label}
+        </button>
+      ))
+    }
+  </div>
+
+  <div class="plot-frame">
+    <canvas class="plot-canvas" data-concept-canvas aria-hidden="true"></canvas>
+  </div>
+
+  <figcaption class="figure-caption-note">
+    <p class="stage-detail" data-stage-detail>{stages[0]?.caption}</p>
+    <p class="stage-footnote">{subtitle}</p>
+  </figcaption>
+</section>
+
+<script is:inline>
+  (() => {
+    const setupConceptVisual = () => {
+      document.querySelectorAll('[data-concept-visual]').forEach((root) => {
+        if (root.dataset.bound === 'true') return;
+        root.dataset.bound = 'true';
+
+        const slug = root.getAttribute('data-slug') || 'bimevox-solid-electrolytes';
+        const buttons = Array.from(root.querySelectorAll('[data-stage-btn]'));
+        const detail = root.querySelector('[data-stage-detail]');
+        const canvas = root.querySelector('[data-concept-canvas]');
+        const ctx = canvas ? canvas.getContext('2d') : null;
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        let activeStage = 0;
+        let animStage = 0;
+        let width = 760;
+        let height = 280;
+        let dpr = 1;
+        let rafId = 0;
+
+        const resize = () => {
+          if (!canvas || !canvas.parentElement) return;
+          const rect = canvas.parentElement.getBoundingClientRect();
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          width = Math.max(280, Math.floor(rect.width));
+          height = Math.max(230, Math.floor(rect.height));
+          canvas.width = Math.floor(width * dpr);
+          canvas.height = Math.floor(height * dpr);
+          if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        };
+
+        const drawAxis = (ox, oy, aw, ah, xLabel, yLabel) => {
+          if (!ctx) return;
+          ctx.strokeStyle = 'rgba(217, 211, 199, 0.52)';
+          ctx.lineWidth = 0.85;
+          for (let i = 1; i <= 5; i++) {
+            const x = ox + (aw / 5) * i;
+            ctx.beginPath();
+            ctx.moveTo(x, oy);
+            ctx.lineTo(x, oy + ah);
+            ctx.stroke();
+          }
+          for (let j = 0; j < 4; j++) {
+            const y = oy + (ah / 4) * j;
+            ctx.beginPath();
+            ctx.moveTo(ox, y);
+            ctx.lineTo(ox + aw, y);
+            ctx.stroke();
+          }
+
+          ctx.strokeStyle = '#121820';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(ox, oy);
+          ctx.lineTo(ox, oy + ah);
+          ctx.lineTo(ox + aw, oy + ah);
+          ctx.stroke();
+
+          ctx.fillStyle = '#4B5563';
+          ctx.font = '600 10.5px "JetBrains Mono", monospace';
+          ctx.textAlign = 'end';
+          ctx.fillText(xLabel, ox + aw, oy + ah + 15);
+          ctx.textAlign = 'start';
+          ctx.fillText(yLabel, ox + 6, oy + 11);
+        };
+
+        const drawFrame = () => {
+          if (!ctx) return;
+          ctx.clearRect(0, 0, width, height);
+
+          const splitX = width * 0.4;
+          const leftCx = width * 0.2;
+          const leftCy = height * 0.5;
+          const ox = splitX + 24;
+          const oy = 24;
+          const aw = width - ox - 28;
+          const ah = height - 48;
+
+          ctx.strokeStyle = '#E5E0D5';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(splitX, 18);
+          ctx.lineTo(splitX, height - 18);
+          ctx.stroke();
+
+          if (slug === 'bimevox-solid-electrolytes') {
+            const slabOffset = 46;
+            const spread = 32 + animStage * 6;
+            ctx.strokeStyle = '#173B6B';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(leftCx - 64, leftCy - slabOffset);
+            ctx.lineTo(leftCx + 64, leftCy - slabOffset);
+            ctx.moveTo(leftCx - 64, leftCy + slabOffset);
+            ctx.lineTo(leftCx + 64, leftCy + slabOffset);
+            ctx.stroke();
+
+            const pts = [
+              [leftCx, leftCy - 30],
+              [leftCx + spread, leftCy],
+              [leftCx, leftCy + 30],
+              [leftCx - spread, leftCy],
+            ];
+            ctx.fillStyle = 'rgba(23, 59, 107, 0.07)';
+            ctx.beginPath();
+            pts.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            pts.forEach(([px, py], idx) => {
+              const isVac = idx === 0 && animStage > 0.5;
+              ctx.fillStyle = isVac ? '#FFFFFF' : '#8F351A';
+              ctx.beginPath();
+              ctx.arc(px, py, 4.2, 0, Math.PI * 2);
+              ctx.fill();
+              if (isVac) {
+                ctx.strokeStyle = '#8F351A';
+                ctx.setLineDash([2, 2]);
+                ctx.stroke();
+                ctx.setLineDash([]);
+              }
+            });
+
+            ctx.fillStyle = '#173B6B';
+            ctx.font = '600 10.5px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('[Bi₂O₂]²⁺ slab', leftCx, leftCy - slabOffset - 9);
+            ctx.fillText('γ-VO₄₋₆ sheet', leftCx, leftCy + slabOffset + 16);
+
+            // Nyquist Comparative Plot: Dashed Undoped Reference vs Solid Doped Stage
+            drawAxis(ox, oy, aw, ah, "Z' (kΩ·cm)", "-Z'' (kΩ·cm)");
+            const baseY = oy + ah;
+            const rRef = Math.min(aw * 0.38, ah * 0.74);
+            const rAct = rRef * (1 - animStage * 0.22);
+            const rStart = ox + 16;
+
+            // Undoped reference dashed semicircle
+            ctx.strokeStyle = '#94A3B8';
+            ctx.lineWidth = 1.4;
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            for (let i = 0; i <= 40; i++) {
+              const theta = Math.PI - (i / 40) * Math.PI;
+              const px = rStart + rRef + Math.cos(theta) * rRef;
+              const py = baseY - Math.sin(theta) * (rRef * 0.88);
+              if (i === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Active substituted BIMEVOX semicircle + Warburg electrode tail
+            ctx.strokeStyle = '#173B6B';
+            ctx.lineWidth = 2.1;
+            ctx.beginPath();
+            for (let i = 0; i <= 48; i++) {
+              const theta = Math.PI - (i / 48) * Math.PI;
+              const px = rStart + rAct + Math.cos(theta) * rAct;
+              const py = baseY - Math.sin(theta) * (rAct * 0.84);
+              if (i === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            const spikeStart = rStart + rAct * 2;
+            const tail = Math.min(aw - (rStart - ox + rAct * 2) - 10, 52);
+            if (tail > 10) ctx.lineTo(spikeStart + tail, baseY - tail * 0.88);
+            ctx.stroke();
+
+            ctx.fillStyle = '#8F351A';
+            ctx.beginPath();
+            ctx.arc(spikeStart, baseY, 4.4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.textAlign = 'end';
+            ctx.fillText('R_b+gb', spikeStart - 8, baseY - 12);
+
+            ctx.fillStyle = '#55616D';
+            ctx.textAlign = 'end';
+            ctx.fillText('Dashed: α-Bi₄V₂O₁₁ ref.', ox + aw - 4, oy + 12);
+          } else if (slug === 'photocatalysis-nuclear-tracks') {
+            const rTrack = 24 + animStage * 6;
+            ctx.strokeStyle = '#173B6B';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.ellipse(leftCx, leftCy - 44, rTrack, 10, 0, 0, Math.PI * 2);
+            ctx.ellipse(leftCx, leftCy + 44, rTrack, 10, 0, 0, Math.PI * 2);
+            ctx.moveTo(leftCx - rTrack, leftCy - 44);
+            ctx.lineTo(leftCx - rTrack, leftCy + 44);
+            ctx.moveTo(leftCx + rTrack, leftCy - 44);
+            ctx.lineTo(leftCx + rTrack, leftCy + 44);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#8F351A';
+            ctx.lineWidth = 1.7;
+            ctx.setLineDash([4, 3]);
+            ctx.beginPath();
+            ctx.moveTo(leftCx, leftCy - 66);
+            ctx.lineTo(leftCx, leftCy + 66);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.fillStyle = '#173B6B';
+            ctx.font = '600 10.5px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('SHI latent core (Bi₂VO₅.₅)', leftCx, leftCy + 78);
+
+            drawAxis(ox, oy, aw, ah, 'hν (eV)', '(αhν)²');
+            const baseY = oy + ah;
+            const egPos = ox + aw * (0.58 - animStage * 0.06);
+
+            ctx.strokeStyle = '#173B6B';
+            ctx.lineWidth = 2.1;
+            ctx.beginPath();
+            for (let i = 0; i <= 50; i++) {
+              const t = i / 50;
+              const px = ox + 8 + t * (aw - 24);
+              const edge = Math.max(0, t - (0.52 - animStage * 0.06));
+              const py = baseY - Math.pow(edge, 1.35) * ah * 1.9;
+              if (i === 0) ctx.moveTo(px, Math.max(oy + 8, py));
+              else ctx.lineTo(px, Math.max(oy + 8, py));
+            }
+            ctx.stroke();
+
+            ctx.strokeStyle = '#8F351A';
+            ctx.setLineDash([4, 3]);
+            ctx.beginPath();
+            ctx.moveTo(egPos, baseY);
+            ctx.lineTo(ox + aw * 0.9, oy + 14);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.fillStyle = '#8F351A';
+            ctx.beginPath();
+            ctx.arc(egPos, baseY, 4.4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.textAlign = 'end';
+            ctx.fillText(`Eg ≈ ${(2.42 - animStage * 0.14).toFixed(2)} eV`, egPos - 8, baseY - 12);
+          } else if (slug === 'dft-bioinorganic-analytical') {
+            const rRing = 44;
+            ctx.strokeStyle = '#173B6B';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            for (let i = 0; i <= 6; i++) {
+              const ang = (i * Math.PI) / 3 + animStage * 0.15;
+              const px = leftCx + Math.cos(ang) * rRing;
+              const py = leftCy + Math.sin(ang) * rRing;
+              if (i === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+            ctx.fillStyle = '#8F351A';
+            ctx.beginPath();
+            ctx.arc(leftCx, leftCy, 6 + animStage, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#173B6B';
+            ctx.font = '600 10.5px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('Cefepime–HSA Complex', leftCx, leftCy + 68);
+
+            drawAxis(ox, oy, aw, ah, 'Orbital State', 'Energy (eV)');
+            const gap = 82 - animStage * 12;
+            const mid = oy + ah * 0.5;
+            const homoY = mid + gap / 2;
+            const lumoY = mid - gap / 2;
+            const barL = ox + 36;
+            const barR = ox + aw - 36;
+
+            ctx.strokeStyle = '#173B6B';
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            ctx.moveTo(barL, homoY);
+            ctx.lineTo(barR, homoY);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#8F351A';
+            ctx.beginPath();
+            ctx.moveTo(barL, lumoY);
+            ctx.lineTo(barR, lumoY);
+            ctx.stroke();
+
+            const arrowX = (barL + barR) / 2;
+            ctx.strokeStyle = '#121820';
+            ctx.lineWidth = 1.2;
+            ctx.setLineDash([3, 3]);
+            ctx.beginPath();
+            ctx.moveTo(arrowX, homoY);
+            ctx.lineTo(arrowX, lumoY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.fillStyle = '#173B6B';
+            ctx.textAlign = 'start';
+            ctx.fillText('HOMO', barL, homoY + 13);
+            ctx.fillStyle = '#8F351A';
+            ctx.fillText('LUMO', barL, lumoY - 6);
+            ctx.fillStyle = '#121820';
+            ctx.fillText(`ΔE = ${(4.1 - animStage * 0.35).toFixed(2)} eV`, arrowX + 10, mid + 4);
+          } else {
+            ctx.strokeStyle = '#173B6B';
+            ctx.lineWidth = 1.8;
+            for (let row = -1; row <= 1; row++) {
+              ctx.beginPath();
+              for (let k = 0; k <= 12; k++) {
+                const px = leftCx - 58 + k * 9.5;
+                const py = leftCy + row * 24 + (k % 2 === 0 ? -7 : 7);
+                if (k === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+              }
+              ctx.stroke();
+            }
+            ctx.fillStyle = '#8F351A';
+            ctx.beginPath();
+            ctx.arc(leftCx, leftCy, 5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#173B6B';
+            ctx.font = '600 10.5px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('γ-Crosslinked Polyolefin', leftCx, leftCy + 56);
+
+            drawAxis(ox, oy, aw, ah, 'T (°C)', 'DSC Heat Flow');
+            const midY = oy + ah * 0.45;
+            const peakPos = 0.45 + animStage * 0.1;
+
+            ctx.strokeStyle = '#173B6B';
+            ctx.lineWidth = 2.1;
+            ctx.beginPath();
+            for (let i = 0; i <= 60; i++) {
+              const t = i / 60;
+              const px = ox + 8 + t * (aw - 20);
+              const endo = Math.exp(-Math.pow((t - peakPos) / 0.08, 2)) * (ah * 0.36);
+              const py = midY + endo;
+              if (i === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+
+            const peakPx = ox + 8 + peakPos * (aw - 20);
+            ctx.fillStyle = '#8F351A';
+            ctx.beginPath();
+            ctx.arc(peakPx, midY + ah * 0.36, 4.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.textAlign = 'end';
+            ctx.fillText(`Tm shift +${Math.round(animStage * 8)}°C`, peakPx - 8, midY + ah * 0.32);
+          }
+        };
+
+        const animateTransition = () => {
+          if (Math.abs(animStage - activeStage) < 0.005 || reduced) {
+            animStage = activeStage;
+            drawFrame();
+            rafId = 0;
+            return;
+          }
+          animStage += (activeStage - animStage) * 0.18;
+          drawFrame();
+          rafId = requestAnimationFrame(animateTransition);
+        };
+
+        buttons.forEach((btn, idx) => {
+          btn.addEventListener('click', () => {
+            activeStage = idx;
+            buttons.forEach((b, j) => {
+              const active = j === idx;
+              b.classList.toggle('is-active', active);
+              b.setAttribute('aria-selected', active ? 'true' : 'false');
+            });
+            if (detail) {
+              detail.textContent = btn.getAttribute('data-caption') || '';
+            }
+            cancelAnimationFrame(rafId);
+            if (reduced) {
+              animStage = activeStage;
+              drawFrame();
+            } else {
+              rafId = requestAnimationFrame(animateTransition);
+            }
+          });
+        });
+
+        const ro =
+          typeof ResizeObserver !== 'undefined' && canvas?.parentElement
+            ? new ResizeObserver(() => {
+                resize();
+                drawFrame();
+              })
+            : null;
+        if (ro && canvas?.parentElement) ro.observe(canvas.parentElement);
+
+        resize();
+        drawFrame();
+
+        document.addEventListener(
+          'astro:before-swap',
+          () => {
+            cancelAnimationFrame(rafId);
+            if (ro) ro.disconnect();
+          },
+          { once: true }
+        );
+      });
+    };
+
+    setupConceptVisual();
+    document.addEventListener('astro:page-load', setupConceptVisual);
+  })();
+</script>
+
+<style>
+  .scientific-figure {
+    background-color: var(--paper-white);
+    border: 1px solid var(--rule-light);
+    border-top: 2px solid var(--cobalt);
+    border-radius: var(--radius-sharp);
+    padding: clamp(1.1rem, 2.5vw, 1.65rem);
+  }
+
+  .figure-top {
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--rule-light);
+  }
+
+  .figure-kind {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--oxide);
+  }
+
+  .figure-heading {
+    font-size: clamp(1.12rem, 1.8vw, 1.38rem);
+    color: var(--ink-1);
+  }
+
+  .stage-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    border-bottom: 1px solid var(--rule-light);
+    padding-bottom: 0.35rem;
+  }
+
+  .stage-tab {
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    padding: 0.35rem 0;
+    color: var(--ink-muted);
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color var(--t-fast) ease, border-color var(--t-fast) ease;
+  }
+
+  .stage-tab:hover {
+    color: var(--cobalt);
+  }
+
+  .stage-tab.is-active {
+    color: var(--cobalt);
+    border-bottom-color: var(--oxide);
+  }
+
+  .plot-frame {
+    height: 280px;
+    border: 1px solid var(--rule-light);
+    background-color: #ffffff;
+    border-radius: var(--radius-sharp);
+    overflow: hidden;
+  }
+
+  .plot-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .figure-caption-note {
+    margin: 0;
+    padding-inline-start: 0.85rem;
+    border-inline-start: 2px solid var(--oxide);
+    display: grid;
+    gap: 0.2rem;
+  }
+
+  .stage-detail {
+    font-size: 0.93rem;
+    font-weight: 600;
+    color: var(--ink-1);
+  }
+
+  .stage-footnote {
+    font-size: 0.83rem;
+    color: var(--ink-muted);
+  }
+</style>

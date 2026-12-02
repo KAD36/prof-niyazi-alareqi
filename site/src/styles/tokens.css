@@ -1,0 +1,68 @@
+:root {
+  /* Royal Academy Monograph & Physical Chemistry Atlas — Daylight Archival Vellum */
+  --paper-bg: #f8f6f1;
+  --paper-white: #ffffff;
+  --paper-recessed: #efece4;
+  --paper-tint: #e8e2d7;
+  --rule-light: #d9d3c7;
+  --rule-mid: #bfb6a7;
+  --rule-strong: #121820;
+
+  /* Archival Typographic Inks (17:1+ Peak Readability) */
+  --ink-1: #11161c;
+  --ink-2: #2d3640;
+  --ink-muted: #55616d;
+
+  /* Two Restrained Academic Pigments */
+  --cobalt: #173b6b;
+  --cobalt-hover: #0f294d;
+  --cobalt-soft: #eaf0f7;
+  --cobalt-border: rgba(23, 59, 107, 0.28);
+
+  --oxide: #8f351a;
+  --oxide-soft: #f7ece8;
+  --oxide-border: rgba(143, 53, 26, 0.28);
+
+  /* Single Deep Prussian Slate Evening Chapter (Monographs & Books Archive ONLY) */
+  --press-bg: #132238;
+  --press-elevated: #1b2e4b;
+  --press-border: #2c4160;
+  --press-ink: #f6f4ef;
+  --press-muted: #b7c4d4;
+  --press-gold: #e2ae74;
+
+  /* Typography Families */
+  --font-display-en: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-display-ar: 'Alexandria', 'IBM Plex Sans Arabic', Tahoma, sans-serif;
+  --font-sans-en: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  --font-sans-ar: 'IBM Plex Sans Arabic', Tahoma, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Sharp Architectural Framing (No Bubbly Rounded SaaS Cards) */
+  --radius-sharp: 2px;
+  --radius-plate: 4px;
+  --border-hair: 1px solid var(--rule-light);
+  --border-chapter: 2px solid var(--rule-strong);
+  --shadow-plate: 0 2px 12px -4px rgba(17, 22, 28, 0.06);
+
+  /* Motion Curves */
+  --ease-editorial: cubic-bezier(0.16, 1, 0.3, 1);
+  --t-fast: 150ms;
+  --t-med: 320ms;
+
+  /* Spatial Rhythm */
+  --container-max: 1240px;
+  --gutter: clamp(1.25rem, 3.8vw, 3rem);
+  --space-section: clamp(3.5rem, 6.5vw, 5.75rem);
+  --header-height: 76px;
+
+  /* Legacy Alias Bridges */
+  --surface-paper: var(--paper-bg);
+  --surface-white: var(--paper-white);
+  --surface-recessed: var(--paper-recessed);
+  --ink-primary: var(--ink-1);
+  --ink-secondary: var(--ink-2);
+  --border-subtle: var(--rule-light);
+  --accent-primary: var(--cobalt);
+  --accent-secondary: var(--oxide);
+}

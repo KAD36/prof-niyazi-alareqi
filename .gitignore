@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.astro/
+.cache/
+.vercel/
+*.log
+*.zip
+source/*.pdf
+docs/screenshots/
+docs/screenshots-v2/
+docs/snapshots/
