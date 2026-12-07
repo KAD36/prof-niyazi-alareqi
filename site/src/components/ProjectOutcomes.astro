@@ -1,0 +1,103 @@
+---
+import type { ResearchLine } from '../data/researchLines';
+import type { Locale } from '../data/site';
+
+interface Props {
+  line: ResearchLine;
+  nextLine: ResearchLine;
+  locale: Locale;
+  prefix: string;
+  outcomesLabel: string;
+  nextLabel: string;
+}
+
+const { line, nextLine, locale, prefix, outcomesLabel, nextLabel } = Astro.props;
+---
+
+<article id="sec-outcomes" class="chapter-block stack-sm">
+  <h2 class="h2-section">{outcomesLabel}</h2>
+  <ul class="outcome-list">
+    {
+      line.outcomes.map((out) => (
+        <li class="outcome-row">
+          <strong class="outcome-title">{out.label[locale]}</strong>
+          <p class="outcome-detail rtl-align-ltr">{out.detail[locale]}</p>
+          {out.href && (
+            <a href={out.href} target="_blank" rel="noopener noreferrer" class="mono-value outcome-doi u-sweep">
+              {out.href}
+            </a>
+          )}
+        </li>
+      ))
+    }
+  </ul>
+</article>
+
+<div class="next-program-bar">
+  <span class="chapter-label">{nextLabel}</span>
+  <a href={`${prefix}/projects/${nextLine.slug}`} class="next-program-link u-sweep">
+    {nextLine.title[locale]}
+  </a>
+</div>
+
+<style>
+  .chapter-block {
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--rule-light);
+  }
+
+  .chapter-label {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--oxide);
+  }
+
+  .outcome-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-top: 1px solid var(--rule-mid);
+  }
+
+  .outcome-row {
+    display: grid;
+    gap: 0.25rem;
+    padding-block: 0.9rem;
+    border-bottom: 1px solid var(--rule-light);
+  }
+
+  .outcome-title {
+    color: var(--ink-1);
+    font-size: 0.97rem;
+  }
+
+  .outcome-detail {
+    font-size: 0.87rem;
+    color: var(--ink-2);
+  }
+
+  .outcome-doi {
+    font-size: 0.78rem;
+    color: var(--cobalt);
+    justify-self: start;
+  }
+
+  .next-program-bar {
+    display: grid;
+    gap: 0.3rem;
+    padding-top: 0.5rem;
+  }
+
+  .next-program-link {
+    font-family: var(--font-display-en);
+    font-size: 1.28rem;
+    font-weight: 600;
+    color: var(--cobalt);
+    justify-self: start;
+  }
+
+  html[lang='ar'] .next-program-link {
+    font-family: var(--font-display-ar);
+    font-weight: 700;
+  }
+</style>

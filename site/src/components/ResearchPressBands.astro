@@ -1,0 +1,201 @@
+---
+import { ACADEMIC_BOOKS, CONFERENCE_HIGHLIGHTS } from '../data/booksAndConferences';
+import type { Locale } from '../data/site';
+
+interface Props {
+  locale: Locale;
+  booksHeading: string;
+  booksLead: string;
+  openBook: string;
+  confHeading: string;
+  confLead: string;
+}
+
+const { locale, booksHeading, booksLead, openBook, confHeading, confLead } = Astro.props;
+---
+
+<section id="books-press" class="band-press chapter-rule-gold section-pad">
+  <div class="container stack-lg">
+    <header class="stack-xs">
+      <h2 class="h2-section press-h2">{booksHeading}</h2>
+      <p class="prose press-lead">{booksLead}</p>
+    </header>
+
+    <ol class="books-catalog">
+      {
+        ACADEMIC_BOOKS.map((book) => (
+          <li class="book-entry">
+            <div class="book-entry-meta">
+              <span class="book-id num-tabular">({book.id})</span>
+              <span class="book-lang">{book.language}</span>
+              <span class="book-year num-tabular">{book.year}</span>
+            </div>
+
+            <h3 class="book-title rtl-align-ltr">{book.title}</h3>
+            {book.titleArNote && <p class="book-ar-note">{book.titleArNote}</p>}
+            <p class="book-authors rtl-align-ltr">{book.authors}</p>
+            <p class="book-pub">
+              {book.editionOrScope[locale]} · {book.publisher[locale]}
+            </p>
+
+            {book.url && (
+              <a
+                href={book.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="book-link u-sweep"
+              >
+                {openBook}
+              </a>
+            )}
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<section id="conferences" class="band-vellum chapter-rule-top section-pad">
+  <div class="container stack-md">
+    <div class="stack-xs">
+      <h2 class="h2-section">{confHeading}</h2>
+      <p class="prose">{confLead}</p>
+    </div>
+
+    <ul class="conf-ledger">
+      {
+        CONFERENCE_HIGHLIGHTS.map((conf) => (
+          <li class="conf-row">
+            <span class="conf-year num-tabular">{conf.year}</span>
+            <div class="stack-xs">
+              <strong class="conf-event">{conf.event[locale]}</strong>
+              <span class="conf-loc">{conf.location[locale]}</span>
+              <p class="conf-contrib">{conf.contribution[locale]}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .chapter-rule-gold {
+    border-top: 2px solid var(--press-gold);
+  }
+
+  .press-h2 {
+    color: var(--press-ink);
+  }
+
+  .press-lead {
+    color: var(--press-muted);
+  }
+
+  .books-catalog {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0 2.5rem;
+    border-top: 1px solid var(--press-border);
+  }
+
+  @media (min-width: 820px) {
+    .books-catalog {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .book-entry {
+    display: grid;
+    gap: 0.35rem;
+    align-content: start;
+    padding-block: 1.35rem;
+    border-bottom: 1px solid var(--press-border);
+  }
+
+  .book-entry-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    font-size: 0.78rem;
+    color: var(--press-gold);
+    font-weight: 600;
+  }
+
+  .book-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--press-ink);
+    line-height: 1.42;
+  }
+
+  .book-ar-note {
+    font-size: 0.9rem;
+    color: var(--press-gold);
+    font-weight: 600;
+  }
+
+  .book-authors {
+    font-size: 0.84rem;
+    color: var(--press-muted);
+  }
+
+  .book-pub {
+    font-size: 0.82rem;
+    color: var(--press-ink);
+  }
+
+  .book-link {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--press-gold);
+    justify-self: start;
+    padding-top: 0.15rem;
+  }
+
+  .conf-ledger {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-top: 2px solid var(--rule-strong);
+  }
+
+  .conf-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.4rem 1.5rem;
+    padding-block: 1.05rem;
+    border-bottom: 1px solid var(--rule-light);
+  }
+
+  @media (min-width: 680px) {
+    .conf-row {
+      grid-template-columns: 8.5rem minmax(0, 1fr);
+    }
+  }
+
+  .conf-year {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--oxide);
+  }
+
+  .conf-event {
+    font-size: 1rem;
+    color: var(--ink-1);
+  }
+
+  .conf-loc {
+    font-size: 0.85rem;
+    color: var(--cobalt);
+    font-weight: 600;
+  }
+
+  .conf-contrib {
+    font-size: 0.89rem;
+    color: var(--ink-2);
+  }
+</style>

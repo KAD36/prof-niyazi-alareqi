@@ -1,0 +1,139 @@
+---
+import { VERIFIED_METRICS, type Locale } from '../data/site';
+
+interface Props {
+  locale: Locale;
+  heading: string;
+  intro: string;
+  jumpArticles: string;
+  jumpBooks: string;
+  jumpConf: string;
+}
+
+const { locale, heading, intro, jumpArticles, jumpBooks, jumpConf } = Astro.props;
+---
+
+<section class="band-vellum section-pad">
+  <div class="container stack-lg">
+    <div class="stack-sm">
+      <h1 class="h1-hero">{heading}</h1>
+      <p class="research-lead prose">{intro}</p>
+      <nav aria-label={heading} class="jump-strip">
+        <a href="#articles-catalogue" class="editorial-link">{jumpArticles}</a>
+        <span aria-hidden="true">·</span>
+        <a href="#books-press" class="editorial-link">{jumpBooks}</a>
+        <span aria-hidden="true">·</span>
+        <a href="#conferences" class="editorial-link">{jumpConf}</a>
+      </nav>
+    </div>
+
+    <div class="metrics-ledger">
+      <p class="metrics-cutoff num-tabular">{VERIFIED_METRICS.cutoff[locale]}</p>
+      <div class="metrics-row">
+        {
+          VERIFIED_METRICS.items.map((m) => (
+            <div class="metric-cell">
+              <span class="metric-source">{m.source[locale]}</span>
+              <div class="metric-main">
+                <strong class="metric-val num-tabular">{m.primaryValue}</strong>
+                <span class="metric-unit">{m.primaryLabel[locale]}</span>
+              </div>
+              <span class="metric-sub num-tabular">{m.detail[locale]}</span>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .research-lead {
+    font-size: 1.07rem;
+  }
+
+  .jump-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 0.75rem;
+    padding-top: 0.35rem;
+    font-size: 0.9rem;
+    color: var(--ink-muted);
+  }
+
+  .metrics-ledger {
+    display: grid;
+    gap: 0.75rem;
+    padding-top: 1.2rem;
+    border-top: 2px solid var(--rule-strong);
+  }
+
+  .metrics-cutoff {
+    font-size: 0.82rem;
+    color: var(--oxide);
+    font-weight: 600;
+  }
+
+  .metrics-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    border-top: 1px solid var(--rule-mid);
+    border-bottom: 1px solid var(--rule-mid);
+    background-color: var(--paper-white);
+  }
+
+  @media (min-width: 720px) {
+    .metrics-row {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .metric-cell {
+    display: grid;
+    gap: 0.2rem;
+    padding: 1.05rem 1.15rem;
+    border-bottom: 1px solid var(--rule-light);
+  }
+
+  @media (min-width: 720px) {
+    .metric-cell {
+      border-bottom: 0;
+      border-inline-end: 1px solid var(--rule-light);
+    }
+    .metric-cell:last-child {
+      border-inline-end: 0;
+    }
+  }
+
+  .metric-source {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--cobalt);
+  }
+
+  .metric-main {
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
+  }
+
+  .metric-val {
+    font-family: var(--font-display-en);
+    font-size: 1.85rem;
+    font-weight: 600;
+    color: var(--ink-1);
+    line-height: 1.05;
+  }
+
+  .metric-unit {
+    font-size: 0.85rem;
+    color: var(--ink-2);
+    font-weight: 600;
+  }
+
+  .metric-sub {
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+  }
+</style>

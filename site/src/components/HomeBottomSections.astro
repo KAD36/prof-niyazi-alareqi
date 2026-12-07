@@ -1,0 +1,223 @@
+---
+import HomeContactDispatch from './HomeContactDispatch.astro';
+import { ACADEMIC_BOOKS } from '../data/booksAndConferences';
+import { JOURNAL_ARTICLES, PUB_STATUS_LABELS } from '../data/publications';
+import { VERIFIED_METRICS, VERIFIED_PROFILES, type Locale } from '../data/site';
+import { getHomeSectionCopy } from '../data/views/homeB';
+
+interface Props {
+  locale: Locale;
+  prefix: string;
+}
+
+const { locale, prefix } = Astro.props;
+const sectionCopy = getHomeSectionCopy(locale);
+const featuredPapers = JOURNAL_ARTICLES.filter((p) => Boolean(p.doi)).slice(0, 6);
+---
+
+<section class="band-vellum hair-rule-top section-pad">
+  <div class="container spread-layout">
+    <div class="recent-articles stack-md">
+      <header class="spread-head">
+        <h2 class="h2-section spread-title">{sectionCopy.papersHeading}</h2>
+        <a href={`${prefix}/research`} class="editorial-link">{sectionCopy.papersAll}</a>
+      </header>
+
+      <ul class="bib-brief-list">
+        {
+          featuredPapers.map((pub) => (
+            <li class="bib-brief-row">
+              <h3 class="brief-title rtl-align-ltr">{pub.title}</h3>
+              <p class="brief-authors rtl-align-ltr">{pub.authors}</p>
+              <p class="brief-venue rtl-align-ltr">
+                <strong>{pub.journal}</strong>, {pub.citationMeta}
+                {pub.status === 'accepted' && ` [${PUB_STATUS_LABELS.accepted[locale]}]`}
+                {pub.doi && (
+                  <>
+                    {' · '}
+                    <a
+                      href={`https://doi.org/${pub.doi}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="mono-value brief-doi u-sweep"
+                    >
+                      DOI: {pub.doi}
+                    </a>
+                  </>
+                )}
+              </p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <aside class="scholarly-sidebar stack-md">
+      <div class="sidebar-block stack-xs">
+        <h2 class="sidebar-h2">{sectionCopy.sidebarBooksHeading}</h2>
+        <p class="sidebar-text">{sectionCopy.sidebarBooksText}</p>
+        <a href={`${prefix}/research#books-press`} class="editorial-link">
+          {sectionCopy.sidebarBooksCta} ({ACADEMIC_BOOKS.length})
+        </a>
+      </div>
+
+      <div class="sidebar-block stack-xs">
+        <h2 class="sidebar-h2">{sectionCopy.sidebarMetricsHeading}</h2>
+        <p class="sidebar-cutoff">{VERIFIED_METRICS.cutoff[locale]}</p>
+        <dl class="sidebar-metrics">
+          {
+            VERIFIED_METRICS.items.slice(0, 3).map((m) => (
+              <div class="sidebar-metric-row">
+                <dt>{m.source[locale]}</dt>
+                <dd class="num-tabular">
+                  <strong>{m.primaryValue}</strong> {m.primaryLabel[locale]} · {m.detail[locale]}
+                </dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+
+      <div class="sidebar-block stack-xs">
+        <h2 class="sidebar-h2">{sectionCopy.sidebarProfilesHeading}</h2>
+        <ul class="sidebar-links">
+          {
+            VERIFIED_PROFILES.slice(0, 5).map((p) => (
+              <li>
+                <a href={p.url} target="_blank" rel="noopener noreferrer" class="editorial-link">
+                  {p.label[locale]}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<HomeContactDispatch locale={locale} prefix={prefix} />
+
+<style>
+  .spread-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2.25rem 3rem;
+    align-items: start;
+  }
+
+  @media (min-width: 960px) {
+    .spread-layout {
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 0.95fr);
+    }
+  }
+
+  .spread-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.65rem 1.25rem;
+    padding-bottom: 0.85rem;
+    border-bottom: 2px solid var(--rule-strong);
+  }
+
+  .spread-title {
+    font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+  }
+
+  .bib-brief-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .bib-brief-row {
+    display: grid;
+    gap: 0.28rem;
+    padding-block: 1rem;
+    border-bottom: 1px solid var(--rule-light);
+  }
+
+  .brief-title {
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: var(--ink-1);
+    line-height: 1.42;
+  }
+
+  .brief-authors {
+    font-size: 0.85rem;
+    color: var(--ink-2);
+  }
+
+  .brief-venue {
+    font-size: 0.83rem;
+    color: var(--ink-muted);
+  }
+
+  .brief-doi {
+    font-size: 0.77rem;
+    color: var(--cobalt);
+  }
+
+  .scholarly-sidebar {
+    background-color: var(--paper-recessed);
+    border-top: 2px solid var(--cobalt);
+    padding: clamp(1.3rem, 2.6vw, 1.85rem);
+    border-radius: var(--radius-sharp);
+  }
+
+  .sidebar-block {
+    padding-bottom: 1.15rem;
+    border-bottom: 1px solid var(--rule-mid);
+  }
+
+  .sidebar-block:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .sidebar-h2 {
+    font-size: 1.12rem;
+    color: var(--ink-1);
+  }
+
+  .sidebar-text {
+    font-size: 0.89rem;
+    color: var(--ink-2);
+    line-height: 1.62;
+  }
+
+  .sidebar-cutoff {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--oxide);
+  }
+
+  .sidebar-metrics {
+    display: grid;
+    gap: 0.6rem;
+    padding-top: 0.2rem;
+  }
+
+  .sidebar-metric-row dt {
+    font-size: 0.79rem;
+    color: var(--cobalt);
+    font-weight: 600;
+  }
+
+  .sidebar-metric-row dd {
+    font-size: 0.87rem;
+    color: var(--ink-1);
+  }
+
+  .sidebar-links {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.1rem;
+  }
+</style>

@@ -1,5 +1,5 @@
 {
-  "baseUrl": "http://127.0.0.1:52752",
+  "baseUrl": "http://127.0.0.1:13286",
   "httpChecks": [
     {
       "path": "/",
@@ -94,7 +94,7 @@
       "status": 200
     },
     {
-      "path": "/og-card.png",
+      "path": "/og-card.jpg",
       "status": 200
     },
     {

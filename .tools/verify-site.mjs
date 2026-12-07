@@ -20,6 +20,7 @@ const MIME = {
   '.mjs': 'application/javascript; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
+  '.webp': 'image/webp',
   '.jpg': 'image/jpeg',
   '.woff2': 'font/woff2',
   '.xml': 'application/xml; charset=utf-8',
@@ -88,7 +89,7 @@ async function main() {
 
   try {
     // 1. Verify HTTP endpoints & static assets
-    for (const r of [...ROUTES, '/favicon.svg', '/robots.txt', '/sitemap-index.xml', '/og-card.png']) {
+    for (const r of [...ROUTES, '/favicon.svg', '/robots.txt', '/sitemap-index.xml', '/og-card.jpg']) {
       const resp = await fetch(`${baseUrl}${r}`);
       report.httpChecks.push({ path: r, status: resp.status });
       if (resp.status !== 200) throw new Error(`Expected 200 for ${r}, got ${resp.status}`);

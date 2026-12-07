@@ -1,0 +1,243 @@
+---
+import { AWARDS, EXAMINED_THESES, PEER_REVIEW_LEDGER, SUPERVISED_THESES } from '../data/experience';
+import type { Locale } from '../data/site';
+
+interface Props {
+  locale: Locale;
+  copy: {
+    supervisionHeading: string;
+    supervisedLabel: string;
+    examinedLabel: string;
+    reviewHeading: string;
+    reviewLead: string;
+    colVenue: string;
+    colPublisher: string;
+    colCount: string;
+    awardsHeading: string;
+  };
+}
+
+const { locale, copy } = Astro.props;
+---
+
+<section class="band-white chapter-rule-top section-pad">
+  <div class="container stack-lg">
+    <h2 class="h2-section">{copy.supervisionHeading}</h2>
+
+    <div class="grid-12 theses-cols">
+      <div class="col-6 stack-sm">
+        <h3 class="syllabus-kicker">{copy.supervisedLabel}</h3>
+        <ul class="theses-ledger">
+          {
+            SUPERVISED_THESES.map((th) => (
+              <li class="thesis-item stack-xs">
+                <div class="thesis-top">
+                  <span class="degree-text">{th.degree}</span>
+                  <span aria-hidden="true">·</span>
+                  <span class="thesis-role">{th.role[locale]}</span>
+                </div>
+                <strong class="thesis-cand">{th.candidate}</strong>
+                <p class="thesis-title rtl-align-ltr">{th.title}</p>
+                <span class="thesis-inst">{th.institution[locale]}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="col-6 stack-sm">
+        <h3 class="syllabus-kicker">{copy.examinedLabel}</h3>
+        <ul class="theses-ledger">
+          {
+            EXAMINED_THESES.map((th) => (
+              <li class="thesis-item stack-xs">
+                <div class="thesis-top">
+                  <span class="degree-text">{th.degree}</span>
+                  <span aria-hidden="true">·</span>
+                  <span class="thesis-role">{th.role[locale]}</span>
+                  {th.awardedDate && (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <span class="num-tabular thesis-date">{th.awardedDate}</span>
+                    </>
+                  )}
+                </div>
+                <strong class="thesis-cand">{th.candidate}</strong>
+                <p class="thesis-title rtl-align-ltr">{th.title}</p>
+                <span class="thesis-inst">{th.institution[locale]}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band-vellum chapter-rule-top section-pad">
+  <div class="container grid-12">
+    <div class="col-7 stack-md">
+      <div class="stack-xs">
+        <h2 class="h2-section">{copy.reviewHeading}</h2>
+        <p class="prose">{copy.reviewLead}</p>
+      </div>
+
+      <div class="ledger-scroll">
+        <table class="review-table">
+          <thead>
+            <tr>
+              <th>{copy.colVenue}</th>
+              <th>{copy.colPublisher}</th>
+              <th class="col-num">{copy.colCount}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              PEER_REVIEW_LEDGER.map((row) => (
+                <tr>
+                  <td class="rtl-align-ltr venue-name">{row.venue}</td>
+                  <td class="rtl-align-ltr venue-pub">{row.publisher}</td>
+                  <td class="col-num num-tabular">{row.count}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <aside class="col-5 stack-md">
+      <h2 class="h2-section">{copy.awardsHeading}</h2>
+      <ol class="awards-ledger">
+        {
+          AWARDS.map((aw) => (
+            <li class="award-row stack-xs">
+              <span class="award-date num-tabular">{aw.date[locale]}</span>
+              <strong class="award-title">{aw.title[locale]}</strong>
+              <span class="award-scope">{aw.scope[locale]}</span>
+            </li>
+          ))
+        }
+      </ol>
+    </aside>
+  </div>
+</section>
+
+<style>
+  .syllabus-kicker {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--oxide);
+    margin-bottom: 0.75rem;
+  }
+
+  .theses-ledger,
+  .awards-ledger {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-top: 1px solid var(--rule-mid);
+  }
+
+  .thesis-item,
+  .award-row {
+    padding-block: 1rem;
+    border-bottom: 1px solid var(--rule-light);
+  }
+
+  .thesis-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.82rem;
+  }
+
+  .degree-text {
+    font-weight: 700;
+    color: var(--cobalt);
+  }
+
+  .thesis-role {
+    font-weight: 600;
+    color: var(--oxide);
+  }
+
+  .thesis-date {
+    color: var(--ink-muted);
+  }
+
+  .thesis-cand {
+    font-size: 0.98rem;
+    color: var(--ink-1);
+  }
+
+  .thesis-title {
+    font-size: 0.88rem;
+    color: var(--ink-2);
+    line-height: 1.5;
+  }
+
+  .thesis-inst {
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+  }
+
+  .ledger-scroll {
+    overflow-x: auto;
+    border: 1px solid var(--rule-light);
+    background-color: var(--paper-white);
+  }
+
+  .review-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+  }
+
+  .review-table th,
+  .review-table td {
+    padding: 0.65rem 0.85rem;
+    text-align: start;
+    border-bottom: 1px solid var(--rule-light);
+  }
+
+  .review-table th {
+    background-color: var(--paper-recessed);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--cobalt);
+    border-bottom: 1px solid var(--rule-mid);
+  }
+
+  .review-table .col-num {
+    text-align: end;
+    font-weight: 600;
+    color: var(--oxide);
+  }
+
+  .venue-name {
+    font-weight: 600;
+    color: var(--ink-1);
+  }
+
+  .venue-pub {
+    color: var(--ink-muted);
+  }
+
+  .award-date {
+    font-size: 0.82rem;
+    color: var(--oxide);
+    font-weight: 600;
+  }
+
+  .award-title {
+    font-size: 0.98rem;
+    color: var(--ink-1);
+  }
+
+  .award-scope {
+    font-size: 0.85rem;
+    color: var(--ink-muted);
+  }
+</style>

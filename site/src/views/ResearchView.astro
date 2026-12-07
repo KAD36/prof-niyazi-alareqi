@@ -1,36 +1,19 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { ACADEMIC_BOOKS, CONFERENCE_HIGHLIGHTS } from '../data/booksAndConferences';
-import {
-  JOURNAL_ARTICLES,
-  PILLAR_LABELS,
-  PUB_STATUS_LABELS,
-  buildBibtex,
-  type ResearchPillar,
-} from '../data/publications';
-import { IDENTITY, SITE_ORIGIN, VERIFIED_METRICS, type Locale } from '../data/site';
+import ResearchHeaderBand from '../components/ResearchHeaderBand.astro';
+import ResearchCatalogueList from '../components/ResearchCatalogueList.astro';
+import ResearchPressBands from '../components/ResearchPressBands.astro';
+import { getResearchCopy } from '../data/views/researchCopy';
+import { JOURNAL_ARTICLES, PILLAR_LABELS, type ResearchPillar } from '../data/publications';
+import { SITE_ORIGIN, type Locale } from '../data/site';
 
 interface Props {
   locale: Locale;
 }
 
 const { locale } = Astro.props;
-const isAr = locale === 'ar';
-const prefix = isAr ? '/ar' : '';
+const prefix = locale === 'ar' ? '/ar' : '';
 const currentPath = `${prefix}/research`;
-
-const meta = {
-  en: {
-    title: `Publications & Books — ${IDENTITY.shortName.en}`,
-    description:
-      'Complete 77 peer-reviewed journal articles with verified DOIs and BibTeX export, 13 university books and manuals, conference papers, and dated CV citation metrics of Prof. Niyazi A. S. Al-Areqi.',
-  },
-  ar: {
-    title: `الأبحاث والكتب المحكّمة — ${IDENTITY.shortName.ar}`,
-    description:
-      'الأرشيف الكامل لـ 77 بحثاً محكّماً مع روابط DOI وتصدير BibTeX، و13 كتاباً جامعياً ودليلاً مخبرياً، وأوراق المؤتمرات العلمية للأستاذ الدكتور نيازي العريقي.',
-  },
-}[locale];
 
 const pillars: ResearchPillar[] = ['electrolytes', 'photocatalysis', 'bioanalytical', 'polymers'];
 const pillarCounts = pillars.map((p) => ({
@@ -40,62 +23,7 @@ const pillarCounts = pillars.map((p) => ({
 }));
 const doiCount = JOURNAL_ARTICLES.filter((a) => Boolean(a.doi)).length;
 const acceptedCount = JOURNAL_ARTICLES.filter((a) => a.status === 'accepted').length;
-
-const copy = isAr
-  ? {
-      heading: 'الأبحاث المحكّمة والكتب العلمية',
-      intro:
-        'فهرس شامل لجميع الأبحاث المنشورة والمقبولة للنشر (77 بحثاً) و13 كتاباً ودليلاً مخبرياً و40 ورقة مؤتمرات وفق السيرة الذاتية المعتمدة وقواعد البيانات العلمية.',
-      catalogueHeading: 'فهرس المقالات العلمية (2008 – 2026)',
-      searchLabel: 'بحث في عنوان البحث أو المؤلف أو المجلة أو DOI',
-      searchPlaceholder: 'ابحث عن BiFeVOx أو Solid State Ionics أو 2026 أو DFT...',
-      filterAll: 'جميع الأبحاث',
-      filterDoi: 'بروابط DOI موثّقة',
-      filterAccepted: 'مقبول للنشر',
-      showingPrefix: 'يعرض',
-      showingInitial: `يعرض ${JOURNAL_ARTICLES.length} بحثاً`,
-      emptyMsg: 'لا توجد أبحاث مطابقة لعامل التصفية أو عبارة البحث الحالية.',
-      resetFilter: 'عرض جميع الأبحاث (77)',
-      jumpArticles: 'المقالات العلمية (77)',
-      jumpBooks: 'الكتب والأدلة (13)',
-      jumpConf: 'المؤتمرات العلمية',
-      copyBibtex: 'نسخ BibTeX',
-      copiedBibtex: 'تم النسخ',
-      booksHeading: 'الكتب الأكاديمية والأدلة المخبرية (13 كتاباً)',
-      booksLead:
-        'كتب منهجية محكّمة وأدلة تجارب معملية وترجمات علمية معتمدة مع روابط مباشرة للمستودعات الأكاديمية.',
-      openBook: 'الاطلاع على النسخة',
-      confHeading: 'مختارات من أوراق المؤتمرات والندوات العلمية',
-      confLead:
-        'نماذج مختارة من أصل 40 ورقة مؤتمرات منشورة ضمن 31 مؤتمراً وورشة علمية دولية ومحلية.',
-    }
-  : {
-      heading: 'Publications, Books & Citation Record',
-      intro:
-        'Complete 77 peer-reviewed journal articles with live DOI links and instant BibTeX export, alongside 13 authored textbooks/manuals and selected conference proceedings.',
-      catalogueHeading: 'Peer-Reviewed Journal Articles (2008–2026)',
-      searchLabel: 'Search publication title, co-author, journal, year, or DOI',
-      searchPlaceholder: 'Filter by title, co-author, BIMEVOX, Solid State Ionics, 2026, DOI...',
-      filterAll: 'All Articles',
-      filterDoi: 'With Verified DOI',
-      filterAccepted: 'Accepted',
-      showingPrefix: 'Showing',
-      showingInitial: `Showing ${JOURNAL_ARTICLES.length} articles`,
-      emptyMsg: 'No journal entries match the active theme filter or search query.',
-      resetFilter: 'Show all 77 articles',
-      jumpArticles: 'Journal Articles (77)',
-      jumpBooks: 'Books & Manuals (13)',
-      jumpConf: 'Conference Papers',
-      copyBibtex: 'BibTeX',
-      copiedBibtex: 'Copied',
-      booksHeading: 'Authored Textbooks & Laboratory Manuals (13 Titles)',
-      booksLead:
-        'Published chemistry textbooks, bilingual reference translations, and experimental laboratory manuals with direct university repository links.',
-      openBook: 'Open repository edition',
-      confHeading: 'Selected Conference Proceedings & Leadership',
-      confLead:
-        'Representative highlights from 40 published proceedings papers across 31 scientific conferences and symposia.',
-    };
+const { meta, copy } = getResearchCopy(locale, JOURNAL_ARTICLES.length);
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -113,41 +41,15 @@ const jsonLd = {
   currentPath={currentPath}
   schemaExtras={[jsonLd]}
 >
-  <section class="band-vellum section-pad">
-    <div class="container stack-lg">
-      <div class="stack-sm">
-        <h1 class="h1-hero">{copy.heading}</h1>
-        <p class="research-lead prose">{copy.intro}</p>
-        <nav aria-label={copy.heading} class="jump-strip">
-          <a href="#articles-catalogue" class="editorial-link">{copy.jumpArticles}</a>
-          <span aria-hidden="true">·</span>
-          <a href="#books-press" class="editorial-link">{copy.jumpBooks}</a>
-          <span aria-hidden="true">·</span>
-          <a href="#conferences" class="editorial-link">{copy.jumpConf}</a>
-        </nav>
-      </div>
+  <ResearchHeaderBand
+    locale={locale}
+    heading={copy.heading}
+    intro={copy.intro}
+    jumpArticles={copy.jumpArticles}
+    jumpBooks={copy.jumpBooks}
+    jumpConf={copy.jumpConf}
+  />
 
-      <div class="metrics-ledger">
-        <p class="metrics-cutoff num-tabular">{VERIFIED_METRICS.cutoff[locale]}</p>
-        <div class="metrics-row">
-          {
-            VERIFIED_METRICS.items.map((m) => (
-              <div class="metric-cell">
-                <span class="metric-source">{m.source[locale]}</span>
-                <div class="metric-main">
-                  <strong class="metric-val num-tabular">{m.primaryValue}</strong>
-                  <span class="metric-unit">{m.primaryLabel[locale]}</span>
-                </div>
-                <span class="metric-sub num-tabular">{m.detail[locale]}</span>
-              </div>
-            ))
-          }
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 77-ARTICLE CATALOGUE WITH GSAP FLIP -->
   <section id="articles-catalogue" class="band-white chapter-rule-top section-pad">
     <div
       class="container stack-md"
@@ -198,230 +100,25 @@ const jsonLd = {
         <button type="button" class="editorial-link reset-btn" data-bib-reset>{copy.resetFilter}</button>
       </div>
 
-      <ul class="ruled-archive">
-        {
-          JOURNAL_ARTICLES.map((item) => {
-            const searchBlob = `${item.title} ${item.authors} ${item.journal} ${item.year} ${item.doi || ''} ${item.citationMeta}`;
-            const bibtex = buildBibtex(item);
-            return (
-              <li
-                class="bib-entry"
-                id={item.id}
-                data-pillar={item.pillar}
-                data-status={item.status}
-                data-has-doi={item.doi ? 'true' : 'false'}
-                data-search={searchBlob}
-              >
-                <div class="bib-meta-line">
-                  <span class="cv-index num-tabular">#{item.cvNum}</span>
-                  <span aria-hidden="true">·</span>
-                  <span class="bib-year num-tabular">{item.year}</span>
-                  <span aria-hidden="true">·</span>
-                  <span class="pillar-label">{PILLAR_LABELS[item.pillar][locale]}</span>
-                  {item.status === 'accepted' && (
-                    <span class="status-accepted">[{PUB_STATUS_LABELS.accepted[locale]}]</span>
-                  )}
-                </div>
-
-                <h3 class="bib-title rtl-align-ltr">{item.title}</h3>
-
-                <p class="bib-authors rtl-align-ltr">
-                  <span>{item.authors}</span>
-                  {' — '}
-                  <strong class="bib-journal">{item.journal}</strong>
-                  {', '}
-                  <span class="num-tabular">{item.citationMeta}</span>
-                </p>
-
-                <div class="bib-actions">
-                  {item.doi && (
-                    <a
-                      href={`https://doi.org/${item.doi}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="mono-value doi-link u-sweep"
-                    >
-                      DOI: {item.doi}
-                    </a>
-                  )}
-                  <button
-                    type="button"
-                    class="copy-bib-btn"
-                    data-copy-bibtex
-                    data-bibtex={bibtex}
-                    data-label-default={copy.copyBibtex}
-                    data-label-copied={copy.copiedBibtex}
-                  >
-                    {copy.copyBibtex}
-                  </button>
-                  <span class="sr-only" aria-live="polite" data-copy-live></span>
-                </div>
-              </li>
-            );
-          })
-        }
-      </ul>
+      <ResearchCatalogueList
+        locale={locale}
+        copyBibtex={copy.copyBibtex}
+        copiedBibtex={copy.copiedBibtex}
+      />
     </div>
   </section>
 
-  <!-- RULED BOOKS & LAB MANUALS PRESS SECTION -->
-  <section id="books-press" class="band-press chapter-rule-gold section-pad">
-    <div class="container stack-lg">
-      <header class="stack-xs">
-        <h2 class="h2-section press-h2">{copy.booksHeading}</h2>
-        <p class="prose press-lead">{copy.booksLead}</p>
-      </header>
-
-      <ol class="books-catalog">
-        {
-          ACADEMIC_BOOKS.map((book) => (
-            <li class="book-entry">
-              <div class="book-entry-meta">
-                <span class="book-id num-tabular">({book.id})</span>
-                <span class="book-lang">{book.language}</span>
-                <span class="book-year num-tabular">{book.year}</span>
-              </div>
-
-              <h3 class="book-title rtl-align-ltr">{book.title}</h3>
-              {book.titleArNote && <p class="book-ar-note">{book.titleArNote}</p>}
-              <p class="book-authors rtl-align-ltr">{book.authors}</p>
-              <p class="book-pub">
-                {book.editionOrScope[locale]} · {book.publisher[locale]}
-              </p>
-
-              {book.url && (
-                <a
-                  href={book.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="book-link u-sweep"
-                >
-                  {copy.openBook}
-                </a>
-              )}
-            </li>
-          ))
-        }
-      </ol>
-    </div>
-  </section>
-
-  <!-- CONFERENCE HIGHLIGHTS -->
-  <section id="conferences" class="band-vellum chapter-rule-top section-pad">
-    <div class="container stack-md">
-      <div class="stack-xs">
-        <h2 class="h2-section">{copy.confHeading}</h2>
-        <p class="prose">{copy.confLead}</p>
-      </div>
-
-      <ul class="conf-ledger">
-        {
-          CONFERENCE_HIGHLIGHTS.map((conf) => (
-            <li class="conf-row">
-              <span class="conf-year num-tabular">{conf.year}</span>
-              <div class="stack-xs">
-                <strong class="conf-event">{conf.event[locale]}</strong>
-                <span class="conf-loc">{conf.location[locale]}</span>
-                <p class="conf-contrib">{conf.contribution[locale]}</p>
-              </div>
-            </li>
-          ))
-        }
-      </ul>
-    </div>
-  </section>
+  <ResearchPressBands
+    locale={locale}
+    booksHeading={copy.booksHeading}
+    booksLead={copy.booksLead}
+    openBook={copy.openBook}
+    confHeading={copy.confHeading}
+    confLead={copy.confLead}
+  />
 </BaseLayout>
 
 <style>
-  .research-lead {
-    font-size: 1.07rem;
-  }
-
-  .jump-strip {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.45rem 0.75rem;
-    padding-top: 0.35rem;
-    font-size: 0.9rem;
-    color: var(--ink-muted);
-  }
-
-  .metrics-ledger {
-    display: grid;
-    gap: 0.75rem;
-    padding-top: 1.2rem;
-    border-top: 2px solid var(--rule-strong);
-  }
-
-  .metrics-cutoff {
-    font-size: 0.82rem;
-    color: var(--oxide);
-    font-weight: 600;
-  }
-
-  .metrics-row {
-    display: grid;
-    grid-template-columns: 1fr;
-    border-top: 1px solid var(--rule-mid);
-    border-bottom: 1px solid var(--rule-mid);
-    background-color: var(--paper-white);
-  }
-
-  @media (min-width: 720px) {
-    .metrics-row {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-  }
-
-  .metric-cell {
-    display: grid;
-    gap: 0.2rem;
-    padding: 1.05rem 1.15rem;
-    border-bottom: 1px solid var(--rule-light);
-  }
-
-  @media (min-width: 720px) {
-    .metric-cell {
-      border-bottom: 0;
-      border-inline-end: 1px solid var(--rule-light);
-    }
-    .metric-cell:last-child {
-      border-inline-end: 0;
-    }
-  }
-
-  .metric-source {
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: var(--cobalt);
-  }
-
-  .metric-main {
-    display: flex;
-    align-items: baseline;
-    gap: 0.4rem;
-  }
-
-  .metric-val {
-    font-family: var(--font-display-en);
-    font-size: 1.85rem;
-    font-weight: 600;
-    color: var(--ink-1);
-    line-height: 1.05;
-  }
-
-  .metric-unit {
-    font-size: 0.85rem;
-    color: var(--ink-2);
-    font-weight: 600;
-  }
-
-  .metric-sub {
-    font-size: 0.78rem;
-    color: var(--ink-muted);
-  }
-
   .catalogue-head {
     display: flex;
     flex-wrap: wrap;
@@ -508,209 +205,5 @@ const jsonLd = {
     background: transparent;
     padding: 0;
     cursor: pointer;
-  }
-
-  .ruled-archive {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-  }
-
-  .bib-entry {
-    display: grid;
-    gap: 0.36rem;
-    padding-block: 1.15rem;
-    border-bottom: 1px solid var(--rule-light);
-  }
-
-  .bib-meta-line {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.45rem;
-    font-size: 0.8rem;
-    color: var(--ink-muted);
-  }
-
-  .cv-index,
-  .bib-year {
-    font-weight: 600;
-    color: var(--cobalt);
-  }
-
-  .pillar-label {
-    color: var(--ink-2);
-    font-weight: 500;
-  }
-
-  .status-accepted {
-    color: var(--oxide);
-    font-weight: 700;
-  }
-
-  .bib-title {
-    font-size: 1rem;
-    font-weight: 600;
-    color: var(--ink-1);
-    line-height: 1.45;
-  }
-
-  .bib-authors {
-    font-size: 0.87rem;
-    color: var(--ink-2);
-  }
-
-  .bib-journal {
-    color: var(--ink-1);
-  }
-
-  .bib-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.9rem;
-    padding-top: 0.2rem;
-  }
-
-  .doi-link {
-    font-size: 0.78rem;
-    color: var(--cobalt);
-    font-weight: 600;
-  }
-
-  .copy-bib-btn {
-    border: 0;
-    background: transparent;
-    padding: 0;
-    color: var(--ink-muted);
-    text-decoration: underline;
-    font-size: 0.78rem;
-    font-weight: 600;
-    cursor: pointer;
-  }
-
-  .copy-bib-btn:hover,
-  .copy-bib-btn.is-copied {
-    color: var(--cobalt);
-  }
-
-  /* Ruled Books Section (Zero SaaS Box Cards) */
-  .chapter-rule-gold {
-    border-top: 2px solid var(--press-gold);
-  }
-
-  .press-h2 {
-    color: var(--press-ink);
-  }
-
-  .press-lead {
-    color: var(--press-muted);
-  }
-
-  .books-catalog {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 0 2.5rem;
-    border-top: 1px solid var(--press-border);
-  }
-
-  @media (min-width: 820px) {
-    .books-catalog {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  .book-entry {
-    display: grid;
-    gap: 0.35rem;
-    align-content: start;
-    padding-block: 1.35rem;
-    border-bottom: 1px solid var(--press-border);
-  }
-
-  .book-entry-meta {
-    display: flex;
-    align-items: center;
-    gap: 0.65rem;
-    font-size: 0.78rem;
-    color: var(--press-gold);
-    font-weight: 600;
-  }
-
-  .book-title {
-    font-size: 1rem;
-    font-weight: 600;
-    color: var(--press-ink);
-    line-height: 1.42;
-  }
-
-  .book-ar-note {
-    font-size: 0.9rem;
-    color: var(--press-gold);
-    font-weight: 600;
-  }
-
-  .book-authors {
-    font-size: 0.84rem;
-    color: var(--press-muted);
-  }
-
-  .book-pub {
-    font-size: 0.82rem;
-    color: var(--press-ink);
-  }
-
-  .book-link {
-    font-size: 0.84rem;
-    font-weight: 600;
-    color: var(--press-gold);
-    justify-self: start;
-    padding-top: 0.15rem;
-  }
-
-  .conf-ledger {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    border-top: 2px solid var(--rule-strong);
-  }
-
-  .conf-row {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 0.4rem 1.5rem;
-    padding-block: 1.05rem;
-    border-bottom: 1px solid var(--rule-light);
-  }
-
-  @media (min-width: 680px) {
-    .conf-row {
-      grid-template-columns: 8.5rem minmax(0, 1fr);
-    }
-  }
-
-  .conf-year {
-    font-size: 0.84rem;
-    font-weight: 600;
-    color: var(--oxide);
-  }
-
-  .conf-event {
-    font-size: 1rem;
-    color: var(--ink-1);
-  }
-
-  .conf-loc {
-    font-size: 0.85rem;
-    color: var(--cobalt);
-    font-weight: 600;
-  }
-
-  .conf-contrib {
-    font-size: 0.89rem;
-    color: var(--ink-2);
   }
 </style>

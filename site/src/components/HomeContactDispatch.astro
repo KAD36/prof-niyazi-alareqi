@@ -1,0 +1,63 @@
+---
+import { IDENTITY, type Locale } from '../data/site';
+import { getHomeSectionCopy } from '../data/views/homeB';
+
+interface Props {
+  locale: Locale;
+  prefix: string;
+}
+
+const { locale, prefix } = Astro.props;
+const sectionCopy = getHomeSectionCopy(locale);
+---
+
+<section class="band-white hair-rule-top contact-dispatch">
+  <div class="container dispatch-flex">
+    <div class="stack-xs">
+      <h2 class="h2-section">{sectionCopy.contactHeading}</h2>
+      <p class="prose">{sectionCopy.contactText}</p>
+    </div>
+
+    <div class="dispatch-controls stack-xs">
+      <a href={`mailto:${IDENTITY.email}`} class="mono-value dispatch-mail u-sweep">
+        {IDENTITY.email}
+      </a>
+      <div class="dispatch-buttons">
+        <a href={`${prefix}/contact`} class="btn btn--cobalt">{sectionCopy.contactCta}</a>
+        <a href={`${prefix}/experience`} class="btn btn--outline">{sectionCopy.careerCta}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .contact-dispatch {
+    padding-block: clamp(2.4rem, 4.5vw, 3.6rem);
+  }
+
+  .dispatch-flex {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem 2.5rem;
+    align-items: center;
+  }
+
+  @media (min-width: 880px) {
+    .dispatch-flex {
+      grid-template-columns: minmax(0, 1.35fr) auto;
+    }
+  }
+
+  .dispatch-mail {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--cobalt);
+    justify-self: start;
+  }
+
+  .dispatch-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+</style>

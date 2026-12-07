@@ -3,6 +3,7 @@ dist/
 .astro/
 .cache/
 .vercel/
+site/.npmrc
 *.log
 *.zip
 source/*.pdf

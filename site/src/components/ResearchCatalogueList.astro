@@ -1,0 +1,167 @@
+---
+import {
+  JOURNAL_ARTICLES,
+  PILLAR_LABELS,
+  PUB_STATUS_LABELS,
+  buildBibtex,
+} from '../data/publications';
+import type { Locale } from '../data/site';
+
+interface Props {
+  locale: Locale;
+  copyBibtex: string;
+  copiedBibtex: string;
+}
+
+const { locale, copyBibtex, copiedBibtex } = Astro.props;
+---
+
+<ul class="ruled-archive">
+  {
+    JOURNAL_ARTICLES.map((item) => {
+      const searchBlob = `${item.title} ${item.authors} ${item.journal} ${item.year} ${item.doi || ''} ${item.citationMeta}`;
+      const bibtex = buildBibtex(item);
+      return (
+        <li
+          class="bib-entry"
+          id={item.id}
+          data-pillar={item.pillar}
+          data-status={item.status}
+          data-has-doi={item.doi ? 'true' : 'false'}
+          data-search={searchBlob}
+        >
+          <div class="bib-meta-line">
+            <span class="cv-index num-tabular">#{item.cvNum}</span>
+            <span aria-hidden="true">·</span>
+            <span class="bib-year num-tabular">{item.year}</span>
+            <span aria-hidden="true">·</span>
+            <span class="pillar-label">{PILLAR_LABELS[item.pillar][locale]}</span>
+            {item.status === 'accepted' && (
+              <span class="status-accepted">[{PUB_STATUS_LABELS.accepted[locale]}]</span>
+            )}
+          </div>
+
+          <h3 class="bib-title rtl-align-ltr">{item.title}</h3>
+
+          <p class="bib-authors rtl-align-ltr">
+            <span>{item.authors}</span>
+            {' — '}
+            <strong class="bib-journal">{item.journal}</strong>
+            {', '}
+            <span class="num-tabular">{item.citationMeta}</span>
+          </p>
+
+          <div class="bib-actions">
+            {item.doi && (
+              <a
+                href={`https://doi.org/${item.doi}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="mono-value doi-link u-sweep"
+              >
+                DOI: {item.doi}
+              </a>
+            )}
+            <button
+              type="button"
+              class="copy-bib-btn"
+              data-copy-bibtex
+              data-bibtex={bibtex}
+              data-label-default={copyBibtex}
+              data-label-copied={copiedBibtex}
+            >
+              {copyBibtex}
+            </button>
+            <span class="sr-only" aria-live="polite" data-copy-live></span>
+          </div>
+        </li>
+      );
+    })
+  }
+</ul>
+
+<style>
+  .ruled-archive {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .bib-entry {
+    display: grid;
+    gap: 0.36rem;
+    padding-block: 1.15rem;
+    border-bottom: 1px solid var(--rule-light);
+  }
+
+  .bib-meta-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+  }
+
+  .cv-index,
+  .bib-year {
+    font-weight: 600;
+    color: var(--cobalt);
+  }
+
+  .pillar-label {
+    color: var(--ink-2);
+    font-weight: 500;
+  }
+
+  .status-accepted {
+    color: var(--oxide);
+    font-weight: 700;
+  }
+
+  .bib-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--ink-1);
+    line-height: 1.45;
+  }
+
+  .bib-authors {
+    font-size: 0.87rem;
+    color: var(--ink-2);
+  }
+
+  .bib-journal {
+    color: var(--ink-1);
+  }
+
+  .bib-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.9rem;
+    padding-top: 0.2rem;
+  }
+
+  .doi-link {
+    font-size: 0.78rem;
+    color: var(--cobalt);
+    font-weight: 600;
+  }
+
+  .copy-bib-btn {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    color: var(--ink-muted);
+    text-decoration: underline;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .copy-bib-btn:hover,
+  .copy-bib-btn.is-copied {
+    color: var(--cobalt);
+  }
+</style>

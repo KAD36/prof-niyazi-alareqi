@@ -1,0 +1,118 @@
+---
+import { MEMBERSHIPS } from '../data/experience';
+import { INSTRUMENTATION_GROUPS } from '../data/views/aboutTools';
+import type { Locale } from '../data/site';
+
+interface Props {
+  locale: Locale;
+  toolsHeading: string;
+  membershipsHeading: string;
+}
+
+const { locale, toolsHeading, membershipsHeading } = Astro.props;
+---
+
+<section class="band-vellum hair-rule-top section-pad">
+  <div class="container stack-md">
+    <h2 class="h2-section">{toolsHeading}</h2>
+    <dl class="methods-ledger">
+      {
+        INSTRUMENTATION_GROUPS.map((grp) => (
+          <div class="method-row">
+            <dt class="method-domain">{grp.title[locale]}</dt>
+            <dd class="method-desc">{grp.items[locale]}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</section>
+
+<section class="band-white chapter-rule-top section-pad">
+  <div class="container stack-md">
+    <h2 class="h2-section">{membershipsHeading}</h2>
+    <ul class="member-grid">
+      {
+        MEMBERSHIPS.map((m) => (
+          <li class="member-row">
+            <span class="member-role">{m.role[locale]}</span>
+            <strong class="member-org">{m.org[locale]}</strong>
+            <span class="member-since num-tabular">{m.since}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .methods-ledger {
+    border-top: 2px solid var(--rule-strong);
+  }
+
+  .method-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.4rem 2rem;
+    padding-block: 1.15rem;
+    border-bottom: 1px solid var(--rule-light);
+  }
+
+  @media (min-width: 780px) {
+    .method-row {
+      grid-template-columns: 20rem minmax(0, 1fr);
+    }
+  }
+
+  .method-domain {
+    font-weight: 700;
+    font-size: 0.96rem;
+    color: var(--cobalt);
+  }
+
+  .method-desc {
+    font-size: 0.93rem;
+    color: var(--ink-2);
+    line-height: 1.65;
+  }
+
+  .member-grid {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-top: 1px solid var(--rule-mid);
+  }
+
+  .member-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.25rem 1.25rem;
+    padding-block: 0.85rem;
+    border-bottom: 1px solid var(--rule-light);
+  }
+
+  @media (min-width: 780px) {
+    .member-row {
+      grid-template-columns: 14rem minmax(0, 1fr) 7rem;
+      align-items: center;
+    }
+  }
+
+  .member-role {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--cobalt);
+  }
+
+  .member-org {
+    font-size: 0.93rem;
+    font-weight: 500;
+    color: var(--ink-1);
+  }
+
+  .member-since {
+    font-size: 0.82rem;
+    color: var(--oxide);
+    font-weight: 600;
+  }
+</style>

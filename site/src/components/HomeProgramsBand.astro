@@ -1,0 +1,104 @@
+---
+import { RESEARCH_LINES } from '../data/researchLines';
+import type { Locale } from '../data/site';
+import { getHomeSectionCopy, LINE_FORMULAS, ROMAN_NUMERALS } from '../data/views/homeB';
+
+interface Props {
+  locale: Locale;
+  prefix: string;
+}
+
+const { locale, prefix } = Astro.props;
+const sectionCopy = getHomeSectionCopy(locale);
+---
+
+<section class="band-white chapter-rule-top section-pad">
+  <div class="container stack-md">
+    <h2 class="h2-section">{sectionCopy.programsHeading}</h2>
+
+    <ol class="programs-table">
+      {
+        RESEARCH_LINES.map((line, idx) => (
+          <li class="program-row">
+            <div class="prog-num">
+              <span class="roman-idx">{ROMAN_NUMERALS[idx]}</span>
+              <span class="formula-code mono-value"><bdi dir="ltr">{LINE_FORMULAS[idx]}</bdi></span>
+            </div>
+
+            <div class="prog-content stack-xs">
+              <h3 class="h3-card" transition:name={`line-title-${line.slug}`}>
+                <a href={`${prefix}/projects/${line.slug}`} class="u-sweep">
+                  {line.title[locale]}
+                </a>
+              </h3>
+              <p class="prog-summary">{line.summary[locale]}</p>
+              <p class="prog-meta">
+                <span>{line.category[locale]}</span> · <span class="num-tabular">{line.timeframe[locale]}</span>
+              </p>
+            </div>
+
+            <div class="prog-action">
+              <a href={`${prefix}/projects/${line.slug}`} class="editorial-link">
+                {sectionCopy.programLink}
+              </a>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .programs-table {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-top: 2px solid var(--rule-strong);
+  }
+
+  .program-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.75rem 1.75rem;
+    padding-block: 1.45rem;
+    border-bottom: 1px solid var(--rule-light);
+  }
+
+  @media (min-width: 860px) {
+    .program-row {
+      grid-template-columns: 10.5rem minmax(0, 1fr) auto;
+      align-items: start;
+    }
+  }
+
+  .prog-num {
+    display: grid;
+    gap: 0.2rem;
+  }
+
+  .roman-idx {
+    font-family: var(--font-display-en);
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: var(--cobalt);
+    line-height: 1;
+  }
+
+  .formula-code {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--oxide);
+  }
+
+  .prog-summary {
+    font-size: 0.94rem;
+    color: var(--ink-2);
+    max-width: 66ch;
+  }
+
+  .prog-meta {
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+  }
+</style>

@@ -1,6 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ChemicalVisual from '../components/ChemicalVisual.astro';
+import ProjectOutcomes from '../components/ProjectOutcomes.astro';
+import { VIS_A, getDetailLabels } from '../data/views/projectDetailA';
+import { VIS_B } from '../data/views/projectDetailB';
 import { RESEARCH_LINES, type ResearchLine } from '../data/researchLines';
 import { IDENTITY, SITE_ORIGIN, UI_STRINGS, type Locale } from '../data/site';
 
@@ -10,128 +13,19 @@ interface Props {
 }
 
 const { line, locale } = Astro.props;
-const isAr = locale === 'ar';
-const prefix = isAr ? '/ar' : '';
+const prefix = locale === 'ar' ? '/ar' : '';
 const currentPath = `${prefix}/projects/${line.slug}`;
-
-const visualContent = {
-  bimevox: {
-    en: {
-      title: 'Nyquist AC Impedance & Aurivillius γ-Polymorph Stabilization',
-      subtitle: 'Comparison of undoped α-Bi₄V₂O₁₁ and aliovalently substituted γ-BIMEVOX impedance response with perovskite-like [Bi₂O₂]²⁺–VO₆ interlayer geometry.',
-      stages: [
-        { label: 'Monoclinic α (< 430 °C)', caption: 'Ordered vacancy sublattice shows high grain-boundary impedance semicircle at low temperature.' },
-        { label: 'Orthorhombic β (450–550 °C)', caption: 'Partial octahedral distortion contracts complex Z* bulk arc and lowers activation energy.' },
-        { label: 'Tetragonal γ-BIMEVOX', caption: 'Aliovalent substitution retains disordered γ-Bi₄V₂O₁₁₋δ conductivity down to 300–550 °C.' },
-      ],
-    },
-    ar: {
-      title: 'منحنيات نايكويست للمعاوقة المترددة واستقرار الطور γ في BIMEVOX',
-      subtitle: 'مقارنة بين استجابة المعاوقة لإلكتروليت Bi₄V₂O₁₁ غير المطعّم وموصلات γ-BIMEVOX المستقرة حرارياً مع البنية الطبقية [Bi₂O₂]²⁺–VO₆.',
-      stages: [
-        { label: 'الطور α أحادي الميل', caption: 'انتظام فجوات الأكسجين يعطي قوس معاوقة واسعاً في درجات الحرارة المنخفضة.' },
-        { label: 'الطور β المعيني', caption: 'انكماش قوس المعاوقة الكلية مع بدء تشوّه متعددات الوجوه وتزايد التوصيل.' },
-        { label: 'الطور γ رباعي الزوايا', caption: 'التطعيم يثبّت الطور عالي التوصيل γ-Bi₄V₂O₁₁₋δ بين 300 و550 م°.' },
-      ],
-    },
-  },
-  photocatalysis: {
-    en: {
-      title: 'Optical Bandgap (Tauc Plot) & Swift Heavy-Ion Latent Tracks (JINR)',
-      subtitle: 'Visible-light absorption edge shift coupled with cylindrical latent-track zones in irradiated Bi₂VO₅.₅ nanostructures.',
-      stages: [
-        { label: 'Ion Track Core', caption: 'Swift heavy-ion irradiation generates nanoscale track zones inside Bi₂VO₅.₅.' },
-        { label: 'Tauc Edge Shift', caption: 'Lattice substitution tunes the optical bandgap into visible excitation (~2.1–2.4 eV).' },
-        { label: 'Dye Mineralization', caption: 'Suppressed e⁻/h⁺ recombination elevates visible-light photocatalytic efficiency.' },
-      ],
-    },
-    ar: {
-      title: 'حساب فجوة الطاقة (Tauc) والمسار الكامن للأيونات الثقيلة (JINR)',
-      subtitle: 'إزاحة حافة الامتصاص نحو الطيف المرئي مقرونةً بالمسارات الأسطوانية المستحثة بالأيونات الثقيلة في Bi₂VO₅.₅.',
-      stages: [
-        { label: 'نواة المسار الأيوني', caption: 'تكوّن مسارات إشعاعية نانوية داخل جسيمات Bi₂VO₅.₅ بتشعيع JINR.' },
-        { label: 'إزاحة فجوة تاوك Eg', caption: 'التطعيم يضبط الامتصاص الضوئي عند نحو 2.1–2.4 إلكترون فولت.' },
-        { label: 'تحلل الأصباغ الضوئي', caption: 'انخفاض إعادة اتحاد الشحنات يرفع معدل التحلل بالضوء المرئي.' },
-      ],
-    },
-  },
-  dft: {
-    en: {
-      title: 'DFT Frontier Orbitals & Cefepime–HSA Complex Schematic',
-      subtitle: 'Frontier HOMO–LUMO energy gap descriptors evaluated alongside macromolecular albumin binding.',
-      stages: [
-        { label: 'Ground State Geometry', caption: 'Optimized bond lengths, dihedral angles, and electrostatic potential surface.' },
-        { label: 'HOMO–LUMO Gap', caption: 'Frontier orbital separation characterizes electrophilic and nucleophilic reactive centers.' },
-        { label: 'HSA Binding Site', caption: 'Hydrogen bonding and π-stacking stabilization inside Human Serum Albumin.' },
-      ],
-    },
-    ar: {
-      title: 'مدارات DFT الأمامية وارتباط السيفبيم مع الألبيومين',
-      subtitle: 'مستويات الطاقة HOMO–LUMO مقترنة بهندسة الارتباط الدوائي–البروتيني المحسوبة نظرياً.',
-      stages: [
-        { label: 'الهندسة المستقرة DFT', caption: 'تحسين أطوال الروابط والزوايا وتوزيع الشحنات الجزيئية.' },
-        { label: 'فجوة المدارات ΔE', caption: 'توصيف مؤشرات التفاعلية الكمومية ومواقع الجذب الإلكتروني.' },
-        { label: 'ارتباط الألبيومين HSA', caption: 'الروابط الهيدروجينية والتآثر البيني داخل جيب الارتباط.' },
-      ],
-    },
-  },
-  polymers: {
-    en: {
-      title: 'DSC Thermal Response & γ-Irradiated Polymer Pyrolysis Profile',
-      subtitle: 'Endothermic melting peak shifts and catalytic thermal stability of irradiated polyolefins and composites.',
-      stages: [
-        { label: 'Unirradiated Polyolefin', caption: 'Reference DSC endotherm for baseline crystalline phase transition.' },
-        { label: 'γ-Radiation Crosslinking', caption: 'Controlled γ-dosage raises crystallinity and shifts Tm higher.' },
-        { label: 'Catalytic Pyrolysis', caption: 'Semi-batch cracking shifts product selectivity toward liquid hydrocarbon distillates.' },
-      ],
-    },
-    ar: {
-      title: 'الاستقرار الحراري (DSC) والتكسير الحفزي للبوليمرات المشعّعة',
-      subtitle: 'إزاحة قمم الانصهار والتفكك الحراري لأفلام البولي أوليفين بعد التشعيع بأشعة غاما.',
-      stages: [
-        { label: 'البوليمر القياسي', caption: 'المنحنى الحراري المرجعي قبل المعالجة الإشعاعية.' },
-        { label: 'التشابك الإشعاعي γ', caption: 'رفع التبلور وإزاحة درجة الانصهار نحو استقرار أعلى.' },
-        { label: 'التكسير الحفزي', caption: 'تحويل مخلفات البوليمر إلى نواتج هيدروكربونية سائلة.' },
-      ],
-    },
-  },
-};
 
 const activeVis =
   line.slug === 'bimevox-solid-electrolytes'
-    ? visualContent.bimevox[locale]
+    ? VIS_A.bimevox[locale]
     : line.slug === 'photocatalysis-nuclear-tracks'
-      ? visualContent.photocatalysis[locale]
+      ? VIS_A.photocatalysis[locale]
       : line.slug === 'dft-bioinorganic-analytical'
-        ? visualContent.dft[locale]
-        : visualContent.polymers[locale];
+        ? VIS_B.dft[locale]
+        : VIS_B.polymers[locale];
 
-const labels = isAr
-  ? {
-      researchLines: 'المحاور البحثية',
-      domain: 'التخصص العلمي',
-      timeframe: 'النطاق الزمني',
-      scope: 'النطاق المؤسسي',
-      chapters: 'أقسام الدراسة',
-      context: 'الإشكالية والمنطلق البحثي',
-      method: 'المنهجية التجريبية والحاسوبية',
-      impact: 'الأثر والنتائج المحكّمة',
-      outcomes: 'أبحاث مختارة وموثّقة بـ DOI',
-      nextProgram: 'المحور البحثي التالي',
-    }
-  : {
-      researchLines: 'Research Lines',
-      domain: 'Discipline',
-      timeframe: 'Active Period',
-      scope: 'Institutional Scope',
-      chapters: 'Sections',
-      context: 'Scientific Background',
-      method: 'Experimental & Computational Methods',
-      impact: 'Published Output & Findings',
-      outcomes: 'Selected Papers & DOIs',
-      nextProgram: 'Next Research Program',
-    };
-
+const labels = getDetailLabels(locale);
 const currentIndex = RESEARCH_LINES.findIndex((item) => item.slug === line.slug);
 const nextLine = RESEARCH_LINES[(currentIndex + 1) % RESEARCH_LINES.length];
 
@@ -222,31 +116,14 @@ const jsonLd = {
           <p class="prose">{line.scholarlyImpact[locale]}</p>
         </article>
 
-        <article id="sec-outcomes" class="chapter-block stack-sm">
-          <h2 class="h2-section">{labels.outcomes}</h2>
-          <ul class="outcome-list">
-            {
-              line.outcomes.map((out) => (
-                <li class="outcome-row">
-                  <strong class="outcome-title">{out.label[locale]}</strong>
-                  <p class="outcome-detail rtl-align-ltr">{out.detail[locale]}</p>
-                  {out.href && (
-                    <a href={out.href} target="_blank" rel="noopener noreferrer" class="mono-value outcome-doi u-sweep">
-                      {out.href}
-                    </a>
-                  )}
-                </li>
-              ))
-            }
-          </ul>
-        </article>
-
-        <div class="next-program-bar">
-          <span class="chapter-label">{labels.nextProgram}</span>
-          <a href={`${prefix}/projects/${nextLine.slug}`} class="next-program-link u-sweep">
-            {nextLine.title[locale]}
-          </a>
-        </div>
+        <ProjectOutcomes
+          line={line}
+          nextLine={nextLine}
+          locale={locale}
+          prefix={prefix}
+          outcomesLabel={labels.outcomes}
+          nextLabel={labels.nextProgram}
+        />
       </div>
     </div>
   </section>
@@ -347,54 +224,5 @@ const jsonLd = {
   .chapter-block {
     padding-bottom: 1.5rem;
     border-bottom: 1px solid var(--rule-light);
-  }
-
-  .outcome-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    border-top: 1px solid var(--rule-mid);
-  }
-
-  .outcome-row {
-    display: grid;
-    gap: 0.25rem;
-    padding-block: 0.9rem;
-    border-bottom: 1px solid var(--rule-light);
-  }
-
-  .outcome-title {
-    color: var(--ink-1);
-    font-size: 0.97rem;
-  }
-
-  .outcome-detail {
-    font-size: 0.87rem;
-    color: var(--ink-2);
-  }
-
-  .outcome-doi {
-    font-size: 0.78rem;
-    color: var(--cobalt);
-    justify-self: start;
-  }
-
-  .next-program-bar {
-    display: grid;
-    gap: 0.3rem;
-    padding-top: 0.5rem;
-  }
-
-  .next-program-link {
-    font-family: var(--font-display-en);
-    font-size: 1.28rem;
-    font-weight: 600;
-    color: var(--cobalt);
-    justify-self: start;
-  }
-
-  html[lang='ar'] .next-program-link {
-    font-family: var(--font-display-ar);
-    font-weight: 700;
   }
 </style>
