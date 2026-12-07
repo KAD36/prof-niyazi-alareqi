@@ -30,7 +30,7 @@ const jsonLd = {
   currentPath={currentPath}
   schemaExtras={[jsonLd]}
 >
-  <section class="band-vellum section-pad">
+  <section class="band-sovereign section-pad">
     <div class="container stack-sm">
       <h1 class="h1-hero">{copy.heading}</h1>
       <p class="exp-lead prose">{copy.intro}</p>
@@ -39,7 +39,15 @@ const jsonLd = {
 
   <section class="band-white chapter-rule-top section-pad">
     <div class="container stack-md">
-      <h2 class="h2-section">{copy.timelineHeading}</h2>
+      <h2 class="h2-section">
+        {
+          locale === 'ar' ? (
+            <>المناصب والترقيات الأكاديمية <bdi dir="ltr">(2000–2026)</bdi></>
+          ) : (
+            copy.timelineHeading
+          )
+        }
+      </h2>
 
       <div class="cobalt-spine-wrap">
         <div class="monograph-spine-rail" aria-hidden="true" data-gsap="spine-progress"></div>
@@ -114,15 +122,19 @@ const jsonLd = {
     list-style: none;
     padding: 0;
     margin: 0;
-    border-top: 2px solid var(--rule-strong);
+    display: grid;
+    gap: 1rem;
   }
 
   .spine-row {
     display: grid;
     grid-template-columns: 1fr;
     gap: 0.75rem 2rem;
-    padding-block: 1.45rem;
-    border-bottom: 1px solid var(--rule-light);
+    background-color: var(--paper-white, #ffffff);
+    border: 1px solid var(--rule-light, #dad4c8);
+    border-radius: 3px;
+    padding: 1.25rem 1.45rem;
+    box-shadow: var(--plate-shadow);
   }
 
   @media (min-width: 860px) {
@@ -179,12 +191,16 @@ const jsonLd = {
   }
 
   .syllabus-group {
-    border-top: 2px solid var(--cobalt);
-    padding-top: 1rem;
+    background-color: var(--paper-white, #ffffff);
+    border: 1px solid var(--rule-light, #dad4c8);
+    border-top: 3px solid var(--cobalt, #173b6b);
+    border-radius: 3px;
+    padding: 1.35rem 1.5rem;
+    box-shadow: var(--plate-shadow);
   }
 
   .syllabus-wide {
-    border-top: 2px solid var(--rule-strong);
+    border-top: 3px solid var(--cobalt, #173b6b);
   }
 
   .syllabus-kicker {
@@ -205,8 +221,13 @@ const jsonLd = {
   }
 
   .syllabus-list li {
-    padding-block: 0.3rem;
+    padding-block: 0.35rem;
     border-bottom: 1px solid var(--rule-light);
+  }
+
+  .syllabus-list li:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
   }
 
   .ug-ledger {

@@ -1,7 +1,10 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import MolecularStage from '../components/MolecularStage.astro';
+import HomeInvestigationBand from '../components/HomeInvestigationBand.astro';
 import HomeProgramsBand from '../components/HomeProgramsBand.astro';
+import HomeFindingsBand from '../components/HomeFindingsBand.astro';
+import HomeCareerStrip from '../components/HomeCareerStrip.astro';
 import HomeBottomSections from '../components/HomeBottomSections.astro';
 import { getHomeHeroData } from '../data/views/homeA';
 import { IDENTITY, SITE_ORIGIN, type Locale } from '../data/site';
@@ -14,7 +17,7 @@ const { locale } = Astro.props;
 const isAr = locale === 'ar';
 const prefix = isAr ? '/ar' : '';
 const currentPath = isAr ? '/ar' : '/';
-const { meta, heroCopy, factsRow } = getHomeHeroData(locale);
+const { meta, heroCopy, investigationCopy } = getHomeHeroData(locale);
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -33,134 +36,238 @@ const jsonLd = {
   currentPath={currentPath}
   schemaExtras={[jsonLd]}
 >
-  <section class="faculty-hero band-vellum">
-    <div class="container hero-layout">
+  <section class="faculty-hero band-sovereign">
+    <div class="container hero-layout monograph-entrance">
       <div class="hero-identity stack-md">
-        <div class="identity-top">
-          <figure class="faculty-portrait">
-            <img
-              src={IDENTITY.portrait}
-              alt={IDENTITY.portraitAlt[locale]}
-              width="138"
-              height="170"
-              loading="eager"
-              decoding="async"
-            />
+        <div class="identity-lockup" data-hero-seq data-hero-parallax="-10">
+          <figure class="portrait-plate">
+            <div class="portrait-mat">
+              <img
+                src={IDENTITY.portrait}
+                alt={IDENTITY.portraitAlt[locale]}
+                width="136"
+                height="170"
+                loading="eager"
+                decoding="async"
+              />
+            </div>
+            <figcaption class="portrait-caption">
+              {heroCopy.portraitCaption}
+            </figcaption>
           </figure>
 
-          <div class="identity-text stack-xs">
-            <h1 class="h1-faculty">{IDENTITY.fullName[locale]}</h1>
-            <p class="faculty-rank">{heroCopy.subtitle}</p>
-            <p class="faculty-ids mono-value">
-              ORCID <a href="https://orcid.org/0000-0003-0269-4619" target="_blank" rel="noopener noreferrer">0000-0003-0269-4619</a> · Scopus <a href="https://www.scopus.com/authid/detail.uri?authorId=25225132400" target="_blank" rel="noopener noreferrer">25225132400</a>
-            </p>
+          <div class="credentials-meta">
+            <p class="faculty-rank">{heroCopy.rank}</p>
+            <div class="id-pills">
+              <a
+                href="https://orcid.org/0000-0003-0269-4619"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="id-chip mono-value"
+              >
+                ORCID 0000-0003-0269-4619
+              </a>
+              <a
+                href="https://www.scopus.com/authid/detail.uri?authorId=25225132400"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="id-chip mono-value"
+              >
+                Scopus 25225132400
+              </a>
+            </div>
           </div>
         </div>
 
-        <p class="faculty-bio prose">{heroCopy.bio}</p>
+        <h1 class="h1-faculty" data-hero-seq>
+          {
+            isAr ? (
+              <>أ.د. نيازي عبد المولى سالم <span class="no-break">العريقي</span></>
+            ) : (
+              <>Prof. Niyazi A. S. <span class="no-break">Al-Areqi</span></>
+            )
+          }
+        </h1>
 
-        <div class="hero-actions">
-          <a href={`${prefix}/research`} class="btn btn--cobalt">{heroCopy.primaryCta}</a>
-          <a href={`${prefix}/projects`} class="editorial-link">{heroCopy.secondaryCta}</a>
+        <p class="faculty-thesis prose" data-hero-seq>{heroCopy.thesis}</p>
+
+        <div class="hero-actions" data-hero-seq>
+          <a href={`${prefix}/projects`} class="btn btn--press">{heroCopy.primaryCta}</a>
+          <a href={`${prefix}/research`} class="btn btn--sovereign-ghost">{heroCopy.secondaryCta}</a>
+          <a href={`${prefix}/contact`} class="editorial-link hero-collab-link">
+            <span>{heroCopy.tertiaryCta}</span>
+            <span class="rtl-flip" aria-hidden="true">→</span>
+          </a>
+        </div>
+
+        <div class="research-signature" data-hero-seq>
+          <p class="signature-label">{heroCopy.signatureHeading}</p>
+          <p class="signature-sequence">{heroCopy.signatureSequence}</p>
+          <p class="signature-subtext">{heroCopy.signatureSubtext}</p>
         </div>
       </div>
 
-      <div class="hero-crystal-col">
-        <MolecularStage locale={locale} />
+      <div class="hero-crystal-col" data-hero-seq data-hero-parallax="-22">
+        <div class="crystal-plate observatory-plate">
+          <MolecularStage locale={locale} />
+        </div>
       </div>
     </div>
 
     <div class="container">
-      <dl class="appointments-strip">
+      <div class="trust-strip" data-hero-seq aria-label={isAr ? 'الانتماءات المؤسسية' : 'Institutional affiliations'}>
         {
-          factsRow.map((f) => (
-            <div class="fact-cell">
-              <dt>{f.label}</dt>
-              <dd>{f.value}</dd>
-            </div>
+          heroCopy.trustInstitutions.map((inst, idx) => (
+            <>
+              {idx > 0 && <span class="trust-sep" aria-hidden="true">·</span>}
+              <span class="trust-item">{inst}</span>
+            </>
           ))
         }
-      </dl>
+      </div>
     </div>
   </section>
 
+  <HomeInvestigationBand
+    locale={locale}
+    heading={investigationCopy.heading}
+    intro={investigationCopy.intro}
+    techniquesLabel={investigationCopy.techniquesLabel}
+  />
   <HomeProgramsBand locale={locale} prefix={prefix} />
+  <HomeFindingsBand locale={locale} prefix={prefix} />
+  <HomeCareerStrip locale={locale} prefix={prefix} />
   <HomeBottomSections locale={locale} prefix={prefix} />
 </BaseLayout>
 
 <style>
   .faculty-hero {
-    padding-block: clamp(2rem, 4vw, 3.2rem) clamp(2rem, 4vw, 3.2rem);
+    padding-block: clamp(2rem, 3.8vw, 3.1rem) clamp(1.75rem, 3vw, 2.4rem);
   }
 
   .hero-layout {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 2.25rem 3rem;
+    gap: 2.25rem 3.25rem;
     align-items: start;
-    padding-bottom: clamp(1.8rem, 3.5vw, 2.75rem);
+    padding-bottom: clamp(1.65rem, 3vw, 2.35rem);
   }
 
   @media (min-width: 980px) {
     .hero-layout {
-      grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.92fr);
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.05fr);
     }
   }
 
-  .identity-top {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 1.35rem;
-    align-items: start;
+  .identity-lockup {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.1rem 1.35rem;
   }
 
-  .faculty-portrait {
-    width: 136px;
-    border: 1px solid var(--rule-strong);
-    background-color: var(--paper-white);
-    padding: 3px;
-    border-radius: var(--radius-sharp);
+  .portrait-plate {
+    width: 122px;
+    flex-shrink: 0;
+    background-color: var(--sovereign-elevated);
+    border: 1px solid rgba(216, 163, 104, 0.45);
+    border-top: 2px solid var(--sovereign-gold);
+    border-radius: var(--radius-plate);
+    padding: 4px;
+    box-shadow: 0 18px 40px rgba(3, 8, 18, 0.45);
+    transition: transform var(--t-med) var(--ease-editorial), border-color var(--t-fast) ease;
   }
 
-  .faculty-portrait img {
+  .portrait-plate:hover {
+    transform: translateY(-2px);
+    border-color: var(--sovereign-gold-bright);
+  }
+
+  .portrait-mat {
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    padding: 2px;
+    background-color: #0b1628;
+    overflow: hidden;
+  }
+
+  .portrait-mat img {
     width: 100%;
     height: auto;
     aspect-ratio: 4 / 5;
     object-fit: cover;
     object-position: top center;
+    transition: transform 620ms var(--ease-editorial);
   }
 
-  .h1-faculty {
-    font-size: clamp(1.95rem, 3.6vw, 3.05rem);
-    line-height: 1.08;
-    color: var(--ink-1);
+  .portrait-plate:hover .portrait-mat img {
+    transform: scale(1.03);
   }
 
-  html[lang='ar'] .h1-faculty {
-    font-size: clamp(1.75rem, 3.2vw, 2.65rem);
+  .portrait-caption {
+    margin-top: 0.35rem;
+    padding: 0.22rem 0.35rem;
+    font-size: 0.65rem;
+    font-weight: 600;
     line-height: 1.25;
+    text-align: center;
+    color: var(--sovereign-gold-bright);
+    background-color: rgba(8, 17, 32, 0.85);
+    border-radius: var(--radius-sharp);
+  }
+
+  .credentials-meta {
+    display: grid;
+    gap: 0.65rem;
+    flex: 1 1 220px;
+    min-width: 0;
   }
 
   .faculty-rank {
-    font-size: 0.95rem;
-    font-weight: 500;
-    color: var(--cobalt);
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: var(--sovereign-gold-bright);
     line-height: 1.5;
   }
 
-  .faculty-ids {
-    font-size: 0.78rem;
-    color: var(--ink-muted);
+  .id-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
   }
 
-  .faculty-ids a {
-    color: var(--ink-2);
-    text-decoration: underline;
+  .id-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.22rem 0.56rem;
+    font-size: 0.74rem;
+    color: var(--sovereign-muted);
+    background-color: rgba(16, 33, 58, 0.8);
+    border: 1px solid rgba(216, 163, 104, 0.24);
+    border-radius: var(--radius-sharp);
+    transition: border-color var(--t-fast) ease, color var(--t-fast) ease;
   }
 
-  .faculty-bio {
-    font-size: 1rem;
-    color: var(--ink-2);
+  .id-chip:hover {
+    border-color: var(--sovereign-gold);
+    color: #ffffff;
+  }
+
+  .h1-faculty {
+    font-size: clamp(2.15rem, 3.9vw, 3.45rem);
+    line-height: 1.07;
+    color: var(--sovereign-ink);
+    letter-spacing: -0.02em;
+  }
+
+  html[lang='ar'] .h1-faculty {
+    font-size: clamp(2rem, 3.5vw, 3.05rem);
+    line-height: 1.32;
+    letter-spacing: 0;
+  }
+
+  .faculty-thesis {
+    font-size: 1.04rem;
+    color: var(--sovereign-muted);
     line-height: 1.72;
   }
 
@@ -168,33 +275,100 @@ const jsonLd = {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 1.25rem;
+    gap: 0.85rem 1.15rem;
   }
 
-  .appointments-strip {
+  .hero-collab-link {
+    font-weight: 600;
+  }
+
+  .research-signature {
+    padding: 1rem 1.2rem;
+    background-color: rgba(17, 34, 60, 0.84);
+    border: 1px solid rgba(216, 163, 104, 0.26);
+    border-inline-start: 3px solid var(--sovereign-gold);
+    border-radius: var(--radius-plate);
+    box-shadow: 0 14px 32px rgba(3, 8, 18, 0.32);
     display: grid;
-    grid-template-columns: 1fr;
-    border-top: 1px solid var(--rule-mid);
-    padding-top: 1.15rem;
-    gap: 1rem 1.5rem;
+    gap: 0.3rem;
   }
 
-  @media (min-width: 780px) {
-    .appointments-strip {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-  }
-
-  .fact-cell dt {
-    font-size: 0.78rem;
+  .signature-label {
+    font-size: 0.76rem;
     font-weight: 700;
-    color: var(--oxide);
-    margin-bottom: 0.18rem;
+    color: var(--sovereign-gold);
   }
 
-  .fact-cell dd {
-    font-size: 0.88rem;
-    color: var(--ink-1);
-    line-height: 1.45;
+  .signature-sequence {
+    font-family: var(--font-display-en);
+    font-size: clamp(1rem, 1.38vw, 1.16rem);
+    font-weight: 600;
+    color: #ffffff;
+    line-height: 1.35;
+  }
+
+  html[lang='ar'] .signature-sequence {
+    font-family: var(--font-display-ar);
+    font-weight: 700;
+    line-height: 1.5;
+  }
+
+  .signature-subtext {
+    font-size: 0.86rem;
+    color: var(--sovereign-muted);
+    line-height: 1.55;
+  }
+
+  .observatory-plate {
+    background-color: #0d1c33;
+    border: 1px solid rgba(216, 163, 104, 0.32);
+    border-top: 3px solid var(--sovereign-gold);
+    border-radius: var(--radius-plate);
+    padding: clamp(0.95rem, 1.9vw, 1.35rem);
+    box-shadow:
+      0 30px 64px rgba(2, 8, 18, 0.52),
+      0 2px 10px rgba(216, 163, 104, 0.08);
+  }
+
+  .trust-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 0.9rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid rgba(216, 163, 104, 0.2);
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: var(--sovereign-muted);
+  }
+
+  .trust-sep {
+    color: var(--sovereign-gold);
+  }
+
+  .trust-item {
+    color: #e4ebf5;
+  }
+
+  @media print {
+    .portrait-plate,
+    .research-signature,
+    .observatory-plate,
+    .id-chip {
+      background: #ffffff !important;
+      color: #000000 !important;
+      border-color: #999999 !important;
+      box-shadow: none !important;
+    }
+
+    .faculty-rank,
+    .signature-label,
+    .signature-sequence,
+    .signature-subtext,
+    .portrait-caption,
+    .trust-item,
+    .trust-strip {
+      color: #000000 !important;
+    }
   }
 </style>

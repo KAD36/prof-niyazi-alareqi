@@ -29,7 +29,7 @@ const jsonLd = {
   currentPath={currentPath}
   schemaExtras={[jsonLd]}
 >
-  <section class="band-vellum section-pad">
+  <section class="band-sovereign section-pad">
     <div class="container about-opener">
       <div class="stack-md">
         <h1 class="h1-hero">{copy.heading}</h1>
@@ -136,20 +136,33 @@ const jsonLd = {
   }
 
   .institution-list {
+    list-style: none;
     margin: 0;
-    padding-inline-start: 1.2rem;
+    padding: 0;
     display: grid;
-    gap: 0.45rem;
-    color: var(--ink-1);
+    gap: 0.65rem;
+  }
+
+  .institution-list li {
+    padding: 0.8rem 1.05rem;
+    background-color: rgba(17, 34, 60, 0.86);
+    border: 1px solid rgba(216, 163, 104, 0.24);
+    border-inline-start: 3px solid var(--sovereign-gold);
+    border-radius: 3px;
+    box-shadow: 0 12px 28px rgba(3, 8, 18, 0.28);
+    color: var(--sovereign-ink);
     font-size: 0.94rem;
     font-weight: 500;
+    line-height: 1.55;
   }
 
   .about-portrait {
-    border: 1px solid var(--rule-strong);
-    border-radius: var(--radius-sharp);
-    background-color: var(--paper-white);
-    padding: 0.5rem;
+    border: 1px solid rgba(216, 163, 104, 0.45);
+    border-top: 3px solid var(--sovereign-gold);
+    border-radius: var(--radius-plate);
+    background-color: var(--sovereign-elevated);
+    padding: 0.55rem;
+    box-shadow: 0 22px 48px rgba(3, 8, 18, 0.46);
   }
 
   .about-portrait img {
@@ -162,25 +175,40 @@ const jsonLd = {
   .about-figcap {
     display: grid;
     gap: 0.15rem;
-    padding-top: 0.5rem;
+    padding-top: 0.55rem;
     font-size: 0.84rem;
-    color: var(--ink-2);
+    color: var(--sovereign-muted);
   }
 
-  .ledger-table,
+  .about-figcap strong {
+    color: var(--sovereign-ink);
+  }
+
+  .ledger-table {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.75rem;
+  }
+
   .profiles-ledger {
     list-style: none;
     padding: 0;
     margin: 0;
-    border-top: 1px solid var(--rule-mid);
+    display: grid;
+    gap: 0.65rem;
   }
 
   .ledger-item {
     display: grid;
     grid-template-columns: 1fr;
     gap: 0.35rem 1.25rem;
-    padding-block: 1rem;
-    border-bottom: 1px solid var(--rule-light);
+    padding: 1.05rem 1.25rem;
+    background-color: var(--paper-white, #ffffff);
+    border: 1px solid var(--rule-light, #d9d3c7);
+    border-radius: 3px;
+    box-shadow: var(--plate-shadow);
   }
 
   @media (min-width: 600px) {
@@ -209,8 +237,12 @@ const jsonLd = {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding-block: 0.72rem;
-    border-bottom: 1px solid var(--rule-light);
+    gap: 1rem;
+    padding: 0.85rem 1.1rem;
+    background-color: var(--paper-white, #ffffff);
+    border: 1px solid var(--rule-light, #d9d3c7);
+    border-radius: 3px;
+    box-shadow: var(--plate-shadow);
   }
 
   .profile-name {
@@ -226,8 +258,12 @@ const jsonLd = {
 
   .lang-box {
     margin-top: 1.5rem;
-    padding-top: 1.15rem;
-    border-top: 2px solid var(--rule-strong);
+    padding: 1.15rem 1.25rem;
+    background-color: var(--paper-white, #ffffff);
+    border: 1px solid var(--rule-light, #d9d3c7);
+    border-top: 2px solid var(--cobalt, #173b6b);
+    border-radius: 3px;
+    box-shadow: var(--plate-shadow);
   }
 
   .lang-list {

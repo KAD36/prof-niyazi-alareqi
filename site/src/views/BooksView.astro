@@ -1,0 +1,850 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { ACADEMIC_BOOKS, type BookCategory } from '../data/booksAndConferences';
+import { getBooksCopy } from '../data/views/booksCopy';
+import { SITE_ORIGIN, type Locale } from '../data/site';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const prefix = locale === 'ar' ? '/ar' : '';
+const currentPath = `${prefix}/books`;
+
+const counts = {
+  total: ACADEMIC_BOOKS.length,
+  textbook: ACADEMIC_BOOKS.filter((b) => b.category === 'textbook').length,
+  translation: ACADEMIC_BOOKS.filter((b) => b.category === 'translation').length,
+  manual: ACADEMIC_BOOKS.filter((b) => b.category === 'manual').length,
+  en: ACADEMIC_BOOKS.filter((b) => b.language === 'EN').length,
+  ar: ACADEMIC_BOOKS.filter((b) => b.language === 'AR').length,
+};
+
+const { meta, copy } = getBooksCopy(locale, counts);
+
+function getPublisherMonogram(publisherEn: string): string {
+  if (/Al-Saeed/i.test(publisherEn)) return 'SPPH · TAIZ';
+  if (/Sukhoi/i.test(publisherEn)) return 'GSTU · GOMEL';
+  if (/BETEP/i.test(publisherEn)) return 'BETEP · YEMEN';
+  return 'TAIZ UNIV.';
+}
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: meta.title,
+  description: meta.description,
+  url: new URL(currentPath, SITE_ORIGIN).toString(),
+  inLanguage: locale,
+  numberOfItems: counts.total,
+};
+---
+
+<BaseLayout
+  locale={locale}
+  title={meta.title}
+  description={meta.description}
+  currentPath={currentPath}
+  ogImage="/og-books.jpg"
+  schemaExtras={[jsonLd]}
+>
+  <section class="band-sovereign section-pad">
+    <div class="container stack-lg">
+      <header class="stack-sm">
+        <p class="eyebrow">{copy.eyebrow}</p>
+        <h1 class="h1-hero">{copy.heading}</h1>
+        <p class="prose books-lead">{copy.intro}</p>
+      </header>
+
+      <div class="books-summary-strip">
+        {
+          copy.stats.map((stat) => (
+            <div class="summary-cell">
+              <span class="summary-label">{stat.label}</span>
+              <strong class="summary-val num-tabular">{stat.value}</strong>
+              <span class="summary-detail">{stat.detail}</span>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="band-white chapter-rule-top section-pad">
+    <div
+      class="container stack-lg"
+      data-books-catalogue
+      data-showing-prefix={copy.showingPrefix}
+    >
+      <div class="books-toolbar stack-sm">
+        <div class="toolbar-head">
+          <h2 class="h2-section toolbar-title">{copy.filterHeading}</h2>
+          <p class="showing-counter num-tabular" aria-live="polite" data-books-status>
+            {copy.showingInitial}
+          </p>
+        </div>
+
+        <div class="filter-controls">
+          <div class="cat-tabs" role="group" aria-label={copy.catGroupAria}>
+            <button
+              type="button"
+              class="cat-tab is-active"
+              aria-pressed="true"
+              data-book-cat="all"
+            >
+              {copy.categories.all}
+            </button>
+            <button
+              type="button"
+              class="cat-tab"
+              aria-pressed="false"
+              data-book-cat="textbook"
+            >
+              {copy.categories.textbook}
+            </button>
+            <button
+              type="button"
+              class="cat-tab"
+              aria-pressed="false"
+              data-book-cat="translation"
+            >
+              {copy.categories.translation}
+            </button>
+            <button
+              type="button"
+              class="cat-tab"
+              aria-pressed="false"
+              data-book-cat="manual"
+            >
+              {copy.categories.manual}
+            </button>
+          </div>
+
+          <div class="lang-chips" role="group" aria-label={copy.langGroupAria}>
+            <button
+              type="button"
+              class="lang-chip is-active"
+              aria-pressed="true"
+              data-book-lang="all"
+            >
+              {copy.languages.all}
+            </button>
+            <button
+              type="button"
+              class="lang-chip"
+              aria-pressed="false"
+              data-book-lang="AR"
+            >
+              {copy.languages.AR}
+            </button>
+            <button
+              type="button"
+              class="lang-chip"
+              aria-pressed="false"
+              data-book-lang="EN"
+            >
+              {copy.languages.EN}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="empty-note" hidden data-books-empty>
+        <p>{copy.emptyMsg}</p>
+        <button type="button" class="btn btn--outline" data-books-reset>
+          {copy.resetLabel}
+        </button>
+      </div>
+
+      <div class="books-grid" data-books-grid>
+        {
+          ACADEMIC_BOOKS.map((book) => {
+            const cat: BookCategory = book.category ?? 'textbook';
+            const monogram = getPublisherMonogram(book.publisher.en);
+            const catLabel = copy.catLabels[cat][locale];
+
+            return (
+              <article
+                class="monograph-plate book-plate"
+                data-cat={cat}
+                data-lang={book.language}
+                data-plate-cat={cat}
+              >
+                <div class="book-spine">
+                  <div class="spine-top">
+                    <span class="spine-serial num-tabular">#{book.id}</span>
+                    <span class="spine-lang">{book.language}</span>
+                  </div>
+
+                  <div class="spine-emblem">
+                    <span class="spine-monogram">{monogram}</span>
+                    <span class="spine-year num-tabular">{book.year}</span>
+                  </div>
+
+                  <span class="spine-cat">{catLabel}</span>
+                </div>
+
+                <div class="book-body">
+                  <div class="book-head stack-xs">
+                    <h3 class="book-title rtl-align-ltr">{book.title}</h3>
+                    {book.titleArNote && (
+                      <p class="book-ar-note" lang="ar" dir="rtl">
+                        {book.titleArNote}
+                      </p>
+                    )}
+                    <p class="book-authors rtl-align-ltr">{book.authors}</p>
+                  </div>
+
+                  <p class="book-pub">
+                    {book.editionOrScope[locale]} · {book.publisher[locale]}
+                  </p>
+
+                  <div class="book-footer">
+                    {book.url ? (
+                      <a
+                        href={book.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="btn btn--outline book-action-btn"
+                        aria-label={`${copy.openPdf} — ${book.title}`}
+                      >
+                        {copy.openPdf}
+                      </a>
+                    ) : (
+                      <div class="inquiry-plate">
+                        <a href={`${prefix}/contact`} class="inquiry-plate-link">
+                          {copy.directInquiry}
+                        </a>
+                        <p class="inquiry-subnote">{copy.inquirySubnote}</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="band-recessed hair-rule-top section-pad">
+    <div class="container stack-md">
+      <h2 class="h2-section">{copy.crossNav.heading}</h2>
+
+      <div class="cross-nav-grid">
+        <article class="monograph-plate cross-card">
+          <div class="stack-xs">
+            <h3 class="h3-card">{copy.crossNav.articles.title}</h3>
+            <p class="prose">{copy.crossNav.articles.desc}</p>
+          </div>
+          <a href={copy.crossNav.articles.href} class="editorial-link cross-link">
+            {copy.crossNav.articles.cta}
+          </a>
+        </article>
+
+        <article class="monograph-plate cross-card cross-card--oxide">
+          <div class="stack-xs">
+            <h3 class="h3-card">{copy.crossNav.contact.title}</h3>
+            <p class="prose">{copy.crossNav.contact.desc}</p>
+          </div>
+          <a href={copy.crossNav.contact.href} class="editorial-link cross-link">
+            {copy.crossNav.contact.cta}
+          </a>
+        </article>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  type CatFilter = 'all' | 'textbook' | 'translation' | 'manual';
+  type LangFilter = 'all' | 'EN' | 'AR';
+
+  const VALID_CATS = new Set<string>(['all', 'textbook', 'translation', 'manual']);
+  const VALID_LANGS = new Set<string>(['all', 'EN', 'AR']);
+
+  function formatBooksStatus(prefix: string, count: number, lang: string): string {
+    if (lang === 'ar') {
+      if (count === 0) return 'لا توجد إصدارات مطابقة';
+      if (count === 1) return `${prefix} إصداراً واحداً`;
+      if (count === 2) return `${prefix} إصدارين`;
+      if (count <= 10) return `${prefix} ${count} إصدارات`;
+      return `${prefix} ${count} إصداراً`;
+    }
+    return `${prefix} ${count} ${count === 1 ? 'edition' : 'editions'}`;
+  }
+
+  function initBooksCatalogue() {
+    document.querySelectorAll<HTMLElement>('[data-books-catalogue]').forEach((root) => {
+      if (root.dataset.booksBound === 'true') return;
+      root.dataset.booksBound = 'true';
+
+      const catButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-book-cat]'));
+      const langButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-book-lang]'));
+      const plates = Array.from(root.querySelectorAll<HTMLElement>('.book-plate'));
+      const statusEl = root.querySelector<HTMLElement>('[data-books-status]');
+      const emptyEl = root.querySelector<HTMLElement>('[data-books-empty]');
+      const resetBtn = root.querySelector<HTMLButtonElement>('[data-books-reset]');
+      const prefix = root.getAttribute('data-showing-prefix') || 'Showing';
+      const docLang = document.documentElement.lang || 'en';
+
+      let activeCat: CatFilter = 'all';
+      let activeLang: LangFilter = 'all';
+
+      const params = new URLSearchParams(window.location.search);
+      const paramCat = (params.get('category') || '').toLowerCase();
+      if (VALID_CATS.has(paramCat)) {
+        activeCat = paramCat as CatFilter;
+      }
+
+      const paramLang = (params.get('lang') || '').toUpperCase();
+      if (paramLang === 'EN' || paramLang === 'AR') {
+        activeLang = paramLang;
+      } else if ((params.get('lang') || '').toLowerCase() === 'all') {
+        activeLang = 'all';
+      }
+
+      const syncButtonStates = () => {
+        catButtons.forEach((btn) => {
+          const val = btn.getAttribute('data-book-cat') || 'all';
+          const active = val === activeCat;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+
+        langButtons.forEach((btn) => {
+          const val = btn.getAttribute('data-book-lang') || 'all';
+          const active = val === activeLang;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+      };
+
+      const syncUrl = () => {
+        try {
+          const url = new URL(window.location.href);
+          if (activeCat === 'all') {
+            url.searchParams.delete('category');
+          } else {
+            url.searchParams.set('category', activeCat);
+          }
+          if (activeLang === 'all') {
+            url.searchParams.delete('lang');
+          } else {
+            url.searchParams.set('lang', activeLang);
+          }
+          window.history.replaceState(null, '', url.toString());
+        } catch {
+          // Ignore URL sync failures in restricted environments
+        }
+      };
+
+      const applyFilters = () => {
+        let visibleCount = 0;
+
+        plates.forEach((plate) => {
+          const cat = plate.getAttribute('data-cat') || '';
+          const lang = plate.getAttribute('data-lang') || '';
+          const matchesCat = activeCat === 'all' || cat === activeCat;
+          const matchesLang = activeLang === 'all' || lang === activeLang;
+          const show = matchesCat && matchesLang;
+
+          plate.hidden = !show;
+          if (show) visibleCount += 1;
+        });
+
+        if (emptyEl) {
+          emptyEl.hidden = visibleCount > 0;
+        }
+
+        if (statusEl) {
+          statusEl.textContent = formatBooksStatus(prefix, visibleCount, docLang);
+        }
+      };
+
+      catButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.getAttribute('data-book-cat') || 'all';
+          activeCat = VALID_CATS.has(next) ? (next as CatFilter) : 'all';
+          syncButtonStates();
+          applyFilters();
+          syncUrl();
+        });
+      });
+
+      langButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.getAttribute('data-book-lang') || 'all';
+          activeLang = VALID_LANGS.has(next) ? (next as LangFilter) : 'all';
+          syncButtonStates();
+          applyFilters();
+          syncUrl();
+        });
+      });
+
+      resetBtn?.addEventListener('click', () => {
+        activeCat = 'all';
+        activeLang = 'all';
+        syncButtonStates();
+        applyFilters();
+        syncUrl();
+      });
+
+      syncButtonStates();
+      applyFilters();
+    });
+  }
+
+  initBooksCatalogue();
+  document.addEventListener('astro:page-load', initBooksCatalogue);
+</script>
+
+<style>
+  .books-lead {
+    font-size: 1.06rem;
+  }
+
+  .books-summary-strip {
+    display: grid;
+    grid-template-columns: 1fr;
+    background: rgba(17, 34, 60, 0.84);
+    border: 1px solid rgba(216, 163, 104, 0.26);
+    border-top: 2px solid var(--sovereign-gold);
+    border-radius: var(--radius-plate);
+    box-shadow: 0 18px 40px rgba(3, 8, 18, 0.34);
+  }
+
+  @media (min-width: 720px) {
+    .books-summary-strip {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .summary-cell {
+    display: grid;
+    gap: 0.25rem;
+    padding: 1.1rem 1.25rem;
+    border-bottom: 1px solid rgba(216, 163, 104, 0.2);
+  }
+
+  .summary-cell:last-child {
+    border-bottom: 0;
+  }
+
+  @media (min-width: 720px) {
+    .summary-cell {
+      border-bottom: 0;
+      border-inline-end: 1px solid rgba(216, 163, 104, 0.2);
+    }
+
+    .summary-cell:last-child {
+      border-inline-end: 0;
+    }
+  }
+
+  .summary-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--sovereign-gold-bright);
+  }
+
+  .summary-val {
+    font-family: var(--font-display-en);
+    font-size: 1.7rem;
+    font-weight: 600;
+    color: #ffffff;
+    line-height: 1.15;
+  }
+
+  html[lang='ar'] .summary-val {
+    font-family: var(--font-display-ar);
+  }
+
+  .summary-detail {
+    font-size: 0.82rem;
+    color: var(--sovereign-muted);
+  }
+
+  .books-toolbar {
+    background-color: rgba(255, 255, 255, 0.96);
+    padding-block: 0.95rem;
+    border-top: 2px solid var(--rule-strong);
+    border-bottom: 1px solid var(--rule-mid);
+  }
+
+  @media (min-width: 768px) {
+    .books-toolbar {
+      position: sticky;
+      top: var(--header-height);
+      z-index: 30;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+  }
+
+  .toolbar-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.45rem 1.25rem;
+  }
+
+  .toolbar-title {
+    font-size: clamp(1.28rem, 2.1vw, 1.65rem);
+  }
+
+  .showing-counter {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--oxide);
+  }
+
+  .filter-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+  }
+
+  .cat-tabs,
+  .lang-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .cat-tab,
+  .lang-chip {
+    min-height: 40px;
+    padding: 0.42rem 0.88rem;
+    border-radius: var(--radius-plate);
+    border: 1px solid var(--rule-mid);
+    background-color: var(--paper-bg);
+    color: var(--ink-1);
+    font-size: 0.85rem;
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+    transition:
+      background-color var(--t-fast) ease,
+      border-color var(--t-fast) ease,
+      color var(--t-fast) ease;
+  }
+
+  .cat-tab:hover,
+  .lang-chip:hover {
+    border-color: var(--cobalt);
+    background-color: var(--cobalt-soft);
+    color: var(--cobalt);
+  }
+
+  .cat-tab.is-active {
+    background-color: var(--press-bg, #132238);
+    border-color: var(--press-bg, #132238);
+    color: var(--press-ink, #f6f4ef);
+  }
+
+  .lang-chip {
+    background-color: var(--paper-white);
+  }
+
+  .lang-chip.is-active {
+    background-color: var(--cobalt);
+    border-color: var(--cobalt);
+    color: #ffffff;
+  }
+
+  .empty-note {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.25rem;
+    padding: 1.25rem;
+    border: 1px solid var(--rule-mid);
+    border-radius: var(--radius-plate);
+    background-color: var(--paper-bg);
+    color: var(--ink-1);
+    font-weight: 600;
+  }
+
+  .books-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 960px) {
+    .books-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .book-plate {
+    display: grid;
+    grid-template-columns: 1fr;
+    overflow: hidden;
+    border-top-width: 3px;
+  }
+
+  @media (min-width: 560px) {
+    .book-plate {
+      grid-template-columns: 10.75rem minmax(0, 1fr);
+    }
+  }
+
+  .book-plate[data-plate-cat='textbook'] {
+    --plate-accent: var(--press-bg, #132238);
+    --spine-bg: var(--press-bg, #132238);
+    --spine-accent: #e6ba86;
+  }
+
+  .book-plate[data-plate-cat='translation'] {
+    --plate-accent: var(--domain-oxide, #8f351a);
+    --spine-bg: var(--domain-oxide, #8f351a);
+    --spine-accent: #fde8e0;
+  }
+
+  .book-plate[data-plate-cat='manual'] {
+    --plate-accent: var(--domain-teal, #12585e);
+    --spine-bg: var(--domain-teal, #12585e);
+    --spine-accent: #dcf2f3;
+  }
+
+  .book-spine {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.15rem 1rem;
+    background-color: var(--spine-bg);
+    color: #ffffff;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: inset -6px 0 12px rgba(0, 0, 0, 0.14);
+  }
+
+  html[dir='rtl'] .book-spine {
+    box-shadow: inset 6px 0 12px rgba(0, 0, 0, 0.14);
+  }
+
+  @media (min-width: 560px) {
+    .book-spine {
+      border-bottom: 0;
+      border-inline-end: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 1.25rem 1.05rem;
+    }
+  }
+
+  .spine-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .spine-serial {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--spine-accent);
+  }
+
+  .spine-lang {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    padding: 0.14rem 0.45rem;
+    border: 1px solid rgba(255, 255, 255, 0.34);
+    border-radius: var(--radius-sharp);
+    background-color: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+  }
+
+  .spine-emblem {
+    display: grid;
+    gap: 0.35rem;
+    padding-block: 0.65rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.22);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+  }
+
+  .spine-monogram {
+    font-family: var(--font-mono);
+    font-size: 0.73rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: var(--spine-accent);
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+
+  html[lang='ar'] .spine-monogram {
+    text-align: right;
+  }
+
+  .spine-year {
+    font-family: var(--font-display-en);
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.1;
+    color: #ffffff;
+  }
+
+  .spine-cat {
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #f6f4ef;
+  }
+
+  html[lang='ar'] .spine-cat {
+    letter-spacing: 0;
+    text-transform: none;
+    font-size: 0.8rem;
+  }
+
+  .book-body {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.9rem;
+    padding: 1.25rem 1.35rem;
+    min-width: 0;
+  }
+
+  .book-head {
+    min-width: 0;
+  }
+
+  .book-title {
+    font-size: 1.08rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--ink-1);
+  }
+
+  .book-ar-note {
+    font-family: var(--font-sans-ar);
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: var(--cobalt);
+    line-height: 1.48;
+  }
+
+  .book-authors {
+    font-size: 0.86rem;
+    color: var(--ink-2);
+    line-height: 1.45;
+  }
+
+  .book-pub {
+    font-size: 0.83rem;
+    color: var(--ink-muted);
+    padding-top: 0.55rem;
+    border-top: 1px solid var(--rule-light);
+    line-height: 1.45;
+  }
+
+  .book-footer {
+    padding-top: 0.25rem;
+  }
+
+  .book-action-btn {
+    width: 100%;
+    font-size: 0.87rem;
+  }
+
+  @media (min-width: 560px) {
+    .book-action-btn {
+      width: auto;
+    }
+  }
+
+  .inquiry-plate {
+    display: grid;
+    gap: 0.28rem;
+    padding: 0.65rem 0.85rem;
+    background-color: var(--paper-bg);
+    border: 1px solid var(--rule-light);
+    border-inline-start: 3px solid var(--cobalt);
+    border-radius: var(--radius-sharp);
+  }
+
+  .inquiry-plate-link {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--cobalt);
+    text-decoration: underline;
+    text-decoration-color: var(--cobalt-border);
+    text-underline-offset: 3px;
+    justify-self: start;
+  }
+
+  .inquiry-plate-link:hover {
+    color: var(--oxide);
+    text-decoration-color: var(--oxide);
+  }
+
+  .inquiry-subnote {
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+    line-height: 1.4;
+  }
+
+  .cross-nav-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 780px) {
+    .cross-nav-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .cross-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.15rem;
+    padding: 1.4rem 1.5rem;
+  }
+
+  .cross-card--oxide {
+    --plate-accent: var(--oxide);
+  }
+
+  .cross-link {
+    align-self: flex-start;
+  }
+
+  @media print {
+    .book-spine {
+      background: #f8f6f1 !important;
+      color: #000000 !important;
+      border-inline-end: 1px solid #999999 !important;
+    }
+
+    .spine-serial,
+    .spine-lang,
+    .spine-monogram,
+    .spine-year,
+    .spine-cat {
+      color: #000000 !important;
+      border-color: #666666 !important;
+    }
+
+    .books-toolbar,
+    .empty-note {
+      display: none !important;
+    }
+  }
+</style>

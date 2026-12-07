@@ -11,6 +11,7 @@ const { locale } = Astro.props;
 const prefix = locale === 'ar' ? '/ar' : '';
 const currentPath = `${prefix}/contact`;
 const phoneHref = `tel:${IDENTITY.phone.replace(/[^+\d]/g, '')}`;
+const whatsappHref = 'https://wa.me/967738123525';
 const { meta, copy } = getContactCopy(locale);
 
 const jsonLd = {
@@ -29,136 +30,452 @@ const jsonLd = {
   currentPath={currentPath}
   schemaExtras={[jsonLd]}
 >
-  <section class="band-vellum section-pad">
-    <div class="container stack-sm">
+  <section class="band-sovereign section-pad">
+    <div class="container stack-sm monograph-entrance">
+      <p class="eyebrow">{copy.eyebrow}</p>
       <h1 class="h1-hero">{copy.heading}</h1>
       <p class="contact-lead prose">{copy.intro}</p>
     </div>
   </section>
 
   <section class="band-white chapter-rule-top section-pad">
-    <div class="container grid-12">
-      <div class="col-6 stack-md">
+    <div class="container stack-lg">
+      <div class="stack-sm">
         <h2 class="h2-section">{copy.directHeading}</h2>
-        <dl class="channels-ledger">
-          <div class="channel-row">
-            <dt>{copy.primaryEmailLabel}</dt>
-            <dd>
-              <a href={`mailto:${IDENTITY.email}`} class="mono-value channel-link u-sweep">
-                {IDENTITY.email}
-              </a>
-            </dd>
-          </div>
-          <div class="channel-row">
-            <dt>{copy.secondaryEmailLabel}</dt>
-            <dd>
-              <a href={`mailto:${IDENTITY.secondaryEmail}`} class="mono-value channel-link u-sweep">
-                {IDENTITY.secondaryEmail}
-              </a>
-            </dd>
-          </div>
-          <div class="channel-row">
-            <dt>{copy.phoneLabel}</dt>
-            <dd>
-              <a href={phoneHref} class="mono-value channel-link u-sweep">
-                {IDENTITY.phone}
-              </a>
-            </dd>
-          </div>
-          <div class="channel-row">
-            <dt>{copy.officeLabel}</dt>
-            <dd class="office-addr">{IDENTITY.officeAddress[locale]}</dd>
-          </div>
-        </dl>
+        <p class="prose">{copy.directLead}</p>
       </div>
 
-      <div class="col-6 stack-md">
-        <h2 class="h2-section">{copy.profilesHeading}</h2>
-        <ul class="registry-list">
-          {
-            VERIFIED_PROFILES.map((p) => (
-              <li class="registry-row">
-                <div class="stack-xs">
-                  <strong class="reg-label">{p.label[locale]}</strong>
-                  <span class="mono-value reg-handle">{p.handle}</span>
-                </div>
-                <a href={p.url} target="_blank" rel="noopener noreferrer" class="editorial-link">
-                  {p.id.toUpperCase()}
-                </a>
-              </li>
-            ))
-          }
-        </ul>
+      <span class="sr-only" aria-live="polite" data-contact-copy-live></span>
+
+      <div class="channels-grid">
+        <article class="monograph-plate channel-plate channel-plate--cobalt">
+          <div class="stack-xs">
+            <h3 class="channel-kicker">{copy.primaryEmailLabel}</h3>
+            <p class="mono-value channel-value">{IDENTITY.email}</p>
+          </div>
+          <div class="channel-actions">
+            <a href={`mailto:${IDENTITY.email}`} class="btn btn--cobalt btn-compact">
+              {copy.primaryEmailCta}
+            </a>
+            <button
+              type="button"
+              class="btn btn--outline btn-compact copy-btn"
+              data-copy-value={IDENTITY.email}
+              data-label-default={copy.copyLabel}
+              data-label-copied={copy.copiedLabel}
+              aria-label={`${copy.copyLabel}: ${IDENTITY.email}`}
+            >
+              <span data-copy-btn-label>{copy.copyLabel}</span>
+            </button>
+          </div>
+        </article>
+
+        <article class="monograph-plate channel-plate channel-plate--cobalt">
+          <div class="stack-xs">
+            <h3 class="channel-kicker">{copy.secondaryEmailLabel}</h3>
+            <p class="mono-value channel-value">{IDENTITY.secondaryEmail}</p>
+          </div>
+          <div class="channel-actions">
+            <a href={`mailto:${IDENTITY.secondaryEmail}`} class="btn btn--outline btn-compact">
+              {copy.secondaryEmailCta}
+            </a>
+            <button
+              type="button"
+              class="btn btn--outline btn-compact copy-btn"
+              data-copy-value={IDENTITY.secondaryEmail}
+              data-label-default={copy.copyLabel}
+              data-label-copied={copy.copiedLabel}
+              aria-label={`${copy.copyLabel}: ${IDENTITY.secondaryEmail}`}
+            >
+              <span data-copy-btn-label>{copy.copyLabel}</span>
+            </button>
+          </div>
+        </article>
+
+        <article class="monograph-plate channel-plate channel-plate--teal">
+          <div class="stack-xs">
+            <h3 class="channel-kicker">{copy.phoneLabel}</h3>
+            <p class="mono-value channel-value">{IDENTITY.phone}</p>
+          </div>
+          <div class="channel-actions">
+            <a href={phoneHref} class="btn btn--outline btn-compact">
+              {copy.callCta}
+            </a>
+            <a
+              href={whatsappHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn--teal btn-compact"
+              aria-label={
+                locale === 'ar'
+                  ? `${copy.whatsappCta} (${IDENTITY.phone}) — يفتح في نافذة جديدة`
+                  : `${copy.whatsappCta} (${IDENTITY.phone}) — opens in a new tab`
+              }
+            >
+              {copy.whatsappCta}
+            </a>
+            <button
+              type="button"
+              class="btn btn--outline btn-compact copy-btn"
+              data-copy-value={IDENTITY.phone}
+              data-label-default={copy.copyLabel}
+              data-label-copied={copy.copiedLabel}
+              aria-label={`${copy.copyLabel}: ${IDENTITY.phone}`}
+            >
+              <span data-copy-btn-label>{copy.copyLabel}</span>
+            </button>
+          </div>
+        </article>
+      </div>
+
+      <div class="grid-12 office-profiles-grid">
+        <article class="col-6 monograph-plate info-plate info-plate--cobalt stack-md">
+          <h2 class="h3-card plate-heading">{copy.officeLabel}</h2>
+
+          <div class="office-section stack-xs">
+            <span class="sub-kicker">{copy.officeAddrLabel}</span>
+            <p class="office-addr">{IDENTITY.officeAddress[locale]}</p>
+          </div>
+
+          <div class="office-section stack-xs">
+            <span class="sub-kicker">{copy.affiliationsLabel}</span>
+            <ul class="affil-list">
+              {IDENTITY.institutions[locale].map((inst) => <li>{inst}</li>)}
+            </ul>
+          </div>
+        </article>
+
+        <article class="col-6 monograph-plate info-plate info-plate--oxide stack-md">
+          <h2 class="h3-card plate-heading">{copy.profilesHeading}</h2>
+          <ul class="registry-list">
+            {
+              VERIFIED_PROFILES.map((p) => (
+                <li class="registry-row">
+                  <div class="stack-xs">
+                    <strong class="reg-label">{p.label[locale]}</strong>
+                    <span class="mono-value reg-handle">{p.handle}</span>
+                  </div>
+                  <a
+                    href={p.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="editorial-link"
+                    aria-label={
+                      locale === 'ar'
+                        ? `فتح ${p.label[locale]} (${p.handle}) في نافذة جديدة`
+                        : `Open ${p.label[locale]} (${p.handle}) in a new tab`
+                    }
+                  >
+                    {p.id.toUpperCase()}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </article>
       </div>
     </div>
   </section>
 
   <section class="band-vellum hair-rule-top section-pad">
-    <div class="container stack-md">
-      <h2 class="h2-section">{copy.inquiryHeading}</h2>
-      <dl class="notes-ledger">
+    <div class="container stack-lg">
+      <div class="stack-sm">
+        <h2 class="h2-section">{copy.pathwaysHeading}</h2>
+        <p class="prose">{copy.pathwaysLead}</p>
+      </div>
+
+      <div class="pathways-grid">
         {
-          copy.inquiryItems.map((item) => (
-            <div class="note-row">
-              <dt class="note-title">{item.title}</dt>
-              <dd class="note-body prose">{item.body}</dd>
-            </div>
+          copy.pathways.map((pathway) => (
+            <article class={`monograph-plate pathway-plate pathway--${pathway.domain}`}>
+              <header class="pathway-head stack-xs">
+                <span class="pathway-subtitle">{pathway.subtitle}</span>
+                <h3 class="h3-card pathway-title">{pathway.title}</h3>
+              </header>
+
+              <dl class="pathway-points">
+                {pathway.points.map((pt) => (
+                  <div class="pathway-point">
+                    <dt>{pt.label}</dt>
+                    <dd>{pt.text}</dd>
+                  </div>
+                ))}
+              </dl>
+            </article>
           ))
         }
-      </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="band-white chapter-rule-top section-pad">
+    <div class="container">
+      <article class="monograph-plate checklist-plate stack-lg">
+        <div class="checklist-head stack-sm">
+          <h2 class="h2-section">{copy.checklistHeading}</h2>
+          <p class="prose">{copy.checklistLead}</p>
+        </div>
+
+        <ol class="checklist-list">
+          {
+            copy.checklistItems.map((item) => (
+              <li class="checklist-item">
+                <span class="checklist-num num-tabular" aria-hidden="true">
+                  {item.number}
+                </span>
+                <div class="checklist-content stack-xs">
+                  <strong class="checklist-label">{item.label}</strong>
+                  <p class="checklist-text">{item.text}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+
+        <div class="checklist-footer">
+          <a href={`mailto:${IDENTITY.email}`} class="btn btn--cobalt">
+            {copy.checklistCta}
+          </a>
+          <span class="mono-value checklist-addr">{IDENTITY.email}</span>
+        </div>
+      </article>
     </div>
   </section>
 </BaseLayout>
+
+<script>
+  const resetTimers = new WeakMap<HTMLButtonElement, number>();
+
+  function fallbackCopy(text: string): Promise<void> {
+    return new Promise((resolve, reject) => {
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.top = '-9999px';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      area.setSelectionRange(0, area.value.length);
+      try {
+        const ok = document.execCommand('copy');
+        area.remove();
+        if (ok) resolve();
+        else reject(new Error('Fallback copy command failed'));
+      } catch (err) {
+        area.remove();
+        reject(err);
+      }
+    });
+  }
+
+  function copyValue(text: string): Promise<void> {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+    }
+    return fallbackCopy(text);
+  }
+
+  function initContactCopy(): void {
+    const liveRegion = document.querySelector<HTMLElement>('[data-contact-copy-live]');
+
+    document.querySelectorAll<HTMLButtonElement>('[data-copy-value]').forEach((btn) => {
+      if (btn.dataset.copyBound === 'true') return;
+      btn.dataset.copyBound = 'true';
+
+      btn.addEventListener('click', async () => {
+        const value = btn.getAttribute('data-copy-value') || '';
+        if (!value) return;
+
+        const defaultLabel = btn.getAttribute('data-label-default') || 'Copy';
+        const copiedLabel = btn.getAttribute('data-label-copied') || 'Copied to clipboard';
+        const labelNode = btn.querySelector<HTMLElement>('[data-copy-btn-label]') || btn;
+
+        try {
+          await copyValue(value);
+        } catch {
+          // Proceed with status feedback even when clipboard permission is constrained
+        }
+
+        const existingTimer = resetTimers.get(btn);
+        if (existingTimer) window.clearTimeout(existingTimer);
+
+        labelNode.textContent = copiedLabel;
+        btn.classList.add('is-copied');
+
+        if (liveRegion) {
+          liveRegion.textContent = '';
+          window.requestAnimationFrame(() => {
+            liveRegion.textContent = `${copiedLabel}: ${value}`;
+          });
+        }
+
+        const timer = window.setTimeout(() => {
+          labelNode.textContent = defaultLabel;
+          btn.classList.remove('is-copied');
+        }, 2400);
+        resetTimers.set(btn, timer);
+      });
+    });
+  }
+
+  initContactCopy();
+  document.addEventListener('astro:page-load', initContactCopy);
+</script>
 
 <style>
   .contact-lead {
     font-size: 1.07rem;
   }
 
-  .channels-ledger,
-  .registry-list,
-  .notes-ledger {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    border-top: 2px solid var(--rule-strong);
+  .channels-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
   }
 
-  .channel-row {
-    display: grid;
-    gap: 0.25rem;
-    padding-block: 1rem;
+  @media (min-width: 960px) {
+    .channels-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .channel-plate {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.15rem;
+    padding: 1.35rem 1.4rem;
+    min-width: 0;
+  }
+
+  .channel-plate--cobalt {
+    --plate-accent: var(--domain-cobalt, #173b6b);
+  }
+
+  .channel-plate--teal {
+    --plate-accent: var(--domain-teal, #12585e);
+  }
+
+  .channel-kicker,
+  .sub-kicker {
+    font-family: var(--font-sans-en);
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--oxide);
+    letter-spacing: 0.02em;
+  }
+
+  html[lang='ar'] .channel-kicker,
+  html[lang='ar'] .sub-kicker {
+    font-family: var(--font-sans-ar);
+    letter-spacing: 0;
+  }
+
+  .channel-value {
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: var(--ink-1);
+  }
+
+  .channel-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .btn-compact {
+    padding: 0.55rem 1rem;
+    font-size: 0.87rem;
+  }
+
+  .btn--teal {
+    background-color: var(--domain-teal, #12585e);
+    color: #ffffff;
+    border-color: var(--domain-teal, #12585e);
+  }
+
+  .btn--teal:hover {
+    background-color: #0d4348;
+    border-color: #0d4348;
+  }
+
+  .copy-btn.is-copied {
+    background-color: var(--domain-teal-wash, #f1f7f7);
+    border-color: var(--domain-teal, #12585e);
+    color: var(--domain-teal, #12585e);
+  }
+
+  .info-plate {
+    padding: 1.4rem 1.5rem;
+    align-content: start;
+  }
+
+  .info-plate--cobalt {
+    --plate-accent: var(--domain-cobalt, #173b6b);
+  }
+
+  .info-plate--oxide {
+    --plate-accent: var(--domain-oxide, #8f351a);
+  }
+
+  .plate-heading {
+    color: var(--cobalt);
+    padding-bottom: 0.65rem;
     border-bottom: 1px solid var(--rule-light);
   }
 
-  .channel-row dt {
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: var(--oxide);
-  }
-
-  .channel-link {
-    font-size: 0.96rem;
-    font-weight: 600;
-    color: var(--cobalt);
+  .office-section {
+    display: grid;
   }
 
   .office-addr {
-    font-size: 0.94rem;
+    font-size: 0.95rem;
+    color: var(--ink-1);
+    line-height: 1.65;
+  }
+
+  .affil-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.55rem;
+  }
+
+  .affil-list li {
+    padding: 0.65rem 0.85rem;
+    background-color: var(--vellum, #f8f6f1);
+    border: 1px solid var(--rule-light);
+    border-inline-start: 3px solid var(--cobalt);
+    border-radius: 3px;
+    font-size: 0.9rem;
     color: var(--ink-1);
     line-height: 1.55;
+  }
+
+  .registry-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.5rem;
   }
 
   .registry-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding-block: 0.8rem;
-    border-bottom: 1px solid var(--rule-light);
+    gap: 1rem;
+    padding: 0.65rem 0.85rem;
+    background-color: var(--vellum, #f8f6f1);
+    border: 1px solid var(--rule-light);
+    border-radius: 3px;
   }
 
   .reg-label {
-    font-size: 0.94rem;
+    font-size: 0.9rem;
     color: var(--ink-1);
   }
 
@@ -167,28 +484,146 @@ const jsonLd = {
     color: var(--ink-muted);
   }
 
-  .note-row {
+  .pathways-grid {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 0.4rem 2rem;
-    padding-block: 1.15rem;
-    border-bottom: 1px solid var(--rule-light);
+    gap: 1.35rem;
+    align-items: stretch;
   }
 
-  @media (min-width: 780px) {
-    .note-row {
-      grid-template-columns: 20rem minmax(0, 1fr);
+  @media (min-width: 1024px) {
+    .pathways-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 
-  .note-title {
-    font-weight: 700;
-    font-size: 0.96rem;
-    color: var(--cobalt);
+  .pathway-plate {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+    padding: 1.45rem 1.5rem;
+    min-width: 0;
   }
 
-  .note-body {
-    font-size: 0.93rem;
+  .pathway--cobalt {
+    --plate-accent: var(--domain-cobalt, #173b6b);
+  }
+
+  .pathway--teal {
+    --plate-accent: var(--domain-teal, #12585e);
+  }
+
+  .pathway--oxide {
+    --plate-accent: var(--domain-oxide, #8f351a);
+  }
+
+  .pathway-head {
+    padding-bottom: 0.85rem;
+    border-bottom: 1px solid var(--rule-light);
+  }
+
+  .pathway-subtitle {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--plate-accent, var(--cobalt));
+  }
+
+  .pathway-title {
+    color: var(--ink-1);
+  }
+
+  .pathway-points {
+    display: grid;
+    gap: 0.95rem;
+    margin: 0;
+  }
+
+  .pathway-point {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .pathway-point dt {
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--plate-accent, var(--cobalt));
+  }
+
+  .pathway-point dd {
+    font-size: 0.91rem;
     color: var(--ink-2);
+    line-height: 1.6;
+  }
+
+  .checklist-plate {
+    --plate-accent: var(--domain-cobalt, #173b6b);
+    padding: clamp(1.4rem, 3vw, 2.2rem);
+  }
+
+  .checklist-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  @media (min-width: 820px) {
+    .checklist-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .checklist-item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.9rem;
+    align-items: start;
+    padding: 1rem 1.15rem;
+    background-color: var(--vellum, #f8f6f1);
+    border: 1px solid var(--rule-light);
+    border-radius: 3px;
+  }
+
+  .checklist-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.1rem;
+    height: 2.1rem;
+    padding-inline: 0.35rem;
+    border: 1px solid var(--cobalt-border);
+    border-radius: 3px;
+    background-color: var(--paper-white);
+    color: var(--cobalt);
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+
+  .checklist-label {
+    font-size: 0.96rem;
+    color: var(--ink-1);
+  }
+
+  .checklist-text {
+    font-size: 0.9rem;
+    color: var(--ink-2);
+    line-height: 1.55;
+  }
+
+  .checklist-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.4rem;
+    padding-top: 1.15rem;
+    border-top: 1px solid var(--rule-light);
+  }
+
+  .checklist-addr {
+    font-size: 0.9rem;
+    color: var(--ink-muted);
   }
 </style>

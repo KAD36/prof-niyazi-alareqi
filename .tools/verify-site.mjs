@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 
 const ROOT = 'D:\\Prof-Chemistry-Portfolio';
 const DIST_DIR = `${ROOT}\\site\\dist`;
-const SHOTS_DIR = `${ROOT}\\docs\\screenshots-v2`;
+const SHOTS_DIR = `${ROOT}\\docs\\screenshots-v3`;
 process.env.PLAYWRIGHT_BROWSERS_PATH = `${ROOT}\\.cache\\playwright`;
 
 const require = createRequire(`${ROOT}\\site\\package.json`);
@@ -76,6 +76,8 @@ const ROUTES = [
   '/ar/projects/polymers-industrial-remediation',
   '/research',
   '/ar/research',
+  '/books',
+  '/ar/books',
   '/experience',
   '/ar/experience',
   '/contact',
@@ -85,11 +87,29 @@ const ROUTES = [
 async function main() {
   const { server, baseUrl } = await startStaticServer();
   const browser = await chromium.launch();
-  const report = { baseUrl, httpChecks: [], viewports: [], interactions: [], reducedMotion: null };
+  const report = {
+    baseUrl,
+    httpChecks: [],
+    viewports: [],
+    interactions: [],
+    reducedMotion: null,
+    printMode: null,
+  };
 
   try {
     // 1. Verify HTTP endpoints & static assets
-    for (const r of [...ROUTES, '/favicon.svg', '/robots.txt', '/sitemap-index.xml', '/og-card.jpg']) {
+    const assetChecks = [
+      ...ROUTES,
+      '/favicon.svg',
+      '/robots.txt',
+      '/sitemap-index.xml',
+      '/og-card.jpg',
+      '/og-projects.jpg',
+      '/og-research.jpg',
+      '/og-books.jpg',
+      '/images/niyazi-portrait.webp',
+    ];
+    for (const r of assetChecks) {
       const resp = await fetch(`${baseUrl}${r}`);
       report.httpChecks.push({ path: r, status: resp.status });
       if (resp.status !== 200) throw new Error(`Expected 200 for ${r}, got ${resp.status}`);
@@ -101,10 +121,10 @@ async function main() {
     // 2. Multi-viewport audit across EN & AR routes
     const viewportMatrix = [
       { name: 'desktop-1440', width: 1440, height: 900, routes: ROUTES },
-      { name: 'laptop-1024', width: 1024, height: 768, routes: ['/', '/ar', '/research', '/ar/research'] },
-      { name: 'tablet-768', width: 768, height: 1024, routes: ['/', '/ar', '/about', '/ar/about'] },
-      { name: 'mobile-390', width: 390, height: 844, routes: ['/', '/ar', '/research', '/ar/research', '/experience', '/ar/experience', '/contact', '/ar/contact'] },
-      { name: 'mobile-360', width: 360, height: 800, routes: ['/', '/ar'] },
+      { name: 'laptop-1024', width: 1024, height: 768, routes: ['/', '/ar', '/projects', '/ar/projects', '/research', '/ar/research', '/books', '/ar/books'] },
+      { name: 'tablet-768', width: 768, height: 1024, routes: ['/', '/ar', '/projects', '/ar/projects', '/about', '/ar/about'] },
+      { name: 'mobile-390', width: 390, height: 844, routes: ['/', '/ar', '/projects', '/ar/projects', '/books', '/ar/books', '/research', '/ar/research', '/experience', '/ar/experience', '/contact', '/ar/contact'] },
+      { name: 'mobile-360', width: 360, height: 800, routes: ['/', '/ar', '/books', '/projects/bimevox-solid-electrolytes'] },
     ];
 
     for (const vp of viewportMatrix) {
@@ -122,18 +142,18 @@ async function main() {
         page.on('pageerror', (e) => pageErrors.push(String(e)));
         page.on('requestfailed', (req) => failedRequests.push(`${req.url()}: ${req.failure()?.errorText}`));
 
-        await page.goto(`${baseUrl}${route}`, { waitUntil: 'networkidle' });
+        await page.goto(`${baseUrl}${route}`, { waitUntil: 'load' });
         await page.evaluate(() => document.fonts.ready);
 
-        // Scroll steadily down across 8 checkpoints to trigger all ScrollTrigger animations cleanly
+        // Scroll steadily down across 6 checkpoints to settle ScrollTriggers & reveal states
         const docHeight = await page.evaluate(() => document.documentElement.scrollHeight);
-        const step = Math.max(680, Math.ceil(docHeight / 8));
+        const step = Math.max(720, Math.ceil(docHeight / 6));
         for (let y = 0; y <= docHeight; y += step) {
           await page.evaluate((pos) => window.scrollTo(0, pos), y);
           await page.waitForTimeout(45);
         }
         await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-        await page.waitForTimeout(180);
+        await page.waitForTimeout(420);
         await page.evaluate(() => window.scrollTo(0, 0));
         await page.waitForTimeout(120);
 
@@ -142,6 +162,7 @@ async function main() {
           const dirOk = isAr ? document.documentElement.dir === 'rtl' : document.documentElement.dir === 'ltr';
           const overflowX = document.documentElement.scrollWidth - window.innerWidth;
           const clippedHeader = [];
+          const wrappedNavItems = [];
           document.querySelectorAll('header a, header button').forEach((ctrl) => {
             const st = window.getComputedStyle(ctrl);
             if (st.display === 'none' || st.visibility === 'hidden') return;
@@ -150,7 +171,13 @@ async function main() {
             if (r.right > window.innerWidth + 1 || r.left < -1) {
               clippedHeader.push(`${ctrl.className} [${Math.round(r.left)}..${Math.round(r.right)}] > ${window.innerWidth}`);
             }
+            if (ctrl.classList.contains('nav-link') && r.height > 44) {
+              wrappedNavItems.push(`${ctrl.textContent?.trim()} h=${Math.round(r.height)}`);
+            }
           });
+          const noBreakRects = Array.from(document.querySelectorAll('h1 .no-break')).map(
+            (el) => el.getClientRects().length
+          );
           const stuckInvisible = [];
           document.querySelectorAll('main section, main article, main li, main h1, main h2').forEach((el) => {
             const st = window.getComputedStyle(el);
@@ -159,35 +186,35 @@ async function main() {
             }
           });
           const imgsBroken = Array.from(document.querySelectorAll('img')).filter((img) => !img.complete || img.naturalWidth === 0).length;
-          const bodyBg = window.getComputedStyle(document.body).backgroundColor;
-          const h1Font = document.querySelector('h1') ? window.getComputedStyle(document.querySelector('h1')).fontFamily : '';
           return {
             lang: document.documentElement.lang,
             dir: document.documentElement.dir,
             dirOk,
             overflowX,
             clippedHeader,
+            wrappedNavItems,
+            noBreakRects,
             stuckInvisible,
             imgsBroken,
-            bodyBg,
-            h1Font,
             h1Text: document.querySelector('h1')?.textContent?.trim() || '',
           };
         });
 
-        // Capture comprehensive V2 visual screenshots for inspection
+        // Capture comprehensive V3 visual inspection suite
         const safeName = route === '/' ? 'home-en' : route.replace(/^\/+/, '').replace(/\//g, '-');
         if (
-          (vp.name === 'desktop-1440' && ['/', '/ar', '/research', '/ar/research', '/about', '/ar/about', '/experience', '/ar/experience', '/contact', '/projects/bimevox-solid-electrolytes'].includes(route)) ||
-          (vp.name === 'mobile-390' && ['/', '/ar', '/research', '/ar/research', '/experience', '/ar/experience'].includes(route))
+          (vp.name === 'desktop-1440' && ['/', '/ar', '/projects', '/ar/projects', '/books', '/ar/books', '/research', '/ar/research', '/about', '/ar/about', '/experience', '/ar/experience', '/contact', '/ar/contact', '/projects/bimevox-solid-electrolytes'].includes(route)) ||
+          (vp.name === 'laptop-1024' && ['/', '/ar'].includes(route)) ||
+          (vp.name === 'mobile-390' && ['/', '/ar', '/books', '/contact', '/research'].includes(route)) ||
+          (vp.name === 'mobile-360' && ['/', '/projects/bimevox-solid-electrolytes'].includes(route))
         ) {
           await page.screenshot({ path: `${SHOTS_DIR}\\${vp.name}_${safeName}.png`, fullPage: false });
           if (route === '/projects/bimevox-solid-electrolytes' && vp.name === 'desktop-1440') {
             await page.locator('[data-chem-visual]').scrollIntoViewIfNeeded();
-            await page.waitForTimeout(200);
+            await page.waitForTimeout(220);
             await page.screenshot({ path: `${SHOTS_DIR}\\${vp.name}_chem-visual.png`, fullPage: false });
           }
-          if (['/', '/ar'].includes(route) && vp.name === 'desktop-1440') {
+          if (['/', '/ar', '/projects', '/books', '/contact'].includes(route) && vp.name === 'desktop-1440') {
             await page.screenshot({ path: `${SHOTS_DIR}\\${vp.name}_${safeName}_full.png`, fullPage: true });
           }
         }
@@ -204,6 +231,8 @@ async function main() {
         if (!metrics.dirOk) throw new Error(`Direction mismatch on ${route}`);
         if (metrics.overflowX > 1) throw new Error(`Horizontal overflow ${metrics.overflowX}px on ${vp.name} ${route}`);
         if (metrics.clippedHeader.length) throw new Error(`Header control clipped on ${vp.name} ${route}: ${metrics.clippedHeader.join(', ')}`);
+        if (metrics.wrappedNavItems.length) throw new Error(`Nav item wrapped vertically on ${vp.name} ${route}: ${metrics.wrappedNavItems.join(', ')}`);
+        if (metrics.noBreakRects.some((c) => c > 1)) throw new Error(`Protected surname (.no-break) wrapped on ${vp.name} ${route}: ${JSON.stringify(metrics.noBreakRects)}`);
         if (metrics.stuckInvisible.length) throw new Error(`Stuck invisible elements on ${vp.name} ${route}: ${metrics.stuckInvisible.join(', ')}`);
         if (metrics.imgsBroken > 0) throw new Error(`Broken images on ${route}`);
         if (consoleErrors.length || pageErrors.length || failedRequests.length) {
@@ -213,32 +242,90 @@ async function main() {
       await context.close();
     }
 
-    // 3. Interactive Journey Checks (EN & AR)
+    // 3. V3 Interactive Journey Checks (EN & AR)
     {
       const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
       const page = await ctx.newPage();
 
-      // Home 3D MolecularStage track switching + Pause toggle
+      // 3a. Home 3D MolecularStage: 5 systems + Pause/Resume + Explore/Explain toggle
       await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle' });
-      await page.click('[data-node-btn="nuclear"]');
-      await page.waitForTimeout(250);
+      await page.click('[data-node-btn="polymers"]');
+      await page.waitForTimeout(240);
       const rawSector = await page.textContent('[data-stage-sector]');
       const normSector = rawSector?.replace(/\s+/g, '') || '';
       const activeTrack = await page.getAttribute('[data-molecular-stage]', 'data-active-track');
       await page.click('[data-stage-motion-btn]');
+      const pausedInExplore = await page.getAttribute('[data-stage-motion-btn]', 'aria-pressed');
+      await page.click('[data-stage-motion-btn]');
+      await page.click('[data-stage-mode-btn="explain"]');
+      await page.waitForTimeout(340);
+      const stageMode = await page.getAttribute('[data-molecular-stage]', 'data-stage-mode');
+      const explainPressed = await page.getAttribute('[data-stage-mode-btn="explain"]', 'aria-pressed');
       const motionPressed = await page.getAttribute('[data-stage-motion-btn]', 'aria-pressed');
-      report.interactions.push({ journey: 'molecular-stage', sectorAfter: normSector, activeTrack, motionPressed });
-      if (normSector !== '03/04' || activeTrack !== 'nuclear' || motionPressed !== 'true') {
-        throw new Error(`MolecularStage assertion failed: ${JSON.stringify({ normSector, activeTrack, motionPressed })}`);
+      await page.screenshot({ path: `${SHOTS_DIR}\\desktop-1440_home-explain.png`, fullPage: false });
+      if (
+        normSector !== '05/05' ||
+        activeTrack !== 'polymers' ||
+        pausedInExplore !== 'true' ||
+        stageMode !== 'explain' ||
+        explainPressed !== 'true' ||
+        motionPressed !== 'true'
+      ) {
+        throw new Error(`MolecularStage assertion failed: ${JSON.stringify({ normSector, activeTrack, pausedInExplore, stageMode, explainPressed, motionPressed })}`);
       }
 
-      // Research Flip filter + search + Reset + Copy BibTeX (EN & AR computed visibility check!)
+      // 3b. HomeInvestigationBand interactive pillars
+      await page.click('[data-lens-btn="defects"]');
+      await page.waitForTimeout(120);
+      const lensPressed = await page.getAttribute('[data-lens-btn="defects"]', 'aria-pressed');
+      const lensHidden = await page.locator('#lens-panel-defects').getAttribute('hidden');
+      if (lensPressed !== 'true' || lensHidden !== null) {
+        throw new Error(`HomeInvestigationBand assertion failed: ${JSON.stringify({ lensPressed, lensHidden })}`);
+      }
+      report.interactions.push({ journey: 'home-instruments', normSector, activeTrack, stageMode, motionPressed, lensPressed });
+
+      // Capture AR Explain screenshot too
       await page.goto(`${baseUrl}/ar`, { waitUntil: 'networkidle' });
-      await page.click('header a[href="/ar/research"]');
-      await page.waitForTimeout(500);
+      await page.click('[data-stage-mode-btn="explain"]');
+      await page.waitForTimeout(320);
+      await page.screenshot({ path: `${SHOTS_DIR}\\desktop-1440_ar-explain.png`, fullPage: false });
+
+      // 3c. ResearchMap interaction on /projects & /ar/projects
+      await page.goto(`${baseUrl}/projects`, { waitUntil: 'networkidle' });
+      await page.click('[data-map-tab="photocatalysis"]');
+      await page.waitForTimeout(150);
+      const mapTabSelected = await page.getAttribute('[data-map-tab="photocatalysis"]', 'aria-selected');
+      const mapRowActive = await page.locator('[data-map-row="photocatalysis"]').evaluate((el) => el.classList.contains('is-active'));
+      if (mapTabSelected !== 'true' || !mapRowActive) {
+        throw new Error(`ResearchMap interaction failed: ${JSON.stringify({ mapTabSelected, mapRowActive })}`);
+      }
+      report.interactions.push({ journey: 'research-map', mapTabSelected, mapRowActive });
+
+      // 3d. Books Showcase filters (/books)
+      await page.goto(`${baseUrl}/books`, { waitUntil: 'networkidle' });
+      const countBooks = () =>
+        page.evaluate(() => Array.from(document.querySelectorAll('.book-plate')).filter((e) => !e.hasAttribute('hidden') && getComputedStyle(e).display !== 'none').length);
+      const bookCounts = {};
+      for (const [cat, expected] of [['all', 13], ['textbook', 8], ['translation', 1], ['manual', 4], ['all', 13]]) {
+        await page.click(`[data-book-cat="${cat}"]`);
+        await page.waitForTimeout(140);
+        const vis = await countBooks();
+        bookCounts[cat] = vis;
+        if (vis !== expected) throw new Error(`Books filter "${cat}" failed: visible=${vis}, expected=${expected}`);
+      }
+      report.interactions.push({ journey: 'books-showcase', bookCounts });
+
+      // 3e. Deep URL pre-filter (/research?pillar=electrolytes -> 35)
+      await page.goto(`${baseUrl}/research?pillar=electrolytes`, { waitUntil: 'networkidle' });
+      await page.waitForTimeout(260);
       const countVisible = () =>
         page.evaluate(() => Array.from(document.querySelectorAll('.bib-entry')).filter((e) => getComputedStyle(e).display !== 'none').length);
+      const preFiltered = await countVisible();
+      if (preFiltered !== 35) throw new Error(`URL ?pillar=electrolytes failed: visible=${preFiltered} (expected 35)`);
 
+      // Full AR Research Flip filter + search + reset + BibTeX copy
+      await page.goto(`${baseUrl}/ar/research`, { waitUntil: 'networkidle' });
+      await page.waitForTimeout(300);
       const expectedAr = [
         ['all', 77, 'يعرض 77 بحثاً'],
         ['electrolytes', 35, 'يعرض 35 بحثاً'],
@@ -256,12 +343,9 @@ async function main() {
         if (vis !== expectedCount || txt !== expectedStatus) {
           throw new Error(`AR filter "${filterKey}" failed: visible=${vis} (expected ${expectedCount}), status="${txt}" (expected "${expectedStatus}")`);
         }
-        if (filterKey === 'electrolytes') {
-          await page.screenshot({ path: `${SHOTS_DIR}\\desktop-1440_ar-research-filtered.png`, fullPage: false });
-        }
       }
 
-      // Check empty state & reset button
+      // Empty state + reset + BackToTop check on long /ar/research page
       await page.click('.filter-btn[data-filter="all"]');
       await page.fill('[data-bib-search]', 'NONEXISTENT_QUERY_XYZ');
       await page.waitForTimeout(150);
@@ -270,41 +354,65 @@ async function main() {
       await page.waitForTimeout(420);
       if ((await countVisible()) !== 77) throw new Error('Expected 77 visible entries after reset button');
 
-      // EN search + BibTeX copy
+      // BackToTop test
+      await page.evaluate(() => window.scrollTo(0, 1200));
+      await page.waitForTimeout(260);
+      const backBtnVisible = await page.locator('[data-back-to-top]').evaluate((el) => el.classList.contains('is-visible'));
+      await page.click('[data-back-to-top]');
+      await page.waitForTimeout(950);
+      const scrollAfterBack = await page.evaluate(() => window.scrollY);
+      if (!backBtnVisible || scrollAfterBack > 40) {
+        throw new Error(`BackToTop assertion failed: visible=${backBtnVisible}, scrollAfterBack=${scrollAfterBack}`);
+      }
+
+      // BibTeX copy check on EN /research
       await page.goto(`${baseUrl}/research`, { waitUntil: 'networkidle' });
-      await page.click('.filter-btn[data-filter="electrolytes"]');
-      await page.waitForTimeout(420);
-      const statusText = await page.textContent('[data-filter-status]');
-      const enElecVisible = await countVisible();
-      if (enElecVisible !== 35) throw new Error(`EN electrolytes filter failed: visible=${enElecVisible}`);
-      await page.fill('[data-bib-search]', 'BIMNVOX');
-      await page.waitForTimeout(150);
-      const searchStatus = await page.textContent('[data-filter-status]');
-      const firstVisibleEntry = page.locator('.bib-entry:not([hidden])').first();
+      const firstVisibleEntry = page.locator('.bib-entry').first();
       await firstVisibleEntry.locator('.copy-bib-btn').click();
       await page.waitForTimeout(120);
       const copyLive = await firstVisibleEntry.locator('[data-copy-live]').textContent();
-      report.interactions.push({ journey: 'research-catalogue', statusText, enElecVisible, searchStatus, copyLive, arFiltersVerified: 7 });
+      report.interactions.push({ journey: 'research-catalogue', preFiltered, copyLive, backBtnVisible, scrollAfterBack });
 
-      // ChemicalVisual stage switching
+      // 3f. Academic Office Contact Copy test
+      await page.goto(`${baseUrl}/contact`, { waitUntil: 'networkidle' });
+      await page.locator('.copy-btn[data-copy-value]').first().click();
+      await page.waitForTimeout(120);
+      const contactLive = await page.textContent('[data-contact-copy-live]');
+      if (!contactLive || contactLive.length < 3) throw new Error('Contact copy live region did not update');
+      report.interactions.push({ journey: 'contact-copy', contactLive });
+
+      // 3g. ChemicalVisual stage switching
       await page.goto(`${baseUrl}/projects/bimevox-solid-electrolytes`, { waitUntil: 'networkidle' });
       await page.click('[data-stage-btn="1"]');
       const activeStageDetail = await page.textContent('[data-stage-detail]');
-      report.interactions.push({ journey: 'chem-visual-stage', activeStageDetail });
       if (!activeStageDetail || activeStageDetail.length < 10) {
         throw new Error('ChemicalVisual stage detail did not update');
       }
 
-      // Mobile menu drawer open/close
+      // 3h. Mobile drawer test
       await page.setViewportSize({ width: 390, height: 844 });
       await page.goto(`${baseUrl}/ar`, { waitUntil: 'networkidle' });
       await page.click('[data-menu-toggle]');
       const expanded = await page.getAttribute('[data-menu-toggle]', 'aria-expanded');
       await page.keyboard.press('Escape');
       const expandedAfterEsc = await page.getAttribute('[data-menu-toggle]', 'aria-expanded');
-      report.interactions.push({ journey: 'mobile-menu-ar', expanded, expandedAfterEsc });
       if (expanded !== 'true' || expandedAfterEsc !== 'false') {
         throw new Error('Mobile drawer Escape toggle assertion failed');
+      }
+      report.interactions.push({ journey: 'mobile-menu-ar', expanded, expandedAfterEsc });
+
+      // 3i. @media print check
+      await page.setViewportSize({ width: 1200, height: 900 });
+      await page.goto(`${baseUrl}/experience`, { waitUntil: 'networkidle' });
+      await page.emulateMedia({ media: 'print' });
+      const printMetrics = await page.evaluate(() => ({
+        headerDisplay: window.getComputedStyle(document.querySelector('header')).display,
+        footerDisplay: window.getComputedStyle(document.querySelector('footer')).display,
+        bodyBg: window.getComputedStyle(document.body).backgroundColor,
+      }));
+      report.printMode = printMetrics;
+      if (printMetrics.headerDisplay !== 'none') {
+        throw new Error(`Print stylesheet check failed: header display=${printMetrics.headerDisplay}`);
       }
 
       await ctx.close();
@@ -331,7 +439,7 @@ async function main() {
     }
 
     fs.writeFileSync(`${ROOT}\\docs\\qa-results.json`, JSON.stringify(report, null, 2));
-    console.log('ALL V2 QA CHECKS PASSED! Viewports/Routes audited:', report.viewports.length);
+    console.log('ALL V3 QA CHECKS PASSED! Viewports/Routes audited:', report.viewports.length);
   } finally {
     await browser.close();
     server.closeAllConnections?.();

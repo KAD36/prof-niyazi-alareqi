@@ -1,6 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ResearchMap from '../components/ResearchMap.astro';
 import { RESEARCH_LINES } from '../data/researchLines';
+import { RESEARCH_LINE_META } from '../data/researchMap';
+import { JOURNAL_ARTICLES } from '../data/publications';
 import { IDENTITY, SITE_ORIGIN, type Locale } from '../data/site';
 
 interface Props {
@@ -11,6 +14,7 @@ const { locale } = Astro.props;
 const isAr = locale === 'ar';
 const prefix = isAr ? '/ar' : '';
 const currentPath = `${prefix}/projects`;
+const totalPubs = JOURNAL_ARTICLES.length;
 
 const meta = {
   en: {
@@ -30,15 +34,28 @@ const copy = isAr
       heading: 'المحاور البحثية التخصصية',
       intro:
         'عرض منهجي للإشكاليات العلمية، والطرائق التخليقية والطيفية والحاسوبية، وأبرز النتائج المنشورة عبر أربعة مسارات بحثية متكاملة.',
+      jumpMap: 'الخريطة البحثية التفاعلية',
+      summaryStrip: `4 محاور بحثية · 5 مسارات تجريبية · ${totalPubs} بحثاً محكّماً`,
+      programsEyebrow: 'ملفات المحاور البحثية الأربعة (I–IV)',
+      guidingLabel: 'السؤال البحثي الموجّه',
       openLine: 'عرض التفاصيل والنتائج',
+      filterArchive: 'أبحاث المحور في الفهرس',
       keywordsLabel: 'المواد والطرائق الأساسية',
+      articleBadge: (count: number) =>
+        count <= 10 ? `${count} أبحاث محكّمة` : `${count} بحثاً محكّماً`,
     }
   : {
       heading: 'Chemistry Research Programs',
       intro:
         'Scientific scope, synthetic and spectroscopic methodologies, and verified journal outputs across Prof. Al-Areqi’s four sustained research programs.',
+      jumpMap: 'Interactive Research Map',
+      summaryStrip: `4 Research Programs · 5 Experimental Pathways · ${totalPubs} Publications`,
+      programsEyebrow: 'PROGRAM DOSSIERS · I–IV',
+      guidingLabel: 'Guiding Scientific Question',
       openLine: 'View research details',
+      filterArchive: 'Filter archive articles',
       keywordsLabel: 'Core Systems & Instrumentation',
+      articleBadge: (count: number) => `${count} verified articles`,
     };
 
 const roman = ['I', 'II', 'III', 'IV'];
@@ -57,82 +74,158 @@ const jsonLd = {
   title={meta.title}
   description={meta.description}
   currentPath={currentPath}
+  ogImage="/og-projects.jpg"
   schemaExtras={[jsonLd]}
 >
-  <section class="band-vellum section-pad">
-    <div class="container stack-sm">
-      <h1 class="h1-hero">{copy.heading}</h1>
-      <p class="prose">{copy.intro}</p>
+  <section class="band-sovereign section-pad">
+    <div class="container stack-md">
+      <div class="stack-sm">
+        <h1 class="h1-hero">{copy.heading}</h1>
+        <p class="prose">{copy.intro}</p>
+      </div>
+
+      <div class="opener-actions">
+        <a href="#research-map" class="btn btn--sovereign-ghost">
+          <span>{copy.jumpMap}</span>
+          <span aria-hidden="true">↓</span>
+        </a>
+        <p class="opener-summary num-tabular">{copy.summaryStrip}</p>
+      </div>
     </div>
   </section>
 
-  <section class="band-white chapter-rule-top section-pad">
-    <div class="container folio-stack">
-      {
-        RESEARCH_LINES.map((line, idx) => (
-          <article class="program-dossier">
-            <div class="dossier-index">
-              <span class="dossier-roman">{roman[idx]}</span>
-              <span class="dossier-time num-tabular">{line.timeframe[locale]}</span>
-            </div>
+  <ResearchMap locale={locale} prefix={prefix} />
 
-            <div class="dossier-main stack-sm">
-              <span class="dossier-cat">{line.category[locale]}</span>
-              <h2 class="h2-section dossier-heading" transition:name={`line-title-${line.slug}`}>
-                <a href={`${prefix}/projects/${line.slug}`} class="u-sweep">
-                  {line.title[locale]}
-                </a>
-              </h2>
-              <p class="prose">{line.context[locale]}</p>
+  <section class="band-vellum hair-rule-top section-pad">
+    <div class="container stack-md">
+      <span class="eyebrow">{copy.programsEyebrow}</span>
+      <div class="folio-stack">
+        {
+          RESEARCH_LINES.map((line, idx) => {
+            const lineMeta = RESEARCH_LINE_META[line.slug];
+            const articleCount = JOURNAL_ARTICLES.filter((a) => a.pillar === lineMeta.pillar).length;
+            return (
+              <article class="program-dossier" data-domain={lineMeta.domain}>
+                <div class="dossier-index">
+                  <span class="dossier-roman">{roman[idx]}</span>
+                  <span class="dossier-time num-tabular">{line.timeframe[locale]}</span>
+                  <span class="dossier-count num-tabular">{copy.articleBadge(articleCount)}</span>
+                </div>
 
-              <div class="dossier-bottom">
-                <p class="dossier-kw">
-                  <strong>{copy.keywordsLabel}:</strong>{' '}
-                  <bdi dir="ltr">{line.keywords.join(' · ')}</bdi>
-                </p>
-                <a href={`${prefix}/projects/${line.slug}`} class="editorial-link">
-                  {copy.openLine}
-                </a>
-              </div>
-            </div>
-          </article>
-        ))
-      }
+                <div class="dossier-main stack-sm">
+                  <span class="dossier-cat">{line.category[locale]}</span>
+                  <h2 class="h2-section dossier-heading" transition:name={`line-title-${line.slug}`}>
+                    <a href={`${prefix}/projects/${line.slug}`} class="u-sweep">
+                      {line.title[locale]}
+                    </a>
+                  </h2>
+
+                  <div class="dossier-question-box">
+                    <span class="dossier-question-label">{copy.guidingLabel}</span>
+                    <p class="dossier-question-text">{lineMeta.guidingQuestion[locale]}</p>
+                  </div>
+
+                  <p class="prose">{line.context[locale]}</p>
+
+                  <div class="dossier-bottom">
+                    <p class="dossier-kw">
+                      <strong>{copy.keywordsLabel}:</strong>{' '}
+                      <bdi dir="ltr">{line.keywords.join(' · ')}</bdi>
+                    </p>
+                    <div class="dossier-links">
+                      <a href={`${prefix}/projects/${line.slug}`} class="editorial-link">
+                        <span>{copy.openLine}</span>
+                        <span class="rtl-flip" aria-hidden="true">→</span>
+                      </a>
+                      <a href={`${prefix}/research?pillar=${lineMeta.pillar}`} class="editorial-link dossier-filter-link">
+                        <span>{copy.filterArchive}</span>
+                        <span class="rtl-flip" aria-hidden="true">→</span>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
     </div>
   </section>
 </BaseLayout>
 
 <style>
+  .opener-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.9rem 1.5rem;
+  }
+
+  .opener-summary {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--sovereign-muted, #c5d2e3);
+  }
+
+  html[lang='ar'] .opener-summary {
+    font-family: var(--font-sans-ar);
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+
   .folio-stack {
     display: grid;
-    border-top: 2px solid var(--rule-strong);
+    gap: 1.5rem;
   }
 
   .program-dossier {
+    --line-accent: var(--cobalt, #173b6b);
     display: grid;
     grid-template-columns: 1fr;
     gap: 1.25rem 2.25rem;
-    padding-block: 2rem;
-    border-bottom: 1px solid var(--rule-light);
+    background: var(--paper-white, #ffffff);
+    border: 1px solid var(--rule-light, #d9d3c7);
+    border-top: 3px solid var(--line-accent);
+    border-radius: var(--radius-plate, 4px);
+    padding: clamp(1.35rem, 2.8vw, 2rem);
+    box-shadow: var(--plate-shadow);
+  }
+
+  .program-dossier[data-domain='cobalt'] {
+    --line-accent: var(--domain-cobalt, #173b6b);
+  }
+
+  .program-dossier[data-domain='solar'] {
+    --line-accent: var(--domain-solar, #945b12);
+  }
+
+  .program-dossier[data-domain='violet'] {
+    --line-accent: var(--domain-violet, #51316e);
+  }
+
+  .program-dossier[data-domain='teal'] {
+    --line-accent: var(--domain-teal, #12585e);
   }
 
   @media (min-width: 860px) {
     .program-dossier {
-      grid-template-columns: 10.5rem minmax(0, 1fr);
+      grid-template-columns: 11.5rem minmax(0, 1fr);
     }
   }
 
   .dossier-index {
     display: flex;
     flex-direction: column;
-    gap: 0.3rem;
+    align-items: flex-start;
+    gap: 0.45rem;
   }
 
   .dossier-roman {
     font-family: var(--font-display-en);
     font-size: 2rem;
     font-weight: 600;
-    color: var(--cobalt);
+    color: var(--line-accent);
     line-height: 1;
   }
 
@@ -142,14 +235,54 @@ const jsonLd = {
     font-weight: 600;
   }
 
+  .dossier-count {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--line-accent);
+    background-color: var(--paper-bg, #f8f6f1);
+    border: 1px solid var(--rule-mid, #bfb6a7);
+    border-radius: var(--radius-sharp, 2px);
+    padding: 0.2rem 0.55rem;
+  }
+
   .dossier-cat {
     font-size: 0.82rem;
     font-weight: 600;
-    color: var(--cobalt);
+    color: var(--line-accent);
   }
 
   .dossier-heading {
     font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+  }
+
+  .dossier-question-box {
+    display: grid;
+    gap: 0.2rem;
+    border-inline-start: 2px solid var(--line-accent);
+    background-color: var(--paper-bg, #f8f6f1);
+    padding: 0.7rem 0.95rem;
+    border-radius: var(--radius-sharp, 2px);
+  }
+
+  .dossier-question-label {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--line-accent);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  html[lang='ar'] .dossier-question-label {
+    font-size: 0.78rem;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  .dossier-question-text {
+    font-size: 0.94rem;
+    font-weight: 600;
+    color: var(--ink-1);
+    line-height: 1.55;
   }
 
   .dossier-bottom {
@@ -157,12 +290,30 @@ const jsonLd = {
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    gap: 1rem;
-    padding-top: 0.4rem;
+    gap: 1rem 1.5rem;
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--rule-light, #dad4c8);
   }
 
   .dossier-kw {
     font-size: 0.85rem;
     color: var(--ink-muted);
+  }
+
+  .dossier-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.35rem;
+  }
+
+  .dossier-filter-link {
+    color: var(--ink-2);
+    border-bottom-color: var(--rule-mid);
+  }
+
+  .dossier-filter-link:hover {
+    color: var(--line-accent);
+    border-bottom-color: var(--line-accent);
   }
 </style>

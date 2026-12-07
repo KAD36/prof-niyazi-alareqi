@@ -10,6 +10,7 @@ export const BOOKS_2: AcademicBook[] = [
     publisher: { en: 'Faculty of Applied Science, Taiz University', ar: 'كلية العلوم التطبيقية، جامعة تعز' },
     year: '2022',
     language: 'EN',
+    category: 'textbook',
   },
   {
     id: 3,
@@ -20,6 +21,7 @@ export const BOOKS_2: AcademicBook[] = [
     publisher: { en: 'Faculty of Applied Science, Taiz University', ar: 'كلية العلوم التطبيقية، جامعة تعز' },
     year: '2022',
     language: 'EN',
+    category: 'textbook',
   },
   {
     id: 2,
@@ -30,6 +32,7 @@ export const BOOKS_2: AcademicBook[] = [
     publisher: { en: 'Faculty of Education (BETEP Program), Yemen', ar: 'كليات التربية (برنامج BETEP) — اليمن' },
     year: '2014',
     language: 'EN',
+    category: 'manual',
   },
   {
     id: 1,
@@ -40,5 +43,6 @@ export const BOOKS_2: AcademicBook[] = [
     publisher: { en: 'Faculty of Education (BETEP Program), Yemen', ar: 'كليات التربية (برنامج BETEP) — اليمن' },
     year: '2012',
     language: 'EN',
+    category: 'manual',
   },
 ];

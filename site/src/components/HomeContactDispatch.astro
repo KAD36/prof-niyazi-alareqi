@@ -12,19 +12,21 @@ const sectionCopy = getHomeSectionCopy(locale);
 ---
 
 <section class="band-white hair-rule-top contact-dispatch">
-  <div class="container dispatch-flex">
-    <div class="stack-xs">
-      <h2 class="h2-section">{sectionCopy.contactHeading}</h2>
-      <p class="prose">{sectionCopy.contactText}</p>
-    </div>
+  <div class="container">
+    <div class="dispatch-plate monograph-plate">
+      <div class="stack-xs">
+        <h2 class="h2-section dispatch-h2">{sectionCopy.contactHeading}</h2>
+        <p class="prose">{sectionCopy.contactText}</p>
+      </div>
 
-    <div class="dispatch-controls stack-xs">
-      <a href={`mailto:${IDENTITY.email}`} class="mono-value dispatch-mail u-sweep">
-        {IDENTITY.email}
-      </a>
-      <div class="dispatch-buttons">
-        <a href={`${prefix}/contact`} class="btn btn--cobalt">{sectionCopy.contactCta}</a>
-        <a href={`${prefix}/experience`} class="btn btn--outline">{sectionCopy.careerCta}</a>
+      <div class="dispatch-controls stack-xs">
+        <a href={`mailto:${IDENTITY.email}`} class="mono-value dispatch-mail u-sweep">
+          {IDENTITY.email}
+        </a>
+        <div class="dispatch-buttons">
+          <a href={`${prefix}/contact`} class="btn btn--cobalt">{sectionCopy.contactCta}</a>
+          <a href={`${prefix}/experience`} class="btn btn--outline">{sectionCopy.contactCareerCta}</a>
+        </div>
       </div>
     </div>
   </div>
@@ -35,21 +37,32 @@ const sectionCopy = getHomeSectionCopy(locale);
     padding-block: clamp(2.4rem, 4.5vw, 3.6rem);
   }
 
-  .dispatch-flex {
+  .dispatch-plate {
+    --plate-accent: var(--domain-cobalt);
     display: grid;
     grid-template-columns: 1fr;
-    gap: 1.5rem 2.5rem;
+    gap: 1.5rem 2.75rem;
     align-items: center;
+    padding: clamp(1.4rem, 3vw, 2.25rem);
+    background-color: var(--vellum);
+  }
+
+  .dispatch-plate:hover {
+    transform: none;
   }
 
   @media (min-width: 880px) {
-    .dispatch-flex {
+    .dispatch-plate {
       grid-template-columns: minmax(0, 1.35fr) auto;
     }
   }
 
+  .dispatch-h2 {
+    font-size: clamp(1.45rem, 2.4vw, 1.95rem);
+  }
+
   .dispatch-mail {
-    font-size: 1rem;
+    font-size: 0.98rem;
     font-weight: 600;
     color: var(--cobalt);
     justify-self: start;

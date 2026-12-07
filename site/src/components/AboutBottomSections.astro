@@ -47,27 +47,34 @@ const { locale, toolsHeading, membershipsHeading } = Astro.props;
 
 <style>
   .methods-ledger {
-    border-top: 2px solid var(--rule-strong);
+    margin: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 820px) {
+    .methods-ledger {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 
   .method-row {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 0.4rem 2rem;
-    padding-block: 1.15rem;
-    border-bottom: 1px solid var(--rule-light);
-  }
-
-  @media (min-width: 780px) {
-    .method-row {
-      grid-template-columns: 20rem minmax(0, 1fr);
-    }
+    align-content: start;
+    gap: 0.65rem;
+    background-color: var(--paper-white, #ffffff);
+    border: 1px solid var(--rule-light, #d9d3c7);
+    border-top: 3px solid var(--domain-teal, #12585e);
+    border-radius: 3px;
+    padding: 1.3rem 1.4rem;
+    box-shadow: var(--plate-shadow);
   }
 
   .method-domain {
     font-weight: 700;
-    font-size: 0.96rem;
-    color: var(--cobalt);
+    font-size: 0.98rem;
+    color: var(--domain-teal, #12585e);
   }
 
   .method-desc {
@@ -80,39 +87,52 @@ const { locale, toolsHeading, membershipsHeading } = Astro.props;
     list-style: none;
     padding: 0;
     margin: 0;
-    border-top: 1px solid var(--rule-mid);
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  @media (min-width: 820px) {
+    .member-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 
   .member-row {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 0.25rem 1.25rem;
-    padding-block: 0.85rem;
-    border-bottom: 1px solid var(--rule-light);
-  }
-
-  @media (min-width: 780px) {
-    .member-row {
-      grid-template-columns: 14rem minmax(0, 1fr) 7rem;
-      align-items: center;
-    }
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'role since'
+      'org org';
+    align-items: baseline;
+    gap: 0.45rem 1rem;
+    background-color: var(--paper-white, #ffffff);
+    border: 1px solid var(--rule-light, #d9d3c7);
+    border-radius: 3px;
+    padding: 1rem 1.2rem;
+    box-shadow: var(--plate-shadow);
   }
 
   .member-role {
+    grid-area: role;
     font-size: 0.84rem;
-    font-weight: 600;
+    font-weight: 700;
     color: var(--cobalt);
   }
 
   .member-org {
+    grid-area: org;
     font-size: 0.93rem;
     font-weight: 500;
     color: var(--ink-1);
+    line-height: 1.5;
   }
 
   .member-since {
+    grid-area: since;
     font-size: 0.82rem;
     color: var(--oxide);
     font-weight: 600;
+    white-space: nowrap;
   }
 </style>

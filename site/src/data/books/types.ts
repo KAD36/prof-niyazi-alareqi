@@ -1,17 +1,23 @@
 import type { Locale } from '../site';
 
+export type BookCategory = 'textbook' | 'translation' | 'manual';
+
 export interface AcademicBook {
-  id: string;
-  year: string;
-  title: Record<Locale, string>;
+  id: number;
+  title: string;
+  titleArNote?: string;
+  authors: string;
+  editionOrScope: Record<Locale, string>;
   publisher: Record<Locale, string>;
-  isbn?: string;
-  editionNote: Record<Locale, string>;
-  lang: string;
+  year: string;
+  url?: string;
+  language: 'EN' | 'AR';
+  category?: BookCategory;
 }
 
 export interface ConferenceHighlight {
   year: string;
-  title: Record<Locale, string>;
-  venue: Record<Locale, string>;
+  event: Record<Locale, string>;
+  location: Record<Locale, string>;
+  contribution: Record<Locale, string>;
 }

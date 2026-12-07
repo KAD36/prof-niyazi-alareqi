@@ -14,6 +14,11 @@ interface Props {
 }
 
 const { locale, copyBibtex, copiedBibtex } = Astro.props;
+const ariaCopiedLabel = locale === 'ar' ? 'تم النسخ إلى الحافظة' : 'Copied to clipboard';
+const doiAriaLabel = (doi: string) =>
+  locale === 'ar'
+    ? `فتح المعرّف الرقمي DOI ${doi} في نافذة جديدة`
+    : `Open DOI ${doi} in a new tab`;
 ---
 
 <ul class="ruled-archive">
@@ -35,7 +40,9 @@ const { locale, copyBibtex, copiedBibtex } = Astro.props;
             <span aria-hidden="true">·</span>
             <span class="bib-year num-tabular">{item.year}</span>
             <span aria-hidden="true">·</span>
-            <span class="pillar-label">{PILLAR_LABELS[item.pillar][locale]}</span>
+            <span class="pillar-label" data-pillar={item.pillar}>
+              {PILLAR_LABELS[item.pillar][locale]}
+            </span>
             {item.status === 'accepted' && (
               <span class="status-accepted">[{PUB_STATUS_LABELS.accepted[locale]}]</span>
             )}
@@ -58,6 +65,7 @@ const { locale, copyBibtex, copiedBibtex } = Astro.props;
                 target="_blank"
                 rel="noopener noreferrer"
                 class="mono-value doi-link u-sweep"
+                aria-label={doiAriaLabel(item.doi)}
               >
                 DOI: {item.doi}
               </a>
@@ -69,10 +77,11 @@ const { locale, copyBibtex, copiedBibtex } = Astro.props;
               data-bibtex={bibtex}
               data-label-default={copyBibtex}
               data-label-copied={copiedBibtex}
+              data-aria-copied={ariaCopiedLabel}
             >
               {copyBibtex}
             </button>
-            <span class="sr-only" aria-live="polite" data-copy-live></span>
+            <span class="sr-only" aria-live="polite" aria-atomic="true" data-copy-live></span>
           </div>
         </li>
       );
@@ -85,20 +94,26 @@ const { locale, copyBibtex, copiedBibtex } = Astro.props;
     list-style: none;
     padding: 0;
     margin: 0;
+    display: grid;
+    gap: 0.7rem;
   }
 
   .bib-entry {
     display: grid;
-    gap: 0.36rem;
-    padding-block: 1.15rem;
-    border-bottom: 1px solid var(--rule-light);
+    gap: 0.42rem;
+    min-width: 0;
+    padding: 1.15rem 1.2rem;
+    background-color: var(--paper-white, #ffffff);
+    border: 1px solid var(--rule-light, #dad4c8);
+    border-radius: var(--radius-plate, 3px);
   }
 
   .bib-meta-line {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.45rem;
+    gap: 0.35rem 0.5rem;
+    min-width: 0;
     font-size: 0.8rem;
     color: var(--ink-muted);
   }
@@ -110,8 +125,36 @@ const { locale, copyBibtex, copiedBibtex } = Astro.props;
   }
 
   .pillar-label {
-    color: var(--ink-2);
-    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    color: var(--pillar-color, var(--ink-2));
+    font-weight: 600;
+  }
+
+  .pillar-label::before {
+    content: '';
+    width: 0.44rem;
+    height: 0.44rem;
+    border-radius: 1px;
+    background-color: var(--pillar-color, var(--cobalt, #173b6b));
+    flex-shrink: 0;
+  }
+
+  .pillar-label[data-pillar='electrolytes'] {
+    --pillar-color: var(--domain-cobalt, #173b6b);
+  }
+
+  .pillar-label[data-pillar='photocatalysis'] {
+    --pillar-color: var(--domain-solar, #945b12);
+  }
+
+  .pillar-label[data-pillar='bioanalytical'] {
+    --pillar-color: var(--domain-violet, #51316e);
+  }
+
+  .pillar-label[data-pillar='polymers'] {
+    --pillar-color: var(--domain-teal, #12585e);
   }
 
   .status-accepted {
@@ -124,11 +167,13 @@ const { locale, copyBibtex, copiedBibtex } = Astro.props;
     font-weight: 600;
     color: var(--ink-1);
     line-height: 1.45;
+    overflow-wrap: break-word;
   }
 
   .bib-authors {
     font-size: 0.87rem;
     color: var(--ink-2);
+    overflow-wrap: break-word;
   }
 
   .bib-journal {
@@ -139,29 +184,65 @@ const { locale, copyBibtex, copiedBibtex } = Astro.props;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.9rem;
-    padding-top: 0.2rem;
+    gap: 0.55rem 0.9rem;
+    min-width: 0;
+    padding-top: 0.25rem;
   }
 
   .doi-link {
     font-size: 0.78rem;
     color: var(--cobalt);
     font-weight: 600;
+    max-width: 100%;
+    overflow-wrap: anywhere;
   }
 
   .copy-bib-btn {
-    border: 0;
-    background: transparent;
-    padding: 0;
-    color: var(--ink-muted);
-    text-decoration: underline;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 0.3rem 0.7rem;
+    border: 1px solid var(--rule-mid);
+    border-radius: 3px;
+    background: var(--paper-bg);
+    color: var(--ink-2);
     font-size: 0.78rem;
     font-weight: 600;
+    line-height: 1.2;
     cursor: pointer;
+    transition:
+      border-color var(--t-fast, 150ms) ease,
+      color var(--t-fast, 150ms) ease,
+      background-color var(--t-fast, 150ms) ease;
   }
 
-  .copy-bib-btn:hover,
-  .copy-bib-btn.is-copied {
+  .copy-bib-btn:hover {
+    border-color: var(--cobalt);
     color: var(--cobalt);
+    background-color: var(--paper-white);
+  }
+
+  .copy-bib-btn:focus-visible {
+    outline: 2px solid var(--cobalt);
+    outline-offset: 2px;
+  }
+
+  .copy-bib-btn.is-copied {
+    border-color: var(--domain-teal, #12585e);
+    color: var(--domain-teal, #12585e);
+    background: #edf7f7;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .copy-bib-btn {
+      transition: none;
+    }
+  }
+
+  @media print {
+    .copy-bib-btn {
+      display: none;
+    }
   }
 </style>

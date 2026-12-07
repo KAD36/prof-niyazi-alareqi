@@ -11,9 +11,20 @@ interface Props {
 }
 
 const { locale, heading, intro, jumpArticles, jumpBooks, jumpConf } = Astro.props;
+const prefix = locale === 'ar' ? '/ar' : '';
+const booksShowcaseLabel = locale === 'ar' ? 'صفحة الكتب (13)' : 'Books Showcase (13)';
+const jumpArticlesCue = locale === 'ar' ? 'فهرس المقالات' : 'Jump to Articles';
+const viewBooksCue = locale === 'ar' ? 'الكتب والأدلة' : 'View Books Showcase';
+
+const metricLinks: Record<string, { href: string; cue: string }> = {
+  scholar: { href: '#articles-catalogue', cue: jumpArticlesCue },
+  scopus: { href: '#articles-catalogue', cue: jumpArticlesCue },
+  researchgate: { href: '#articles-catalogue', cue: jumpArticlesCue },
+  'books-reviews': { href: `${prefix}/books`, cue: viewBooksCue },
+};
 ---
 
-<section class="band-vellum section-pad">
+<section class="band-sovereign section-pad">
   <div class="container stack-lg">
     <div class="stack-sm">
       <h1 class="h1-hero">{heading}</h1>
@@ -24,6 +35,8 @@ const { locale, heading, intro, jumpArticles, jumpBooks, jumpConf } = Astro.prop
         <a href="#books-press" class="editorial-link">{jumpBooks}</a>
         <span aria-hidden="true">·</span>
         <a href="#conferences" class="editorial-link">{jumpConf}</a>
+        <span aria-hidden="true">·</span>
+        <a href={`${prefix}/books`} class="editorial-link">{booksShowcaseLabel}</a>
       </nav>
     </div>
 
@@ -31,16 +44,26 @@ const { locale, heading, intro, jumpArticles, jumpBooks, jumpConf } = Astro.prop
       <p class="metrics-cutoff num-tabular">{VERIFIED_METRICS.cutoff[locale]}</p>
       <div class="metrics-row">
         {
-          VERIFIED_METRICS.items.map((m) => (
-            <div class="metric-cell">
-              <span class="metric-source">{m.source[locale]}</span>
-              <div class="metric-main">
-                <strong class="metric-val num-tabular">{m.primaryValue}</strong>
-                <span class="metric-unit">{m.primaryLabel[locale]}</span>
-              </div>
-              <span class="metric-sub num-tabular">{m.detail[locale]}</span>
-            </div>
-          ))
+          VERIFIED_METRICS.items.map((m) => {
+            const destination = metricLinks[m.id] ?? {
+              href: '#articles-catalogue',
+              cue: jumpArticlesCue,
+            };
+            return (
+              <a href={destination.href} class="metric-cell">
+                <span class="metric-source">{m.source[locale]}</span>
+                <div class="metric-main">
+                  <strong class="metric-val num-tabular" data-count-settle>{m.primaryValue}</strong>
+                  <span class="metric-unit">{m.primaryLabel[locale]}</span>
+                </div>
+                <span class="metric-sub num-tabular">{m.detail[locale]}</span>
+                <span class="metric-cue">
+                  <span>{destination.cue}</span>
+                  <span class="rtl-flip" aria-hidden="true">→</span>
+                </span>
+              </a>
+            );
+          })
         }
       </div>
     </div>
@@ -56,7 +79,7 @@ const { locale, heading, intro, jumpArticles, jumpBooks, jumpConf } = Astro.prop
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.45rem 0.75rem;
+    gap: 0.55rem 0.85rem;
     padding-top: 0.35rem;
     font-size: 0.9rem;
     color: var(--ink-muted);
@@ -64,56 +87,75 @@ const { locale, heading, intro, jumpArticles, jumpBooks, jumpConf } = Astro.prop
 
   .metrics-ledger {
     display: grid;
-    gap: 0.75rem;
+    gap: 0.85rem;
     padding-top: 1.2rem;
-    border-top: 2px solid var(--rule-strong);
+    border-top: 1px solid rgba(216, 163, 104, 0.28);
   }
 
   .metrics-cutoff {
     font-size: 0.82rem;
-    color: var(--oxide);
+    color: var(--sovereign-gold);
     font-weight: 600;
   }
 
   .metrics-row {
     display: grid;
     grid-template-columns: 1fr;
-    border-top: 1px solid var(--rule-mid);
-    border-bottom: 1px solid var(--rule-mid);
-    background-color: var(--paper-white);
+    gap: 0.85rem;
   }
 
-  @media (min-width: 720px) {
+  @media (min-width: 600px) {
+    .metrics-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 960px) {
     .metrics-row {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
   }
 
   .metric-cell {
-    display: grid;
-    gap: 0.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.28rem;
+    min-width: 0;
     padding: 1.05rem 1.15rem;
-    border-bottom: 1px solid var(--rule-light);
+    background: rgba(17, 34, 60, 0.84);
+    border: 1px solid rgba(216, 163, 104, 0.24);
+    border-top: 2px solid var(--sovereign-gold);
+    border-radius: var(--radius-plate, 4px);
+    color: var(--sovereign-ink);
+    text-decoration: none;
+    transition:
+      border-color 180ms ease,
+      background-color 180ms ease,
+      transform 220ms var(--ease-editorial);
   }
 
-  @media (min-width: 720px) {
-    .metric-cell {
-      border-bottom: 0;
-      border-inline-end: 1px solid var(--rule-light);
-    }
-    .metric-cell:last-child {
-      border-inline-end: 0;
-    }
+  .metric-cell:hover,
+  .metric-cell:focus-visible {
+    border-color: var(--sovereign-gold-bright);
+    border-top-color: var(--sovereign-gold-bright);
+    background-color: rgba(24, 46, 80, 0.96);
+    transform: translateY(-2px);
+  }
+
+  .metric-cell:focus-visible {
+    outline: 2px solid var(--sovereign-gold);
+    outline-offset: 2px;
   }
 
   .metric-source {
     font-size: 0.8rem;
     font-weight: 600;
-    color: var(--cobalt);
+    color: var(--sovereign-gold-bright);
   }
 
   .metric-main {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
     gap: 0.4rem;
   }
@@ -122,18 +164,42 @@ const { locale, heading, intro, jumpArticles, jumpBooks, jumpConf } = Astro.prop
     font-family: var(--font-display-en);
     font-size: 1.85rem;
     font-weight: 600;
-    color: var(--ink-1);
+    color: #ffffff;
     line-height: 1.05;
   }
 
   .metric-unit {
     font-size: 0.85rem;
-    color: var(--ink-2);
+    color: var(--sovereign-ink);
     font-weight: 600;
   }
 
   .metric-sub {
     font-size: 0.78rem;
-    color: var(--ink-muted);
+    color: var(--sovereign-muted);
+  }
+
+  .metric-cue {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: auto;
+    padding-top: 0.45rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--sovereign-gold);
+    transition: color 150ms ease;
+  }
+
+  .metric-cell:hover .metric-cue,
+  .metric-cell:focus-visible .metric-cue {
+    color: #ffffff;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .metric-cell,
+    .metric-cue {
+      transition: none;
+    }
   }
 </style>

@@ -9,21 +9,35 @@ interface Props {
 const { locale } = Astro.props;
 const isAr = locale === 'ar';
 const prefix = isAr ? '/ar' : '';
+const totalLabel = String(MOL_SYSTEMS.length).padStart(2, '0');
+const initial = MOL_SYSTEMS[0];
 
 const ui = isAr
   ? {
       dragHint: 'اسحب لتدوير النموذج البلوري ثلاثي الأبعاد',
-      pause: 'إيقاف التدوير',
-      resume: 'تشغيل التدوير',
+      pause: 'إيقاف',
+      resume: 'تدوير',
+      explore: 'استكشاف',
+      explain: 'شرح البنية',
+      modeAria: 'وضع التفاعل مع النموذج',
+      systemAria: 'اختيار النظام الكيميائي',
       inspectLink: 'تفاصيل المحور',
-      ariaLabel: 'عرض بلوري تفاعلي للأنظمة المدروسة',
+      ariaLabel: 'عرض بلوري تفاعلي ثلاثي الأبعاد للأنظمة المدروسة',
+      explainHeading: 'المعالم البنيوية الرئيسية',
+      noscriptNote: 'النموذج ثلاثي الأبعاد يتطلب تفعيل JavaScript. الملخص العلمي الكامل للأنظمة الخمسة متاح أدناه.',
     }
   : {
       dragHint: 'Drag structure to rotate crystal axes',
       pause: 'Pause',
       resume: 'Rotate',
+      explore: 'Explore',
+      explain: 'Explain',
+      modeAria: 'Structure inspection mode',
+      systemAria: 'Select research system',
       inspectLink: 'Research details',
-      ariaLabel: 'Interactive crystal structure schematic',
+      ariaLabel: 'Interactive three-dimensional crystal structure instrument',
+      explainHeading: 'Structural Feature Callouts',
+      noscriptNote: 'Interactive 3D canvas requires JavaScript. Structural summary of the five systems:',
     };
 ---
 
@@ -31,11 +45,37 @@ const ui = isAr
   class="crystal-figure"
   aria-label={ui.ariaLabel}
   data-molecular-stage
-  data-active-track="aurivillius"
+  data-active-track={initial.id}
+  data-stage-mode="explore"
+  data-locale={locale}
+  style={`--sys-accent: ${initial.accent}`}
 >
   <header class="figure-header">
-    <span class="figure-formula mono-value" data-crystal-formula>{MOL_SYSTEMS[0].formula}</span>
+    <div class="figure-title-cluster">
+      <span class="figure-accent-bar" aria-hidden="true"></span>
+      <span class="figure-formula formula-text" data-crystal-formula>{initial.formula}</span>
+    </div>
+
     <div class="figure-tools">
+      <div class="mode-switch" role="group" aria-label={ui.modeAria}>
+        <button
+          type="button"
+          class="mode-btn is-active"
+          data-stage-mode-btn="explore"
+          aria-pressed="true"
+        >
+          {ui.explore}
+        </button>
+        <button
+          type="button"
+          class="mode-btn"
+          data-stage-mode-btn="explain"
+          aria-pressed="false"
+        >
+          {ui.explain}
+        </button>
+      </div>
+
       <button
         type="button"
         class="figure-motion-btn"
@@ -46,19 +86,41 @@ const ui = isAr
       >
         {ui.pause}
       </button>
+
       <span class="figure-index mono-value" dir="ltr" data-stage-sector>
         <span data-sector-cur>01</span>
         <span aria-hidden="true">/</span>
-        <span>04</span>
+        <span>{totalLabel}</span>
       </span>
     </div>
   </header>
 
   <div class="crystal-viewport" title={ui.dragHint}>
-    <canvas class="crystal-canvas" data-molecular-canvas aria-hidden="true"></canvas>
+    <canvas
+      class="crystal-canvas"
+      data-molecular-canvas
+      role="img"
+      aria-label={`${initial.title[locale]} (${initial.formula}) — ${initial.caption[locale]}`}
+    ></canvas>
+    <p class="sr-only" data-molecular-sr>{initial.srDescription[locale]}</p>
+    <noscript>
+      <div class="crystal-noscript">
+        <p class="noscript-note">{ui.noscriptNote}</p>
+        <ul class="noscript-list">
+          {
+            MOL_SYSTEMS.map((sys) => (
+              <li>
+                <strong>{sys.shortLabel[locale]}</strong> (<span class="mono-value">{sys.formula}</span>):{' '}
+                {sys.caption[locale]}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </noscript>
   </div>
 
-  <div class="crystal-system-tabs" role="group" aria-label={ui.ariaLabel}>
+  <div class="crystal-system-tabs" role="group" aria-label={ui.systemAria}>
     {
       MOL_SYSTEMS.map((sys, idx) => (
         <button
@@ -66,9 +128,21 @@ const ui = isAr
           class:list={['system-tab', { 'is-active': idx === 0 }]}
           data-node-btn={sys.id}
           data-formula={sys.formula}
+          data-accent={sys.accent}
+          data-title={sys.title[locale]}
+          data-caption={sys.caption[locale]}
+          data-sr={sys.srDescription[locale]}
+          data-callouts={JSON.stringify(
+            sys.callouts.map((c) => ({
+              anchorIndex: c.anchorIndex,
+              label: c.label[locale],
+              preferSide: c.preferSide,
+            }))
+          )}
+          style={`--tab-accent: ${sys.accent}`}
           aria-pressed={idx === 0 ? 'true' : 'false'}
         >
-          {sys.shortLabel[locale]}
+          <span class="tab-label">{sys.shortLabel[locale]}</span>
         </button>
       ))
     }
@@ -80,10 +154,30 @@ const ui = isAr
         <div
           class:list={['caption-entry', { 'is-active': idx === 0 }]}
           data-node-panel={sys.id}
+          style={`--panel-accent: ${sys.accent}`}
           hidden={idx !== 0}
         >
+          <div class="caption-meta-row">
+            <span class="caption-question">{sys.question[locale]}</span>
+            <span class="caption-app">{sys.application[locale]}</span>
+          </div>
           <p class="caption-title">{sys.title[locale]}</p>
           <p class="caption-sub">{sys.caption[locale]}</p>
+
+          <div class="explain-card" data-explain-list hidden>
+            <span class="explain-heading">{ui.explainHeading}</span>
+            <ol class="explain-items">
+              {
+                sys.callouts.map((c) => (
+                  <li>
+                    <span class="explain-item-label">{c.label[locale]}</span>
+                    <span class="explain-item-detail">{c.detail[locale]}</span>
+                  </li>
+                ))
+              }
+            </ol>
+          </div>
+
           <a class="caption-link u-sweep" href={`${prefix}${sys.slug}`}>
             {ui.inspectLink}
           </a>
@@ -93,7 +187,7 @@ const ui = isAr
   </footer>
 
   <span class="sr-only" aria-live="polite" data-molecular-live>
-    {MOL_SYSTEMS[0].title[locale]}
+    {initial.title[locale]}
   </span>
 </section>
 
@@ -107,57 +201,119 @@ const ui = isAr
   .crystal-figure {
     display: grid;
     gap: 0.55rem;
+    --sys-accent: #173b6b;
   }
 
   .figure-header {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.75rem;
-    padding-bottom: 0.45rem;
-    border-bottom: 1px solid var(--rule-mid);
+    gap: 0.45rem 0.65rem;
+    padding-bottom: 0.55rem;
+    border-bottom: 1px solid rgba(216, 163, 104, 0.22);
+  }
+
+  @media (min-width: 440px) {
+    .figure-header {
+      flex-wrap: nowrap;
+    }
+  }
+
+  .figure-title-cluster {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-width: 0;
+  }
+
+  .figure-accent-bar {
+    width: 3px;
+    height: 1.05rem;
+    background-color: var(--sovereign-gold, #d8a368);
+    flex-shrink: 0;
   }
 
   .figure-formula {
-    font-size: 0.84rem;
+    font-size: 0.86rem;
     font-weight: 600;
-    color: var(--cobalt);
+    color: var(--sovereign-gold-bright, #ebc084);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .figure-tools {
     display: inline-flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: 0.52rem;
+    flex-shrink: 0;
+  }
+
+  .mode-switch {
+    display: inline-flex;
+    border: 1px solid rgba(216, 163, 104, 0.34);
+    border-radius: var(--radius-sharp);
+    background-color: rgba(8, 17, 32, 0.72);
+    overflow: hidden;
+  }
+
+  .mode-btn {
+    border: 0;
+    background: transparent;
+    padding: 0.18rem 0.52rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--sovereign-muted, #c5d2e3);
+    cursor: pointer;
+    transition: background-color var(--t-fast) ease, color var(--t-fast) ease;
+  }
+
+  .mode-btn:hover {
+    color: #ffffff;
+  }
+
+  .mode-btn.is-active {
+    background-color: var(--sovereign-gold, #d8a368);
+    color: #0b1628;
   }
 
   .figure-motion-btn {
     border: 0;
     background: transparent;
     padding: 0;
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     font-weight: 500;
-    color: var(--ink-muted);
+    color: var(--sovereign-muted, #c5d2e3);
     text-decoration: underline;
     cursor: pointer;
   }
 
   .figure-motion-btn:hover {
-    color: var(--cobalt);
+    color: var(--sovereign-gold-bright, #ebc084);
   }
 
   .figure-index {
     display: inline-flex;
     flex-direction: row;
-    gap: 0.2rem;
-    font-size: 0.76rem;
-    color: var(--ink-muted);
+    gap: 0.18rem;
+    font-size: 0.75rem;
+    color: var(--sovereign-muted, #c5d2e3);
   }
 
   .crystal-viewport {
     position: relative;
-    height: 276px;
-    background: transparent;
+    height: 316px;
+    background-color: #07101e;
+    border: 1px solid rgba(216, 163, 104, 0.24);
+    border-radius: var(--radius-sharp);
     overflow: hidden;
+  }
+
+  @media (min-width: 640px) {
+    .crystal-viewport {
+      height: 332px;
+    }
   }
 
   .crystal-canvas {
@@ -168,63 +324,163 @@ const ui = isAr
     touch-action: pan-y;
   }
 
+  [data-stage-mode='explain'] .crystal-canvas {
+    cursor: default;
+  }
+
   .crystal-canvas:active {
     cursor: grabbing;
+  }
+
+  .crystal-noscript {
+    position: absolute;
+    inset: 0;
+    padding: 1rem;
+    background-color: #0b1628;
+    overflow-y: auto;
+    font-size: 0.8rem;
+    color: var(--sovereign-muted, #c5d2e3);
+  }
+
+  .noscript-note {
+    font-weight: 600;
+    color: var(--sovereign-ink, #f7f5ef);
+    margin-bottom: 0.45rem;
+  }
+
+  .noscript-list {
+    margin: 0;
+    padding-inline-start: 1.1rem;
+    display: grid;
+    gap: 0.3rem;
   }
 
   .crystal-system-tabs {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem 1.15rem;
-    padding-block: 0.45rem;
-    border-top: 1px solid var(--rule-light);
-    border-bottom: 1px solid var(--rule-light);
+    gap: 0.2rem 0.95rem;
+    padding-block: 0.42rem;
+    border-top: 1px solid rgba(216, 163, 104, 0.22);
+    border-bottom: 1px solid rgba(216, 163, 104, 0.22);
   }
 
   .system-tab {
     border: 0;
     border-bottom: 2px solid transparent;
     background: transparent;
-    padding: 0.25rem 0;
-    font-size: 0.82rem;
+    padding: 0.24rem 0;
+    font-size: 0.8rem;
     font-weight: 600;
-    color: var(--ink-muted);
+    color: var(--sovereign-muted, #c5d2e3);
     cursor: pointer;
     transition: color var(--t-fast) ease, border-color var(--t-fast) ease;
   }
 
   .system-tab:hover {
-    color: var(--cobalt);
+    color: #ffffff;
   }
 
   .system-tab.is-active {
-    color: var(--cobalt);
-    border-bottom-color: var(--oxide);
+    color: var(--sovereign-gold-bright, #ebc084);
+    border-bottom-color: var(--sovereign-gold, #d8a368);
   }
 
   .figure-caption {
     display: grid;
-    gap: 0.2rem;
+    gap: 0.25rem;
     padding-top: 0.15rem;
   }
 
-  .caption-title {
-    font-size: 0.92rem;
+  .caption-entry {
+    display: grid;
+    gap: 0.26rem;
+  }
+
+  .caption-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 0.75rem;
+  }
+
+  .caption-question {
+    font-size: 0.78rem;
     font-weight: 600;
-    color: var(--ink-1);
+    color: var(--sovereign-gold-bright, #ebc084);
+  }
+
+  .caption-app {
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: #d6e1ef;
+    background-color: rgba(20, 38, 66, 0.9);
+    border: 1px solid rgba(216, 163, 104, 0.22);
+    padding: 0.08rem 0.44rem;
+    border-radius: var(--radius-sharp);
+  }
+
+  .caption-title {
+    font-size: 0.94rem;
+    font-weight: 600;
+    color: var(--sovereign-ink, #f7f5ef);
   }
 
   .caption-sub {
-    font-size: 0.82rem;
-    color: var(--ink-2);
+    font-size: 0.81rem;
+    color: var(--sovereign-muted, #c5d2e3);
     line-height: 1.5;
+  }
+
+  .explain-card {
+    margin-top: 0.35rem;
+    padding: 0.6rem 0.8rem;
+    background-color: rgba(11, 22, 40, 0.9);
+    border: 1px solid rgba(216, 163, 104, 0.28);
+    border-inline-start: 3px solid var(--sovereign-gold, #d8a368);
+    border-radius: var(--radius-sharp);
+    display: grid;
+    gap: 0.3rem;
+  }
+
+  .explain-heading {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--sovereign-gold, #d8a368);
+  }
+
+  .explain-items {
+    margin: 0;
+    padding-inline-start: 1.05rem;
+    display: grid;
+    gap: 0.24rem;
+    font-size: 0.77rem;
+    line-height: 1.44;
+    color: var(--sovereign-muted, #c5d2e3);
+  }
+
+  .explain-item-label {
+    font-weight: 600;
+    color: #ffffff;
+  }
+
+  .explain-item-detail::before {
+    content: ' — ';
+    color: var(--sovereign-gold, #d8a368);
   }
 
   .caption-link {
     font-size: 0.82rem;
     font-weight: 600;
-    color: var(--cobalt);
+    color: var(--sovereign-gold-bright, #ebc084);
     justify-self: start;
     margin-top: 0.15rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mode-btn,
+    .system-tab {
+      transition: none;
+    }
   }
 </style>

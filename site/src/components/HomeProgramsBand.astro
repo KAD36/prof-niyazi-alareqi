@@ -1,7 +1,13 @@
 ---
 import { RESEARCH_LINES } from '../data/researchLines';
 import type { Locale } from '../data/site';
-import { getHomeSectionCopy, LINE_FORMULAS, ROMAN_NUMERALS } from '../data/views/homeB';
+import {
+  getHomeSectionCopy,
+  LINE_DOMAINS,
+  LINE_FORMULAS,
+  PROGRAM_QUESTIONS,
+  ROMAN_NUMERALS,
+} from '../data/views/homeB';
 
 interface Props {
   locale: Locale;
@@ -12,93 +18,178 @@ const { locale, prefix } = Astro.props;
 const sectionCopy = getHomeSectionCopy(locale);
 ---
 
-<section class="band-white chapter-rule-top section-pad">
+<section class="band-vellum hair-rule-top section-pad">
   <div class="container stack-md">
-    <h2 class="h2-section">{sectionCopy.programsHeading}</h2>
+    <header class="programs-head">
+      <div class="stack-xs">
+        <h2 class="h2-section">{sectionCopy.programsHeading}</h2>
+        <p class="prose">{sectionCopy.programsIntro}</p>
+      </div>
+      <a href={`${prefix}/projects#research-map`} class="editorial-link map-cta">
+        <span>{sectionCopy.researchMapLink}</span>
+        <span class="rtl-flip" aria-hidden="true">→</span>
+      </a>
+    </header>
 
-    <ol class="programs-table">
+    <ol class="programs-dossier-grid">
       {
-        RESEARCH_LINES.map((line, idx) => (
-          <li class="program-row">
-            <div class="prog-num">
-              <span class="roman-idx">{ROMAN_NUMERALS[idx]}</span>
-              <span class="formula-code mono-value"><bdi dir="ltr">{LINE_FORMULAS[idx]}</bdi></span>
-            </div>
+        RESEARCH_LINES.map((line, idx) => {
+          const domain = LINE_DOMAINS[idx];
+          const extra = PROGRAM_QUESTIONS[line.slug];
+          return (
+            <li class:list={['program-dossier-card', 'monograph-plate', `dossier--${domain}`]}>
+              <div class="dossier-card-top">
+                <span class="dossier-roman">{ROMAN_NUMERALS[idx]}</span>
+                <span class="dossier-formula formula-text">
+                  <bdi dir="ltr">{LINE_FORMULAS[idx]}</bdi>
+                </span>
+                <span class="dossier-time num-tabular">{line.timeframe[locale]}</span>
+              </div>
 
-            <div class="prog-content stack-xs">
-              <h3 class="h3-card" transition:name={`line-title-${line.slug}`}>
-                <a href={`${prefix}/projects/${line.slug}`} class="u-sweep">
-                  {line.title[locale]}
+              <div class="dossier-card-body stack-xs">
+                <p class="dossier-cat">{line.category[locale]}</p>
+                <h3 class="h3-card dossier-title" transition:name={`line-title-${line.slug}`}>
+                  <a href={`${prefix}/projects/${line.slug}`} class="u-sweep">
+                    {line.title[locale]}
+                  </a>
+                </h3>
+                {extra && <p class="dossier-question">{extra.question[locale]}</p>}
+                {extra && <p class="dossier-app">{extra.application[locale]}</p>}
+              </div>
+
+              <div class="dossier-card-foot">
+                <a href={`${prefix}/projects/${line.slug}`} class="editorial-link">
+                  <span>{sectionCopy.programLink}</span>
+                  <span class="rtl-flip" aria-hidden="true">→</span>
                 </a>
-              </h3>
-              <p class="prog-summary">{line.summary[locale]}</p>
-              <p class="prog-meta">
-                <span>{line.category[locale]}</span> · <span class="num-tabular">{line.timeframe[locale]}</span>
-              </p>
-            </div>
-
-            <div class="prog-action">
-              <a href={`${prefix}/projects/${line.slug}`} class="editorial-link">
-                {sectionCopy.programLink}
-              </a>
-            </div>
-          </li>
-        ))
+              </div>
+            </li>
+          );
+        })
       }
     </ol>
   </div>
 </section>
 
 <style>
-  .programs-table {
+  .programs-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem 2rem;
+  }
+
+  .map-cta {
+    flex-shrink: 0;
+  }
+
+  .programs-dossier-grid {
     list-style: none;
     padding: 0;
     margin: 0;
-    border-top: 2px solid var(--rule-strong);
-  }
-
-  .program-row {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 0.75rem 1.75rem;
-    padding-block: 1.45rem;
-    border-bottom: 1px solid var(--rule-light);
+    gap: 1.5rem;
   }
 
   @media (min-width: 860px) {
-    .program-row {
-      grid-template-columns: 10.5rem minmax(0, 1fr) auto;
-      align-items: start;
+    .programs-dossier-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
-  .prog-num {
-    display: grid;
-    gap: 0.2rem;
+  .program-dossier-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.15rem;
+    padding: clamp(1.35rem, 2.5vw, 1.85rem);
   }
 
-  .roman-idx {
+  .dossier--cobalt {
+    --plate-accent: var(--domain-cobalt);
+    background-color: var(--domain-cobalt-wash);
+  }
+
+  .dossier--violet {
+    --plate-accent: var(--domain-violet);
+    background-color: var(--domain-violet-wash);
+  }
+
+  .dossier--teal {
+    --plate-accent: var(--domain-teal);
+    background-color: var(--domain-teal-wash);
+  }
+
+  .dossier--oxide {
+    --plate-accent: var(--domain-oxide);
+    background-color: var(--domain-oxide-wash);
+  }
+
+  .dossier-card-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.45rem 0.85rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--rule-light);
+  }
+
+  .dossier-roman {
     font-family: var(--font-display-en);
-    font-size: 1.4rem;
+    font-size: 1.3rem;
     font-weight: 600;
-    color: var(--cobalt);
     line-height: 1;
+    color: var(--plate-accent);
   }
 
-  .formula-code {
-    font-size: 0.76rem;
-    font-weight: 600;
-    color: var(--oxide);
-  }
-
-  .prog-summary {
-    font-size: 0.94rem;
-    color: var(--ink-2);
-    max-width: 66ch;
-  }
-
-  .prog-meta {
+  .dossier-formula {
     font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--ink-1);
+    padding: 0.16rem 0.56rem;
+    background-color: var(--paper-white);
+    border: 1px solid var(--rule-mid);
+    border-radius: var(--radius-sharp);
+  }
+
+  .dossier-time {
+    margin-inline-start: auto;
+    font-size: 0.79rem;
+    font-weight: 600;
     color: var(--ink-muted);
+  }
+
+  .dossier-cat {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--plate-accent);
+  }
+
+  .dossier--violet .dossier-cat {
+    color: var(--domain-solar);
+  }
+
+  .dossier-title {
+    color: var(--ink-1);
+  }
+
+  .dossier-question {
+    font-size: 0.94rem;
+    font-weight: 500;
+    color: var(--ink-1);
+    line-height: 1.56;
+  }
+
+  .dossier-app {
+    font-size: 0.84rem;
+    color: var(--ink-muted);
+    line-height: 1.5;
+  }
+
+  .dossier-card-foot {
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--rule-light);
   }
 </style>

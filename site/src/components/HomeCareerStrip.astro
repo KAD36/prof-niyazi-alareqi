@@ -1,0 +1,152 @@
+---
+import type { Locale } from '../data/site';
+import { CAREER_MILESTONES, getHomeSectionCopy } from '../data/views/homeB';
+
+interface Props {
+  locale: Locale;
+  prefix: string;
+}
+
+const { locale, prefix } = Astro.props;
+const sectionCopy = getHomeSectionCopy(locale);
+---
+
+<section class="band-recessed hair-rule-top section-pad">
+  <div class="container stack-md">
+    <header class="career-head">
+      <h2 class="h2-section">{sectionCopy.careerHeading}</h2>
+      <a href={`${prefix}/experience`} class="editorial-link">
+        <span>{sectionCopy.careerCta}</span>
+        <span class="rtl-flip" aria-hidden="true">→</span>
+      </a>
+    </header>
+
+    <ol class="career-timeline">
+      <div class="career-progress-rail" aria-hidden="true" data-career-rail></div>
+      {
+        CAREER_MILESTONES.map((step, idx) => (
+          <li class="milestone-item">
+            <div class="milestone-node-row">
+              <span class="milestone-pin" aria-hidden="true" />
+              <span class="milestone-year mono-value num-tabular">{step.year[locale]}</span>
+              {idx === CAREER_MILESTONES.length - 1 && <span class="milestone-current-bar" aria-hidden="true" />}
+            </div>
+            <h3 class="milestone-title">{step.title[locale]}</h3>
+            <p class="milestone-detail">{step.detail[locale]}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .career-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.75rem 2rem;
+  }
+
+  .career-timeline {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    position: relative;
+    border-inline-start: 2px solid var(--rule-mid);
+    padding-inline-start: 1.35rem;
+    gap: 1.4rem;
+  }
+
+  .career-progress-rail {
+    display: none;
+  }
+
+  @media (min-width: 900px) {
+    .career-timeline {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      border-inline-start: 0;
+      padding-inline-start: 0;
+      border-top: 2px solid var(--rule-mid);
+      padding-top: 1.25rem;
+      gap: 1.25rem;
+    }
+
+    .career-progress-rail {
+      display: block;
+      position: absolute;
+      top: -2px;
+      inset-inline: 0;
+      height: 2px;
+      background-color: var(--cobalt);
+      transform-origin: left center;
+      pointer-events: none;
+    }
+
+    html[dir='rtl'] .career-progress-rail {
+      transform-origin: right center;
+    }
+  }
+
+  .milestone-item {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 0.4rem;
+  }
+
+  .milestone-node-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    position: relative;
+  }
+
+  .milestone-pin {
+    position: absolute;
+    inset-inline-start: calc(-1.35rem - 6px);
+    top: 0.35rem;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: var(--cobalt);
+    border: 2px solid var(--paper-white);
+    box-shadow: 0 0 0 1px var(--cobalt);
+  }
+
+  @media (min-width: 900px) {
+    .milestone-pin {
+      inset-inline-start: 0;
+      top: calc(-1.25rem - 6px);
+    }
+  }
+
+  .milestone-year {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--oxide);
+  }
+
+  .milestone-title {
+    font-family: var(--font-display-en);
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--ink-1);
+  }
+
+  html[lang='ar'] .milestone-title {
+    font-family: var(--font-display-ar);
+    font-weight: 700;
+    line-height: 1.42;
+  }
+
+  .milestone-detail {
+    font-size: 0.85rem;
+    color: var(--ink-2);
+    line-height: 1.55;
+  }
+</style>

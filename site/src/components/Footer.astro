@@ -1,5 +1,5 @@
 ---
-import { IDENTITY, NAV_ITEMS, VERIFIED_PROFILES, type Locale } from '../data/site';
+import { IDENTITY, NAV_ITEMS, VERIFIED_METRICS, VERIFIED_PROFILES, type Locale } from '../data/site';
 
 interface Props {
   locale: Locale;
@@ -7,37 +7,60 @@ interface Props {
 
 const { locale } = Astro.props;
 const isAr = locale === 'ar';
+const prefix = isAr ? '/ar' : '';
 const phoneHref = `tel:${IDENTITY.phone.replace(/[^+\d]/g, '')}`;
 
 const labels = isAr
   ? {
-      sectionsTitle: 'أقسام الموقع',
-      profilesTitle: 'التواصل والمعرّفات البحثية',
+      sectionsTitle: 'فهرس الموقع',
+      profilesTitle: 'المراسلات والمعرّفات البحثية',
       summary:
-        'الصفحة الأكاديمية الرسمية الموثقة استناداً إلى السيرة الذاتية المعتمدة وقواعد البيانات العلمية (ORCID وScopus وباحث جوجل).',
+        'سجل أكاديمي موثّق استناداً إلى السيرة الذاتية المعتمدة وقواعد البيانات العلمية المحكّمة (ORCID وScopus وباحث جوجل).',
       location: 'جامعة تعز (الجمهورية اليمنية) · المعهد المشترك للبحوث النووية JINR (دوبنا، روسيا)',
-      copyright: '© 2026 أ.د. نيازي عبد المولى سالم العريقي',
+      booksSpotlight: 'دليل الكتب والمؤلفات الـ 13',
+      cutoff: VERIFIED_METRICS.cutoff.ar,
+      lastUpdated: 'آخر تحديث: سبتمبر 2026',
+      copyrightPrefix: '© 2026 أ.د. نيازي عبد المولى سالم ',
+      surname: 'العريقي',
     }
   : {
-      sectionsTitle: 'Site Navigation',
+      sectionsTitle: 'Monograph Sections',
       profilesTitle: 'Correspondence & Researcher IDs',
       summary:
         'Faculty research archive maintained from curriculum vitae records and verified publication registries (ORCID, Scopus, Google Scholar).',
       location: 'Taiz University (Republic of Yemen) · Joint Institute for Nuclear Research (Dubna, Russia)',
-      copyright: '© 2026 Prof. Niyazi A. S. Al-Areqi',
+      booksSpotlight: '13 Textbooks & Lab Manuals',
+      cutoff: VERIFIED_METRICS.cutoff.en,
+      lastUpdated: 'Last updated: September 2026',
+      copyrightPrefix: '© 2026 Prof. Niyazi A. S. ',
+      surname: 'Al-Areqi',
     };
 ---
 
 <footer class="faculty-footer band-press">
   <div class="container footer-grid">
-    <div class="stack-xs">
-      <p class="footer-brand">{IDENTITY.fullName[locale]}</p>
+    <div class="footer-col-identity stack-xs">
+      <p class="footer-brand">
+        {
+          isAr ? (
+            <>أ.د. نيازي عبد المولى سالم <span class="no-break">العريقي</span></>
+          ) : (
+            <>Prof. Niyazi A. S. <span class="no-break">Al-Areqi</span></>
+          )
+        }
+      </p>
       <p class="footer-role">{IDENTITY.academicTitle[locale]}</p>
       <p class="footer-summary">{labels.summary}</p>
       <p class="footer-loc">{labels.location}</p>
+      <div class="footer-books-pill">
+        <a class="footer-books-link u-sweep" href={`${prefix}/books`}>
+          {labels.booksSpotlight}
+          <span class="rtl-flip" aria-hidden="true">→</span>
+        </a>
+      </div>
     </div>
 
-    <div class="stack-xs">
+    <div class="footer-col-nav stack-xs">
       <p class="footer-col-title">{labels.sectionsTitle}</p>
       <ul class="footer-list">
         {
@@ -52,7 +75,7 @@ const labels = isAr
       </ul>
     </div>
 
-    <div class="stack-xs">
+    <div class="footer-col-contact stack-xs">
       <p class="footer-col-title">{labels.profilesTitle}</p>
       <ul class="footer-list">
         <li>
@@ -79,14 +102,21 @@ const labels = isAr
   </div>
 
   <div class="container footer-bottom">
-    <p>{labels.copyright}</p>
+    <p>
+      {labels.copyrightPrefix}<span class="no-break">{labels.surname}</span>
+    </p>
+    <p class="footer-updated">
+      <span>{labels.lastUpdated}</span>
+      <span aria-hidden="true">·</span>
+      <span>{labels.cutoff}</span>
+    </p>
   </div>
 </footer>
 
 <style>
   .faculty-footer {
-    border-top: 2px solid var(--press-border);
-    padding-block: clamp(2.4rem, 4.5vw, 3.6rem) 1.8rem;
+    border-top: 2px solid var(--press-gold);
+    padding-block: clamp(2.6rem, 4.5vw, 3.8rem) 2rem;
     background-color: var(--press-bg);
     color: var(--press-ink);
   }
@@ -94,20 +124,20 @@ const labels = isAr
   .footer-grid {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 2.2rem;
-    padding-bottom: 1.9rem;
+    gap: 2.25rem 2.75rem;
+    padding-bottom: 2rem;
     border-bottom: 1px solid var(--press-border);
   }
 
   @media (min-width: 820px) {
     .footer-grid {
-      grid-template-columns: 1.45fr 0.78fr 1fr;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.78fr) minmax(0, 1.05fr);
     }
   }
 
   .footer-brand {
     font-family: var(--font-display-en);
-    font-size: 1.18rem;
+    font-size: 1.2rem;
     font-weight: 600;
     color: var(--press-ink);
   }
@@ -118,7 +148,7 @@ const labels = isAr
   }
 
   .footer-role {
-    font-size: 0.89rem;
+    font-size: 0.9rem;
     font-weight: 500;
     color: var(--press-gold);
   }
@@ -127,14 +157,29 @@ const labels = isAr
   .footer-loc {
     font-size: 0.87rem;
     color: var(--press-muted);
-    max-width: 46ch;
+    max-width: 48ch;
+    line-height: 1.6;
+  }
+
+  .footer-books-pill {
+    padding-top: 0.35rem;
+  }
+
+  .footer-books-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.87rem;
+    font-weight: 600;
+    color: var(--press-gold);
   }
 
   .footer-col-title {
-    font-size: 0.84rem;
+    font-size: 0.85rem;
     font-weight: 600;
     color: var(--press-gold);
-    padding-bottom: 0.3rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 1px solid var(--press-border);
   }
 
   .footer-list {
@@ -142,7 +187,7 @@ const labels = isAr
     padding: 0;
     margin: 0;
     display: grid;
-    gap: 0.45rem;
+    gap: 0.48rem;
   }
 
   .footer-link {
@@ -156,8 +201,21 @@ const labels = isAr
   }
 
   .footer-bottom {
-    padding-top: 1.15rem;
-    font-size: 0.8rem;
+    padding-top: 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem 1.5rem;
+    font-size: 0.81rem;
     color: var(--press-muted);
+  }
+
+  .footer-updated {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--press-ink);
   }
 </style>

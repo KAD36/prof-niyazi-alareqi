@@ -16,13 +16,37 @@ interface Props {
 
 const { slug, locale, title, subtitle, stages } = Astro.props;
 const isAr = locale === 'ar';
+
+const domainAccent =
+  slug === 'bimevox-solid-electrolytes'
+    ? '#173B6B'
+    : slug === 'photocatalysis-nuclear-tracks'
+      ? '#945B12'
+      : slug === 'dft-bioinorganic-analytical'
+        ? '#12585E'
+        : '#8F351A';
+
 const figureCaptionLabel = isAr ? 'التمثيل التخطيطي والمنحنى القياسي' : 'Experimental Schematic & Quantitative Plot';
+const inspectHint = isAr ? 'مرّر المؤشر على المنحنى لقراءة القيم' : 'Hover curve to inspect coordinates';
+const initialCaption = stages[0]?.caption || '';
+const initialLabel = stages[0]?.label || '';
 ---
 
-<section class="scientific-figure stack-sm" data-concept-visual data-chem-visual data-slug={slug}>
+<section
+  class="scientific-figure stack-sm"
+  data-concept-visual
+  data-chem-visual
+  data-slug={slug}
+  data-locale={locale}
+  data-base-title={title}
+  style={`--domain-accent: ${domainAccent}`}
+>
   <header class="figure-top">
-    <div class="stack-xs">
-      <span class="figure-kind">{figureCaptionLabel}</span>
+    <div class="figure-title-wrap stack-xs">
+      <div class="figure-meta-line">
+        <span class="figure-kind">{figureCaptionLabel}</span>
+        <span class="figure-hint">{inspectHint}</span>
+      </div>
       <h2 class="figure-heading">{title}</h2>
     </div>
   </header>
@@ -45,11 +69,30 @@ const figureCaptionLabel = isAr ? 'التمثيل التخطيطي والمنح�
   </div>
 
   <div class="plot-frame">
-    <canvas class="plot-canvas" data-concept-canvas aria-hidden="true"></canvas>
+    <canvas
+      class="plot-canvas"
+      data-concept-canvas
+      role="img"
+      aria-label={`${title} (${initialLabel}) — ${initialCaption}`}
+    ></canvas>
+    <p class="sr-only" data-chem-sr>{`${title} — ${initialLabel}: ${initialCaption}`}</p>
+    <noscript>
+      <div class="plot-noscript">
+        <ol class="noscript-stages">
+          {
+            stages.map((st) => (
+              <li>
+                <strong>{st.label}:</strong> {st.caption}
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </noscript>
   </div>
 
   <figcaption class="figure-caption-note">
-    <p class="stage-detail" data-stage-detail>{stages[0]?.caption}</p>
+    <p class="stage-detail" data-stage-detail>{initialCaption}</p>
     <p class="stage-footnote">{subtitle}</p>
   </figcaption>
 </section>
@@ -64,9 +107,9 @@ const figureCaptionLabel = isAr ? 'التمثيل التخطيطي والمنح�
   .scientific-figure {
     background-color: var(--paper-white);
     border: 1px solid var(--rule-light);
-    border-top: 2px solid var(--cobalt);
+    border-top: 2px solid var(--domain-accent, var(--cobalt));
     border-radius: var(--radius-sharp);
-    padding: clamp(1.1rem, 2.5vw, 1.65rem);
+    padding: clamp(1rem, 2.5vw, 1.6rem);
   }
 
   .figure-top {
@@ -74,21 +117,34 @@ const figureCaptionLabel = isAr ? 'التمثيل التخطيطي والمنح�
     border-bottom: 1px solid var(--rule-light);
   }
 
+  .figure-meta-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35rem 1rem;
+  }
+
   .figure-kind {
     font-size: 0.78rem;
-    font-weight: 600;
-    color: var(--oxide);
+    font-weight: 700;
+    color: var(--domain-accent, var(--oxide));
+  }
+
+  .figure-hint {
+    font-size: 0.73rem;
+    color: var(--ink-muted);
   }
 
   .figure-heading {
-    font-size: clamp(1.12rem, 1.8vw, 1.38rem);
+    font-size: clamp(1.1rem, 1.8vw, 1.38rem);
     color: var(--ink-1);
   }
 
   .stage-strip {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem 1.25rem;
+    gap: 0.45rem 1.15rem;
     border-bottom: 1px solid var(--rule-light);
     padding-bottom: 0.35rem;
   }
@@ -99,39 +155,64 @@ const figureCaptionLabel = isAr ? 'التمثيل التخطيطي والمنح�
     background: transparent;
     padding: 0.35rem 0;
     color: var(--ink-muted);
-    font-size: 0.86rem;
+    font-size: 0.85rem;
     font-weight: 600;
     cursor: pointer;
     transition: color var(--t-fast) ease, border-color var(--t-fast) ease;
   }
 
   .stage-tab:hover {
-    color: var(--cobalt);
+    color: var(--domain-accent, var(--cobalt));
   }
 
   .stage-tab.is-active {
-    color: var(--cobalt);
-    border-bottom-color: var(--oxide);
+    color: var(--ink-1);
+    border-bottom-color: var(--domain-accent, var(--oxide));
   }
 
   .plot-frame {
-    height: 280px;
+    position: relative;
+    height: 430px;
     border: 1px solid var(--rule-light);
     background-color: #ffffff;
     border-radius: var(--radius-sharp);
     overflow: hidden;
   }
 
+  @media (min-width: 600px) {
+    .plot-frame {
+      height: 312px;
+    }
+  }
+
   .plot-canvas {
     width: 100%;
     height: 100%;
     display: block;
+    cursor: crosshair;
+  }
+
+  .plot-noscript {
+    position: absolute;
+    inset: 0;
+    padding: 1rem;
+    background-color: #fbf9f4;
+    font-size: 0.84rem;
+    color: var(--ink-2);
+    overflow-y: auto;
+  }
+
+  .noscript-stages {
+    margin: 0;
+    padding-inline-start: 1.2rem;
+    display: grid;
+    gap: 0.45rem;
   }
 
   .figure-caption-note {
     margin: 0;
     padding-inline-start: 0.85rem;
-    border-inline-start: 2px solid var(--oxide);
+    border-inline-start: 2px solid var(--domain-accent, var(--oxide));
     display: grid;
     gap: 0.2rem;
   }
@@ -145,5 +226,11 @@ const figureCaptionLabel = isAr ? 'التمثيل التخطيطي والمنح�
   .stage-footnote {
     font-size: 0.83rem;
     color: var(--ink-muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .stage-tab {
+      transition: none;
+    }
   }
 </style>

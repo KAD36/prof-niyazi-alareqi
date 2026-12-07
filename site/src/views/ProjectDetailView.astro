@@ -26,6 +26,8 @@ const activeVis =
         : VIS_B.polymers[locale];
 
 const labels = getDetailLabels(locale);
+const isAr = locale === 'ar';
+const backToLinesLabel = isAr ? 'العودة إلى المحاور البحثية' : 'Back to research lines';
 const currentIndex = RESEARCH_LINES.findIndex((item) => item.slug === line.slug);
 const nextLine = RESEARCH_LINES[(currentIndex + 1) % RESEARCH_LINES.length];
 
@@ -44,17 +46,33 @@ const jsonLd = {
   title={`${line.title[locale]} — ${IDENTITY.shortName[locale]}`}
   description={line.summary[locale]}
   currentPath={currentPath}
+  ogImage="/og-projects.jpg"
   schemaExtras={[jsonLd]}
 >
   <div class="read-progress-rail" aria-hidden="true" data-gsap="read-progress"></div>
 
-  <section class="band-vellum section-pad">
+  <section class="band-sovereign section-pad">
     <div class="container stack-md">
-      <nav aria-label={UI_STRINGS.breadcrumbAria[locale]} class="breadcrumb">
-        <a href={`${prefix}/projects`} class="u-sweep">{labels.researchLines}</a>
-        <span aria-hidden="true">/</span>
-        <span>{line.category[locale]}</span>
-      </nav>
+      <div class="detail-top-bar">
+        <nav aria-label={UI_STRINGS.breadcrumbAria[locale]} class="breadcrumb">
+          <a href={`${prefix}/projects`} class="u-sweep">{labels.researchLines}</a>
+          <span aria-hidden="true">/</span>
+          <span>{line.category[locale]}</span>
+        </nav>
+
+        <a href={`${prefix}/projects`} class="btn btn--sovereign-ghost back-lines-btn">
+          <svg class="dir-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path
+              d="M13 8H3.5m0 0L7.5 4M3.5 8l4 4"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span>{backToLinesLabel}</span>
+        </a>
+      </div>
 
       <div class="stack-sm">
         <h1 class="h1-hero" transition:name={`line-title-${line.slug}`}>{line.title[locale]}</h1>
@@ -130,22 +148,44 @@ const jsonLd = {
 </BaseLayout>
 
 <style>
+  .detail-top-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+  }
+
   .breadcrumb {
     display: flex;
     flex-wrap: wrap;
     gap: 0.45rem;
     font-size: 0.84rem;
-    color: var(--ink-muted);
+    color: var(--sovereign-muted);
   }
 
   .breadcrumb a {
-    color: var(--cobalt);
+    color: var(--sovereign-gold-bright);
     font-weight: 600;
+  }
+
+  .back-lines-btn {
+    min-height: 44px;
+    padding: 0.5rem 1rem;
+    font-size: 0.86rem;
+  }
+
+  .dir-arrow {
+    flex-shrink: 0;
+  }
+
+  :global(html[dir='rtl']) .dir-arrow {
+    transform: scaleX(-1);
   }
 
   .lead-text {
     font-size: 1.07rem;
-    color: var(--ink-2);
+    color: var(--sovereign-muted);
   }
 
   .dossier-meta-strip {
@@ -153,8 +193,8 @@ const jsonLd = {
     grid-template-columns: 1fr;
     gap: 1rem 1.5rem;
     padding-block: 1rem;
-    border-top: 1px solid var(--rule-mid);
-    border-bottom: 1px solid var(--rule-mid);
+    border-top: 1px solid rgba(216, 163, 104, 0.24);
+    border-bottom: 1px solid rgba(216, 163, 104, 0.24);
   }
 
   @media (min-width: 780px) {
@@ -166,14 +206,14 @@ const jsonLd = {
   .dossier-meta-strip dt {
     font-size: 0.76rem;
     font-weight: 600;
-    color: var(--oxide);
+    color: var(--sovereign-gold);
     margin-bottom: 0.18rem;
   }
 
   .dossier-meta-strip dd {
     font-size: 0.92rem;
     font-weight: 600;
-    color: var(--ink-1);
+    color: var(--sovereign-ink);
   }
 
   .detail-grid {
@@ -222,7 +262,12 @@ const jsonLd = {
   }
 
   .chapter-block {
-    padding-bottom: 1.5rem;
-    border-bottom: 1px solid var(--rule-light);
+    background: var(--paper-white, #ffffff);
+    border: 1px solid var(--rule-light, #d9d3c7);
+    border-inline-start: 3px solid var(--cobalt, #173b6b);
+    border-radius: 3px;
+    padding: clamp(1.25rem, 2.5vw, 1.75rem);
+    scroll-margin-top: calc(var(--header-height, 76px) + 1.25rem);
+    box-shadow: var(--plate-shadow);
   }
 </style>

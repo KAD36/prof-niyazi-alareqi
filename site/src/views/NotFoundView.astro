@@ -10,23 +10,26 @@ const { locale } = Astro.props;
 const isAr = locale === 'ar';
 const homeHref = isAr ? '/ar' : '/';
 const resHref = isAr ? '/ar/research' : '/research';
+const booksHref = isAr ? '/ar/books' : '/books';
 
 const copy = isAr
   ? {
       title: `الصفحة غير موجودة — ${IDENTITY.shortName.ar}`,
       desc: 'الصفحة المطلوبة غير متوفرة في هذا المسار.',
       heading: 'الصفحة غير موجودة (404)',
-      body: 'قد يكون الرابط قد تغيّر أو أن المسار غير مسجل. يمكنك العودة إلى الصفحة الرئيسية أو استعراض فهرس الأبحاث الـ 77 مباشرة.',
+      body: 'قد يكون الرابط قد تغيّر أو أن المسار غير مسجل. يمكنك العودة إلى الصفحة الرئيسية أو تصفح الأبحاث المنشورة والكتب الجامعية مباشرة.',
       home: 'العودة إلى الرئيسية',
       research: 'الأبحاث المنشورة (77)',
+      books: 'الكتب والأدلة (13)',
     }
   : {
       title: `Page Not Found — ${IDENTITY.shortName.en}`,
       desc: 'The requested page could not be found.',
       heading: 'Page Not Found (404)',
-      body: 'The requested URL is not active on this faculty website. Return to the main profile or open the complete 77-article publications index.',
-      home: 'Return to Profile',
+      body: 'The requested URL is not active on this academic website. Return to the main monograph overview, open the 77-article publications index, or browse the 13 textbooks and manuals.',
+      home: 'Return to Overview',
       research: 'Publications (77)',
+      books: 'Books & Manuals (13)',
     };
 ---
 
@@ -37,23 +40,37 @@ const copy = isAr
   currentPath={isAr ? '/ar/404' : '/404'}
   noindex={true}
 >
-  <section class="band-vellum section-pad">
-    <div class="container stack-md">
-      <h1 class="h1-hero">{copy.heading}</h1>
-      <p class="prose">{copy.body}</p>
-      <div class="notfound-actions">
-        <a href={homeHref} class="btn btn--cobalt">{copy.home}</a>
-        <a href={resHref} class="btn btn--outline">{copy.research}</a>
+  <section class="band-sovereign section-pad">
+    <div class="container">
+      <div class="notfound-plate stack-md">
+        <h1 class="h1-hero">{copy.heading}</h1>
+        <p class="prose">{copy.body}</p>
+        <div class="notfound-actions">
+          <a href={homeHref} class="btn btn--press">{copy.home}</a>
+          <a href={resHref} class="btn btn--sovereign-ghost">{copy.research}</a>
+          <a href={booksHref} class="editorial-link">{copy.books}</a>
+        </div>
       </div>
     </div>
   </section>
 </BaseLayout>
 
 <style>
+  .notfound-plate {
+    background-color: rgba(17, 34, 60, 0.86);
+    border: 1px solid var(--sovereign-border);
+    border-top: 3px solid var(--sovereign-gold);
+    border-radius: var(--radius-plate);
+    box-shadow: 0 24px 52px rgba(3, 8, 18, 0.45);
+    padding: clamp(1.75rem, 4vw, 3rem);
+    max-width: 780px;
+  }
+
   .notfound-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.9rem;
+    align-items: center;
+    gap: 0.9rem 1.25rem;
     padding-top: 0.4rem;
   }
 </style>

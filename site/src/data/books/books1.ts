@@ -11,6 +11,7 @@ export const BOOKS_1: AcademicBook[] = [
     year: '2026',
     url: 'https://alsaeeduni.edu.ye/en/images/pdf/Book4.pdf',
     language: 'AR',
+    category: 'manual',
   },
   {
     id: 12,
@@ -22,6 +23,7 @@ export const BOOKS_1: AcademicBook[] = [
     year: '2026',
     url: 'https://alsaeeduni.edu.ye/en/images/pdf/Book9.pdf',
     language: 'AR',
+    category: 'translation',
   },
   {
     id: 11,
@@ -33,6 +35,7 @@ export const BOOKS_1: AcademicBook[] = [
     year: '2026',
     url: 'https://alsaeeduni.edu.ye/en/images/pdf/Book8.pdf',
     language: 'AR',
+    category: 'textbook',
   },
   {
     id: 10,
@@ -44,6 +47,7 @@ export const BOOKS_1: AcademicBook[] = [
     year: '2026',
     url: 'https://alsaeeduni.edu.ye/en/images/pdf/Book5.pdf',
     language: 'AR',
+    category: 'textbook',
   },
   {
     id: 9,
@@ -55,6 +59,7 @@ export const BOOKS_1: AcademicBook[] = [
     year: '2026',
     url: 'https://alsaeeduni.edu.ye/en/images/pdf/Book3.pdf',
     language: 'AR',
+    category: 'manual',
   },
   {
     id: 8,
@@ -66,6 +71,7 @@ export const BOOKS_1: AcademicBook[] = [
     year: '2026',
     url: 'https://alsaeeduni.edu.ye/en/images/pdf/Book2.pdf',
     language: 'AR',
+    category: 'textbook',
   },
   {
     id: 7,
@@ -77,6 +83,7 @@ export const BOOKS_1: AcademicBook[] = [
     year: '2026',
     url: 'https://alsaeeduni.edu.ye/en/images/pdf/Book1.pdf',
     language: 'AR',
+    category: 'textbook',
   },
   {
     id: 6,
@@ -87,6 +94,7 @@ export const BOOKS_1: AcademicBook[] = [
     year: '2026',
     url: 'https://elib.gstu.by/handle/220612/44632',
     language: 'EN',
+    category: 'textbook',
   },
   {
     id: 5,
@@ -97,5 +105,6 @@ export const BOOKS_1: AcademicBook[] = [
     year: '2026',
     url: 'https://elib.gstu.by/handle/220612/44627',
     language: 'EN',
+    category: 'textbook',
   },
 ];

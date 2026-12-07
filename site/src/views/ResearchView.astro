@@ -39,6 +39,7 @@ const jsonLd = {
   title={meta.title}
   description={meta.description}
   currentPath={currentPath}
+  ogImage="/og-research.jpg"
   schemaExtras={[jsonLd]}
 >
   <ResearchHeaderBand
@@ -103,7 +104,7 @@ const jsonLd = {
       <ResearchCatalogueList
         locale={locale}
         copyBibtex={copy.copyBibtex}
-        copiedBibtex={copy.copiedBibtex}
+        copiedBibtex={locale === 'ar' ? 'تم النسخ إلى الحافظة' : 'Copied to clipboard'}
       />
     </div>
   </section>
@@ -119,6 +120,10 @@ const jsonLd = {
 </BaseLayout>
 
 <style>
+  #articles-catalogue {
+    scroll-margin-top: calc(var(--header-height, 76px) + 1rem);
+  }
+
   .catalogue-head {
     display: flex;
     flex-wrap: wrap;
@@ -134,9 +139,6 @@ const jsonLd = {
   }
 
   .archive-toolbar {
-    position: sticky;
-    top: var(--header-height);
-    z-index: 30;
     background-color: rgba(255, 255, 255, 0.96);
     backdrop-filter: blur(8px);
     padding-block: 0.85rem;
@@ -144,8 +146,22 @@ const jsonLd = {
     border-bottom: 1px solid var(--rule-mid);
   }
 
+  @media (min-width: 720px) {
+    .archive-toolbar {
+      position: sticky;
+      top: var(--header-height, 76px);
+      z-index: 30;
+    }
+  }
+
+  .archive-toolbar :focus-visible {
+    outline: 2px solid var(--cobalt);
+    outline-offset: 2px;
+  }
+
   .search-input {
     width: 100%;
+    min-height: 42px;
     padding: 0.65rem 0.95rem;
     border: 1px solid var(--rule-mid);
     border-radius: var(--radius-sharp);
@@ -154,37 +170,55 @@ const jsonLd = {
     font-size: 0.94rem;
   }
 
-  .search-input:focus {
+  .search-input:focus-visible {
     outline: 2px solid var(--cobalt);
-    outline-offset: 0;
+    outline-offset: 2px;
     background-color: var(--paper-white);
   }
 
   .filter-bar {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem 0.95rem;
+    align-items: center;
+    gap: 0.35rem 0.65rem;
   }
 
   .filter-btn {
-    border: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-height: 38px;
+    border: 1px solid transparent;
     border-bottom: 2px solid transparent;
+    border-radius: var(--radius-sharp, 2px);
     background: transparent;
-    padding: 0.35rem 0;
+    padding: 0.35rem 0.55rem;
     color: var(--ink-muted);
     font-size: 0.84rem;
     font-weight: 600;
+    line-height: 1.25;
+    text-align: start;
     cursor: pointer;
-    transition: color var(--t-fast) ease, border-color var(--t-fast) ease;
+    transition:
+      color var(--t-fast) ease,
+      border-color var(--t-fast) ease,
+      background-color var(--t-fast) ease;
   }
 
   .filter-btn:hover {
     color: var(--cobalt);
+    background-color: var(--cobalt-soft, #eaf0f7);
   }
 
   .filter-btn.is-active {
     color: var(--cobalt);
     border-bottom-color: var(--oxide);
+    background-color: var(--paper-bg);
+  }
+
+  .filter-btn:focus-visible {
+    outline: 2px solid var(--cobalt);
+    outline-offset: 2px;
   }
 
   .empty-note {
@@ -201,9 +235,21 @@ const jsonLd = {
   }
 
   .reset-btn {
+    min-height: 38px;
     border: 0;
     background: transparent;
-    padding: 0;
+    padding: 0.25rem 0.15rem;
     cursor: pointer;
+  }
+
+  .reset-btn:focus-visible {
+    outline: 2px solid var(--cobalt);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .filter-btn {
+      transition: none;
+    }
   }
 </style>

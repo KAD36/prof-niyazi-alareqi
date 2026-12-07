@@ -1,5 +1,6 @@
 ---
 import { ACADEMIC_BOOKS, CONFERENCE_HIGHLIGHTS } from '../data/booksAndConferences';
+import { BOOK_CATEGORY_LABELS } from '../data/views/booksCopy';
 import type { Locale } from '../data/site';
 
 interface Props {
@@ -12,6 +13,26 @@ interface Props {
 }
 
 const { locale, booksHeading, booksLead, openBook, confHeading, confLead } = Astro.props;
+const isAr = locale === 'ar';
+const prefix = isAr ? '/ar' : '';
+
+const textbookCount = ACADEMIC_BOOKS.filter((b) => b.category === 'textbook').length;
+const translationCount = ACADEMIC_BOOKS.filter((b) => b.category === 'translation').length;
+const manualCount = ACADEMIC_BOOKS.filter((b) => b.category === 'manual').length;
+
+const showcaseBanner = isAr
+  ? {
+      title: 'استعرض المعرض التخصصي للكتب والترجمات والأدلة المخبرية',
+      breakdown: `${textbookCount} كتب منهجية · ${translationCount === 1 ? 'ترجمة واحدة' : `${translationCount} ترجمات`} · ${manualCount} أدلة مخبرية`,
+      cta: 'فتح معرض الكتب الكامل',
+      inquiry: 'طبعة جامعية / قسمية معتمدة · استفسار مباشر',
+    }
+  : {
+      title: 'Explore dedicated Books, Translations & Manuals showcase',
+      breakdown: `${textbookCount} Textbooks · ${translationCount} Translation · ${manualCount} Lab Manuals`,
+      cta: 'Open Books Showcase',
+      inquiry: 'Institutional / Departmental Edition · Direct inquiry',
+    };
 ---
 
 <section id="books-press" class="band-press chapter-rule-gold section-pad">
@@ -21,35 +42,56 @@ const { locale, booksHeading, booksLead, openBook, confHeading, confLead } = Ast
       <p class="prose press-lead">{booksLead}</p>
     </header>
 
+    <div class="books-showcase-banner">
+      <div class="showcase-banner-copy stack-xs">
+        <strong class="showcase-banner-title">{showcaseBanner.title}</strong>
+        <span class="showcase-banner-meta num-tabular">{showcaseBanner.breakdown}</span>
+      </div>
+      <a href={`${prefix}/books`} class="btn btn--press showcase-banner-cta">
+        <span>{showcaseBanner.cta}</span>
+        <span aria-hidden="true" class="rtl-flip">→</span>
+      </a>
+    </div>
+
     <ol class="books-catalog">
       {
-        ACADEMIC_BOOKS.map((book) => (
-          <li class="book-entry">
-            <div class="book-entry-meta">
-              <span class="book-id num-tabular">({book.id})</span>
-              <span class="book-lang">{book.language}</span>
-              <span class="book-year num-tabular">{book.year}</span>
-            </div>
+        ACADEMIC_BOOKS.map((book) => {
+          const cat = book.category ?? 'textbook';
+          const catLabel = BOOK_CATEGORY_LABELS[cat][locale];
 
-            <h3 class="book-title rtl-align-ltr">{book.title}</h3>
-            {book.titleArNote && <p class="book-ar-note">{book.titleArNote}</p>}
-            <p class="book-authors rtl-align-ltr">{book.authors}</p>
-            <p class="book-pub">
-              {book.editionOrScope[locale]} · {book.publisher[locale]}
-            </p>
+          return (
+            <li class="book-entry">
+              <div class="book-entry-meta">
+                <span class="book-id num-tabular">({book.id})</span>
+                <span class="book-lang">{book.language}</span>
+                <span class="book-year num-tabular">{book.year}</span>
+                <span class="book-cat-tag">{catLabel}</span>
+              </div>
 
-            {book.url && (
-              <a
-                href={book.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="book-link u-sweep"
-              >
-                {openBook}
-              </a>
-            )}
-          </li>
-        ))
+              <h3 class="book-title rtl-align-ltr">{book.title}</h3>
+              {book.titleArNote && <p class="book-ar-note">{book.titleArNote}</p>}
+              <p class="book-authors rtl-align-ltr">{book.authors}</p>
+              <p class="book-pub">
+                {book.editionOrScope[locale]} · {book.publisher[locale]}
+              </p>
+
+              {book.url ? (
+                <a
+                  href={book.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="book-link u-sweep"
+                >
+                  {openBook}
+                </a>
+              ) : (
+                <a href={`${prefix}/contact`} class="book-link book-link--inquiry u-sweep">
+                  {showcaseBanner.inquiry}
+                </a>
+              )}
+            </li>
+          );
+        })
       }
     </ol>
   </div>
@@ -92,6 +134,43 @@ const { locale, booksHeading, booksLead, openBook, confHeading, confLead } = Ast
     color: var(--press-muted);
   }
 
+  .books-showcase-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 1.5rem;
+    padding: 1.15rem 1.35rem;
+    background-color: var(--press-elevated);
+    border: 1px solid var(--press-border);
+    border-inline-start: 3px solid var(--press-gold);
+    border-radius: var(--radius-plate);
+  }
+
+  .showcase-banner-copy {
+    min-width: 0;
+  }
+
+  .showcase-banner-title {
+    display: block;
+    font-size: 1.03rem;
+    font-weight: 600;
+    color: var(--press-ink);
+    line-height: 1.35;
+  }
+
+  .showcase-banner-meta {
+    display: block;
+    font-size: 0.84rem;
+    color: var(--press-gold);
+    font-weight: 600;
+  }
+
+  .showcase-banner-cta {
+    flex-shrink: 0;
+    font-size: 0.9rem;
+  }
+
   .books-catalog {
     list-style: none;
     padding: 0;
@@ -118,11 +197,23 @@ const { locale, booksHeading, booksLead, openBook, confHeading, confLead } = Ast
 
   .book-entry-meta {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 0.65rem;
+    gap: 0.45rem 0.65rem;
     font-size: 0.78rem;
     color: var(--press-gold);
     font-weight: 600;
+  }
+
+  .book-cat-tag {
+    display: inline-block;
+    padding: 0.1rem 0.45rem;
+    border: 1px solid rgba(216, 163, 104, 0.42);
+    border-radius: var(--radius-sharp);
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--press-gold);
+    line-height: 1.35;
   }
 
   .book-title {
@@ -156,19 +247,34 @@ const { locale, booksHeading, booksLead, openBook, confHeading, confLead } = Ast
     padding-top: 0.15rem;
   }
 
+  .book-link--inquiry {
+    color: var(--press-ink);
+    border-bottom: 1px solid rgba(216, 163, 104, 0.5);
+  }
+
+  .book-link--inquiry:hover,
+  .book-link--inquiry:focus-visible {
+    color: var(--press-gold);
+  }
+
   .conf-ledger {
     list-style: none;
     padding: 0;
     margin: 0;
-    border-top: 2px solid var(--rule-strong);
+    display: grid;
+    gap: 0.95rem;
   }
 
   .conf-row {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 0.4rem 1.5rem;
-    padding-block: 1.05rem;
-    border-bottom: 1px solid var(--rule-light);
+    gap: 0.45rem 1.5rem;
+    background: var(--paper-white, #ffffff);
+    border: 1px solid var(--rule-light, #d9d3c7);
+    border-inline-start: 3px solid var(--cobalt, #173b6b);
+    border-radius: 3px;
+    padding: 1.1rem 1.3rem;
+    box-shadow: var(--plate-shadow);
   }
 
   @media (min-width: 680px) {

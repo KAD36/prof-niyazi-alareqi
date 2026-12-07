@@ -41,7 +41,7 @@ export const VERIFIED_METRICS = {
 };
 
 export interface NavItem {
-  key: 'home' | 'projects' | 'research' | 'experience' | 'about' | 'contact';
+  key: 'home' | 'projects' | 'research' | 'books' | 'experience' | 'about' | 'contact';
   label: Record<Locale, string>;
   href: Record<Locale, string>;
 }
@@ -50,22 +50,27 @@ export const NAV_ITEMS: NavItem[] = [
   { key: 'home', label: { en: 'Overview', ar: 'الرئيسية' }, href: { en: '/', ar: '/ar' } },
   {
     key: 'projects',
-    label: { en: 'Research Lines', ar: 'المحاور البحثية' },
+    label: { en: 'Research Lines', ar: 'المحاور' },
     href: { en: '/projects', ar: '/ar/projects' },
   },
   {
     key: 'research',
-    label: { en: 'Publications', ar: 'الأبحاث والكتب' },
+    label: { en: 'Publications', ar: 'الأبحاث' },
     href: { en: '/research', ar: '/ar/research' },
   },
   {
+    key: 'books',
+    label: { en: 'Books', ar: 'الكتب' },
+    href: { en: '/books', ar: '/ar/books' },
+  },
+  {
     key: 'experience',
-    label: { en: 'Teaching & Career', ar: 'المسيرة والتدريس' },
+    label: { en: 'Career', ar: 'المسيرة' },
     href: { en: '/experience', ar: '/ar/experience' },
   },
   {
     key: 'about',
-    label: { en: 'Profile', ar: 'السيرة الأكاديمية' },
+    label: { en: 'Profile', ar: 'السيرة' },
     href: { en: '/about', ar: '/ar/about' },
   },
   {

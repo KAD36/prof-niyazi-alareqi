@@ -1,0 +1,884 @@
+---
+import {
+  RESEARCH_MAP_STAGES,
+  RESEARCH_PATHWAYS,
+} from '../data/researchMap';
+import { JOURNAL_ARTICLES, PILLAR_LABELS } from '../data/publications';
+import type { Locale } from '../data/site';
+
+interface Props {
+  locale: Locale;
+  prefix: string;
+}
+
+const { locale, prefix } = Astro.props;
+const isAr = locale === 'ar';
+
+type PubRecord = (typeof JOURNAL_ARTICLES)[number] & {
+  citationMeta?: string;
+  citation?: string;
+};
+
+const articleById = new Map<string, PubRecord>(
+  JOURNAL_ARTICLES.map((item) => [item.id, item as PubRecord])
+);
+
+function getCitationMeta(pub: PubRecord): string {
+  return pub.citationMeta || pub.citation || '';
+}
+
+interface BidiSegment {
+  text: string;
+  isLtr: boolean;
+}
+
+const LATIN_RUN_RE =
+  /[A-Za-z\u0391-\u03C9\u03B4][A-Za-z0-9\u0391-\u03C9\u03B4\u2080-\u2089\u208A\u208B\u00B7\u2013.\-]*(?:(?:\s*\/\s*|\s*\u2194\s*|\s+)[A-Za-z0-9\u0391-\u03C9\u03B4\u2080-\u2089\u208A\u208B\u00B7\u2013.\-]+)*/g;
+
+function splitBidiSegments(text: string): BidiSegment[] {
+  if (!isAr) return [{ text, isLtr: false }];
+  if (!/[\u0600-\u06FF]/.test(text)) return [{ text, isLtr: true }];
+
+  const segments: BidiSegment[] = [];
+  let lastIndex = 0;
+  for (const match of text.matchAll(LATIN_RUN_RE)) {
+    const start = match.index ?? 0;
+    if (start > lastIndex) {
+      segments.push({ text: text.slice(lastIndex, start), isLtr: false });
+    }
+    segments.push({ text: match[0], isLtr: true });
+    lastIndex = start + match[0].length;
+  }
+  if (lastIndex < text.length) {
+    segments.push({ text: text.slice(lastIndex), isLtr: false });
+  }
+  return segments;
+}
+
+const copy = isAr
+  ? {
+      eyebrow: 'الخريطة البحثية المتكاملة · 5 مسارات علمية',
+      heading: 'خريطة الترابط العلمي والمنهجي',
+      lead: 'تتبّع الانتقال المنهجي من تصميم المادة والظاهرة الفيزيائية إلى أدوات القياس والآلية والتطبيق الصناعي والطبي عبر المسارات الخمسة: المادة ← الظاهرة ← المنهجية ← الآلية ← التطبيق.',
+      tablistAria: 'اختيار المسار البحثي في الخريطة العلمية',
+      matrixAria: 'مصفوفة المسارات العلمية الخمسة',
+      pathwayLabel: 'المسار',
+      activeState: 'المسار المحدّد',
+      inspectState: 'استعراض المسار',
+      instrumentationLabel: 'التقنيات والمنهجيات المخبرية والحاسوبية',
+      publicationsLabel: 'أوراق علمية موثّقة مرتبطة بهذا المسار',
+      viewInArchive: 'عرض السجل في الفهرس',
+      exploreLine: 'استكشاف المحور البحثي',
+      filterPubs: (count: number) => `تصفية الأبحاث (${count})`,
+    }
+  : {
+      eyebrow: 'INTELLECTUAL TOPOLOGY · 5 RESEARCH PATHWAYS',
+      heading: 'Connected Research Map',
+      lead: 'Trace how materials chemistry, physical phenomena, analytical instrumentation, and mechanistic insight translate into functional applications across five integrated pathways: Materials → Phenomenon → Method → Mechanism → Application.',
+      tablistAria: 'Select a pathway on the connected research map',
+      matrixAria: 'Five-stage topological matrix of research pathways',
+      pathwayLabel: 'Pathway',
+      activeState: 'Selected',
+      inspectState: 'Inspect pathway',
+      instrumentationLabel: 'Verified Instrumentation & Techniques',
+      publicationsLabel: 'Verified Linked Publications',
+      viewInArchive: 'View in bibliography',
+      exploreLine: 'Explore Research Line',
+      filterPubs: (count: number) => `Filter Publications (${count})`,
+    };
+---
+
+<section id="research-map" class="band-white chapter-rule-top section-pad" data-research-map>
+  <div class="container stack-lg">
+    <header class="map-head stack-xs">
+      <span class="eyebrow">{copy.eyebrow}</span>
+      <h2 class="h2-section">{copy.heading}</h2>
+      <p class="prose">{copy.lead}</p>
+    </header>
+
+    <div class="map-tablist" role="tablist" aria-label={copy.tablistAria} data-map-tablist>
+      {
+        RESEARCH_PATHWAYS.map((p, idx) => (
+          <button
+            type="button"
+            id={`map-tab-${p.id}`}
+            role="tab"
+            class:list={['map-tab', { 'is-active': idx === 0 }]}
+            aria-selected={idx === 0 ? 'true' : 'false'}
+            aria-controls={`map-panel-${p.id}`}
+            tabindex={idx === 0 ? 0 : -1}
+            data-map-tab={p.id}
+            data-domain={p.domain}
+          >
+            <span class="map-tab-roman mono-value">{p.roman}</span>
+            <span class="map-tab-title">{p.title[locale]}</span>
+          </button>
+        ))
+      }
+    </div>
+
+    <div class="map-matrix" role="region" aria-label={copy.matrixAria}>
+      <div class="map-matrix-head" aria-hidden="true">
+        {
+          RESEARCH_MAP_STAGES.map((stage, sIdx) => (
+            <>
+              <div class="map-head-cell">
+                <span class="map-head-step mono-value">0{sIdx + 1}</span>
+                <span class="map-head-label">{stage.label[locale]}</span>
+              </div>
+              {sIdx < RESEARCH_MAP_STAGES.length - 1 && (
+                <span class="map-head-arrow">
+                  <svg class="map-arrow" width="14" height="14" viewBox="0 0 16 16" fill="none">
+                    <path
+                      d="M3 8h9.5m0 0L8.5 4M12.5 8l-4 4"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </span>
+              )}
+            </>
+          ))
+        }
+      </div>
+
+      <div class="map-rows">
+        {
+          RESEARCH_PATHWAYS.map((p, idx) => (
+            <div
+              class:list={['map-row', { 'is-active': idx === 0 }]}
+              data-map-row={p.id}
+              data-domain={p.domain}
+            >
+              <div class="map-row-bar">
+                <button
+                  type="button"
+                  class="map-row-trigger"
+                  data-map-select={p.id}
+                  aria-pressed={idx === 0 ? 'true' : 'false'}
+                  data-label-active={copy.activeState}
+                  data-label-idle={copy.inspectState}
+                >
+                  <span class="map-row-roman mono-value">{p.roman}</span>
+                  <span class="map-row-title">{p.title[locale]}</span>
+                  <span class="map-row-state" data-map-row-state>
+                    {idx === 0 ? copy.activeState : copy.inspectState}
+                  </span>
+                </button>
+              </div>
+
+              <ol class="map-stages">
+                {RESEARCH_MAP_STAGES.map((stage, sIdx) => {
+                  const segments = splitBidiSegments(p.nodes[stage.key][locale]);
+                  return (
+                    <>
+                      <li class="map-node">
+                        <span class="map-node-stage">{stage.label[locale]}</span>
+                        <span class="map-node-value">
+                          {segments.map((seg) =>
+                            seg.isLtr ? <bdi dir="ltr">{seg.text}</bdi> : seg.text
+                          )}
+                        </span>
+                      </li>
+                      {sIdx < RESEARCH_MAP_STAGES.length - 1 && (
+                        <li class="map-node-connector" aria-hidden="true">
+                          <svg class="map-arrow" width="14" height="14" viewBox="0 0 16 16" fill="none">
+                            <path
+                              d="M3 8h9.5m0 0L8.5 4M12.5 8l-4 4"
+                              stroke="currentColor"
+                              stroke-width="1.6"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                            />
+                          </svg>
+                        </li>
+                      )}
+                    </>
+                  );
+                })}
+              </ol>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="map-dossier-shell">
+      {
+        RESEARCH_PATHWAYS.map((p, idx) => {
+          const linkedPubs = p.publicationIds
+            .map((id) => articleById.get(id))
+            .filter((item): item is PubRecord => Boolean(item));
+          const pillarCount = JOURNAL_ARTICLES.filter((a) => a.pillar === p.pillar).length;
+
+          return (
+            <article
+              id={`map-panel-${p.id}`}
+              role="tabpanel"
+              aria-labelledby={`map-tab-${p.id}`}
+              aria-live="polite"
+              class="map-panel monograph-plate"
+              data-map-panel={p.id}
+              data-domain={p.domain}
+              hidden={idx !== 0}
+            >
+              <header class="map-panel-head stack-xs">
+                <div class="map-panel-meta">
+                  <span class="map-panel-code mono-value">
+                    {copy.pathwayLabel} {p.roman}
+                  </span>
+                  <span class="map-panel-domain">{PILLAR_LABELS[p.pillar][locale]}</span>
+                </div>
+                <h3 class="h3-card map-panel-title">{p.title[locale]}</h3>
+                <p class="prose map-panel-synthesis">{p.synthesis[locale]}</p>
+              </header>
+
+              <div class="map-panel-grid">
+                <div class="map-panel-col stack-md">
+                  <div class="stack-xs">
+                    <h4 class="map-subhead">{copy.instrumentationLabel}</h4>
+                    <ul class="map-tech-list">
+                      {p.instrumentation.map((inst) => {
+                        const segs = splitBidiSegments(inst[locale]);
+                        return (
+                          <li class="map-tech-tag">
+                            {segs.map((seg) =>
+                              seg.isLtr ? <bdi dir="ltr">{seg.text}</bdi> : seg.text
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+
+                  <div class="map-panel-actions">
+                    <a href={`${prefix}/projects/${p.lineSlug}`} class="btn btn--cobalt">
+                      <span>{copy.exploreLine}</span>
+                      <span class="rtl-flip" aria-hidden="true">→</span>
+                    </a>
+                    <a href={`${prefix}/research?pillar=${p.pillar}`} class="btn btn--outline">
+                      {copy.filterPubs(pillarCount)}
+                    </a>
+                  </div>
+                </div>
+
+                <div class="map-panel-col stack-xs">
+                  <h4 class="map-subhead">{copy.publicationsLabel}</h4>
+                  <ul class="map-pubs-list">
+                    {linkedPubs.map((pub) => {
+                      const citationText = getCitationMeta(pub);
+                      return (
+                        <li class="map-pub-item">
+                          <div class="map-pub-meta">
+                            <span class="map-pub-year num-tabular">{pub.year}</span>
+                            <span aria-hidden="true">·</span>
+                            <strong class="map-pub-journal rtl-align-ltr">{pub.journal}</strong>
+                            {citationText && (
+                              <>
+                                <span aria-hidden="true">·</span>
+                                <span class="map-pub-cit num-tabular rtl-align-ltr">
+                                  {citationText}
+                                </span>
+                              </>
+                            )}
+                          </div>
+                          <p class="map-pub-title">
+                            <span class="rtl-align-ltr">{pub.title}</span>
+                          </p>
+                          <div class="map-pub-links">
+                            {pub.doi && (
+                              <a
+                                href={`https://doi.org/${pub.doi}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="editorial-link mono-value map-pub-doi"
+                                aria-label={
+                                  isAr
+                                    ? `فتح معرف DOI (${pub.doi}) للبحث "${pub.title}" في نافذة جديدة`
+                                    : `Open DOI ${pub.doi} for "${pub.title}" in a new tab`
+                                }
+                              >
+                                DOI: {pub.doi}
+                              </a>
+                            )}
+                            <a
+                              href={`${prefix}/research#${pub.id}`}
+                              class="editorial-link map-pub-archive"
+                            >
+                              <span>{copy.viewInArchive}</span>
+                              <span class="rtl-flip" aria-hidden="true">→</span>
+                            </a>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              </div>
+            </article>
+          );
+        })
+      }
+    </div>
+  </div>
+</section>
+
+<script>
+  function initResearchMap(): void {
+    document.querySelectorAll<HTMLElement>('[data-research-map]').forEach((root) => {
+      if (root.dataset.mapBound === 'true') return;
+      root.dataset.mapBound = 'true';
+
+      const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-map-tab]'));
+      const rowTriggers = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-map-select]'));
+      const rows = Array.from(root.querySelectorAll<HTMLElement>('[data-map-row]'));
+      const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-map-panel]'));
+
+      if (!tabs.length || !panels.length) return;
+
+      const activatePathway = (id: string, focusTab = false) => {
+        tabs.forEach((tab) => {
+          const active = tab.getAttribute('data-map-tab') === id;
+          tab.classList.toggle('is-active', active);
+          tab.setAttribute('aria-selected', active ? 'true' : 'false');
+          tab.tabIndex = active ? 0 : -1;
+          if (active && focusTab) tab.focus();
+        });
+
+        rows.forEach((row) => {
+          const active = row.getAttribute('data-map-row') === id;
+          row.classList.toggle('is-active', active);
+        });
+
+        rowTriggers.forEach((trigger) => {
+          const active = trigger.getAttribute('data-map-select') === id;
+          trigger.setAttribute('aria-pressed', active ? 'true' : 'false');
+          const stateEl = trigger.querySelector<HTMLElement>('[data-map-row-state]');
+          if (stateEl) {
+            const activeLabel = trigger.getAttribute('data-label-active') || 'Selected';
+            const idleLabel = trigger.getAttribute('data-label-idle') || 'Inspect';
+            stateEl.textContent = active ? activeLabel : idleLabel;
+          }
+        });
+
+        panels.forEach((panel) => {
+          panel.hidden = panel.getAttribute('data-map-panel') !== id;
+        });
+      };
+
+      tabs.forEach((tab, idx) => {
+        const id = tab.getAttribute('data-map-tab');
+        if (!id) return;
+
+        tab.addEventListener('click', () => activatePathway(id, false));
+
+        tab.addEventListener('keydown', (e) => {
+          const isRtl = document.documentElement.dir === 'rtl';
+          const nextKey = isRtl ? 'ArrowLeft' : 'ArrowRight';
+          const prevKey = isRtl ? 'ArrowRight' : 'ArrowLeft';
+          let targetIndex = -1;
+
+          if (e.key === nextKey) {
+            targetIndex = (idx + 1) % tabs.length;
+          } else if (e.key === prevKey) {
+            targetIndex = (idx - 1 + tabs.length) % tabs.length;
+          } else if (e.key === 'Home') {
+            targetIndex = 0;
+          } else if (e.key === 'End') {
+            targetIndex = tabs.length - 1;
+          }
+
+          if (targetIndex >= 0) {
+            e.preventDefault();
+            const targetId = tabs[targetIndex]?.getAttribute('data-map-tab');
+            if (targetId) activatePathway(targetId, true);
+          }
+        });
+      });
+
+      rowTriggers.forEach((trigger) => {
+        const id = trigger.getAttribute('data-map-select');
+        if (!id) return;
+        trigger.addEventListener('click', () => activatePathway(id, false));
+      });
+    });
+  }
+
+  initResearchMap();
+  document.addEventListener('astro:page-load', initResearchMap);
+</script>
+
+<style>
+  #research-map {
+    scroll-margin-top: calc(var(--header-height, 76px) + 1rem);
+  }
+
+  [data-domain='cobalt'] {
+    --map-accent: var(--domain-cobalt, #173b6b);
+    --map-wash: var(--domain-cobalt-wash, #f3f6fa);
+  }
+
+  [data-domain='solar'] {
+    --map-accent: var(--domain-solar, #945b12);
+    --map-wash: var(--domain-solar-wash, #faf6ef);
+  }
+
+  [data-domain='oxide'] {
+    --map-accent: var(--domain-oxide, #8f351a);
+    --map-wash: var(--domain-oxide-wash, #faf3f1);
+  }
+
+  [data-domain='violet'] {
+    --map-accent: var(--domain-violet, #51316e);
+    --map-wash: var(--domain-violet-wash, #f6f3fa);
+  }
+
+  [data-domain='teal'] {
+    --map-accent: var(--domain-teal, #12585e);
+    --map-wash: var(--domain-teal-wash, #f1f7f7);
+  }
+
+  /* Interactive Pathway Selector Tablist */
+  .map-tablist {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .map-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 44px;
+    padding: 0.55rem 0.95rem;
+    border: 1px solid var(--rule-mid, #bfb6a7);
+    border-bottom: 2px solid var(--map-accent);
+    border-radius: var(--radius-plate, 3px);
+    background-color: var(--paper-white, #ffffff);
+    color: var(--ink-1, #101b29);
+    font-size: 0.87rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: start;
+    transition:
+      background-color var(--t-fast, 150ms) ease,
+      color var(--t-fast, 150ms) ease,
+      border-color var(--t-fast, 150ms) ease,
+      box-shadow var(--t-fast, 150ms) ease;
+  }
+
+  .map-tab:hover {
+    background-color: var(--map-wash);
+    border-color: var(--map-accent);
+  }
+
+  .map-tab.is-active {
+    background-color: var(--map-accent);
+    border-color: var(--map-accent);
+    color: #ffffff;
+    box-shadow: 0 2px 10px rgba(16, 27, 41, 0.12);
+  }
+
+  .map-tab-roman {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--map-accent);
+  }
+
+  .map-tab.is-active .map-tab-roman {
+    color: #ffffff;
+    opacity: 0.92;
+  }
+
+  /* Architectural Diagram Matrix */
+  .map-matrix {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .map-matrix-head {
+    display: none;
+  }
+
+  .map-rows {
+    display: grid;
+    gap: 0.85rem;
+  }
+
+  .map-row {
+    background-color: var(--paper-white, #ffffff);
+    border: 1px solid var(--rule-light, #dad4c8);
+    border-inline-start: 3px solid var(--map-accent);
+    border-radius: var(--radius-plate, 3px);
+    padding: 0.85rem 1rem 1rem;
+    display: grid;
+    gap: 0.75rem;
+    transition:
+      background-color var(--t-fast, 150ms) ease,
+      border-color var(--t-fast, 150ms) ease,
+      box-shadow var(--t-fast, 150ms) ease;
+  }
+
+  .map-row.is-active {
+    background-color: var(--map-wash);
+    border-color: var(--map-accent);
+    border-inline-start-width: 4px;
+    box-shadow: var(--plate-shadow);
+  }
+
+  .map-row-bar {
+    display: flex;
+    align-items: center;
+  }
+
+  .map-row-trigger {
+    width: 100%;
+    min-height: 44px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 0.75rem;
+    padding: 0.35rem 0.5rem;
+    margin: -0.25rem -0.5rem;
+    border: 0;
+    border-radius: var(--radius-sharp, 2px);
+    background: transparent;
+    color: var(--ink-1, #101b29);
+    font-size: 0.92rem;
+    font-weight: 600;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .map-row-trigger:hover {
+    color: var(--map-accent);
+  }
+
+  .map-row-roman {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--map-accent);
+    padding: 0.12rem 0.42rem;
+    border: 1px solid var(--rule-mid, #bfb6a7);
+    border-radius: var(--radius-sharp, 2px);
+    background-color: var(--paper-white, #ffffff);
+  }
+
+  .map-row.is-active .map-row-roman {
+    background-color: var(--map-accent);
+    border-color: var(--map-accent);
+    color: #ffffff;
+  }
+
+  .map-row-title {
+    flex: 1 1 auto;
+  }
+
+  .map-row-state {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--ink-muted, #515e6d);
+    padding: 0.15rem 0.5rem;
+    border: 1px solid var(--rule-light, #dad4c8);
+    border-radius: var(--radius-sharp, 2px);
+    background-color: var(--paper-bg, #f8f6f1);
+  }
+
+  .map-row.is-active .map-row-state {
+    color: var(--map-accent);
+    border-color: var(--map-accent);
+    background-color: var(--paper-white, #ffffff);
+  }
+
+  .map-stages {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+    align-items: center;
+  }
+
+  .map-node {
+    display: grid;
+    gap: 0.2rem;
+    padding: 0.6rem 0.75rem;
+    background-color: var(--paper-bg, #f8f6f1);
+    border: 1px solid var(--rule-light, #dad4c8);
+    border-radius: var(--radius-sharp, 2px);
+    height: 100%;
+    align-content: center;
+  }
+
+  .map-row.is-active .map-node {
+    background-color: var(--paper-white, #ffffff);
+    border-color: var(--rule-mid, #bfb6a7);
+  }
+
+  .map-node-stage {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--map-accent);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  html[lang='ar'] .map-node-stage {
+    letter-spacing: 0;
+    text-transform: none;
+    font-size: 0.76rem;
+  }
+
+  .map-node-value {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--ink-1, #101b29);
+    line-height: 1.4;
+  }
+
+  .map-node-connector {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--map-accent);
+    padding-block: 0.05rem;
+  }
+
+  .map-arrow {
+    transform: rotate(90deg);
+    flex-shrink: 0;
+  }
+
+  @media (min-width: 960px) {
+    .map-matrix-head {
+      display: grid;
+      grid-template-columns:
+        minmax(0, 1fr) 18px minmax(0, 1fr) 18px minmax(0, 1fr) 18px minmax(0, 1fr) 18px minmax(0, 1fr);
+      gap: 0.35rem;
+      align-items: center;
+      padding: 0.65rem 1rem;
+      background-color: var(--paper-bg, #f8f6f1);
+      border: 1px solid var(--rule-mid, #bfb6a7);
+      border-top: 2px solid var(--rule-strong, #101b29);
+      border-radius: var(--radius-plate, 3px);
+    }
+
+    .map-head-cell {
+      display: flex;
+      align-items: baseline;
+      gap: 0.4rem;
+    }
+
+    .map-head-step {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--oxide, #8f351a);
+    }
+
+    .map-head-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink-1, #101b29);
+    }
+
+    .map-head-arrow {
+      display: flex;
+      justify-content: center;
+      color: var(--ink-muted, #515e6d);
+    }
+
+    .map-stages {
+      grid-template-columns:
+        minmax(0, 1fr) 18px minmax(0, 1fr) 18px minmax(0, 1fr) 18px minmax(0, 1fr) 18px minmax(0, 1fr);
+      gap: 0.35rem;
+      align-items: stretch;
+    }
+
+    .map-node-stage {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .map-node-connector {
+      padding-block: 0;
+    }
+
+    .map-arrow {
+      transform: none;
+    }
+
+    :global(html[dir='rtl']) .map-arrow {
+      transform: scaleX(-1);
+    }
+  }
+
+  /* Active Pathway Detail Dossier */
+  .map-panel {
+    --plate-accent: var(--map-accent);
+    padding: clamp(1.35rem, 2.8vw, 2.1rem);
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .map-panel-head {
+    padding-bottom: 1.15rem;
+    border-bottom: 1px solid var(--rule-light, #dad4c8);
+  }
+
+  .map-panel-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.85rem;
+  }
+
+  .map-panel-code {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--map-accent);
+    padding: 0.16rem 0.55rem;
+    background-color: var(--map-wash);
+    border: 1px solid var(--map-accent);
+    border-radius: var(--radius-sharp, 2px);
+  }
+
+  .map-panel-domain {
+    font-size: 0.83rem;
+    font-weight: 600;
+    color: var(--map-accent);
+  }
+
+  .map-panel-title {
+    font-size: clamp(1.22rem, 2vw, 1.55rem);
+    color: var(--ink-1, #101b29);
+  }
+
+  .map-panel-synthesis {
+    font-size: 0.96rem;
+    line-height: 1.68;
+  }
+
+  .map-panel-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.65rem 2.25rem;
+  }
+
+  @media (min-width: 900px) {
+    .map-panel-grid {
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.25fr);
+      align-items: start;
+    }
+  }
+
+  .map-subhead {
+    font-family: var(--font-sans-en);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--oxide, #8f351a);
+  }
+
+  html[lang='ar'] .map-subhead {
+    font-family: var(--font-sans-ar);
+    letter-spacing: 0;
+    text-transform: none;
+    font-size: 0.88rem;
+  }
+
+  .map-tech-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .map-tech-tag {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--ink-1, #101b29);
+    background-color: var(--paper-bg, #f8f6f1);
+    border: 1px solid var(--rule-mid, #bfb6a7);
+    border-radius: var(--radius-sharp, 2px);
+    padding: 0.28rem 0.62rem;
+  }
+
+  .map-panel-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding-top: 0.35rem;
+  }
+
+  .map-pubs-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .map-pub-item {
+    display: grid;
+    gap: 0.32rem;
+    padding: 0.85rem 1rem;
+    background-color: var(--paper-bg, #f8f6f1);
+    border: 1px solid var(--rule-light, #dad4c8);
+    border-inline-start: 2px solid var(--map-accent);
+    border-radius: var(--radius-sharp, 2px);
+  }
+
+  .map-pub-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.38rem;
+    font-size: 0.78rem;
+    color: var(--ink-muted, #515e6d);
+  }
+
+  .map-pub-year {
+    font-weight: 700;
+    color: var(--map-accent);
+  }
+
+  .map-pub-journal {
+    color: var(--ink-1, #101b29);
+  }
+
+  .map-pub-title {
+    font-size: 0.91rem;
+    font-weight: 600;
+    color: var(--ink-1, #101b29);
+    line-height: 1.45;
+  }
+
+  .map-pub-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 1.15rem;
+    padding-top: 0.2rem;
+  }
+
+  .map-pub-doi {
+    font-size: 0.77rem;
+  }
+
+  .map-pub-archive {
+    font-size: 0.82rem;
+  }
+</style>

@@ -1,0 +1,164 @@
+---
+import type { Locale } from '../data/site';
+import { getHomeSectionCopy, LANDMARK_FINDINGS } from '../data/views/homeB';
+
+interface Props {
+  locale: Locale;
+  prefix: string;
+}
+
+const { locale, prefix } = Astro.props;
+const sectionCopy = getHomeSectionCopy(locale);
+---
+
+<section class="band-white chapter-rule-top section-pad">
+  <div class="container stack-md">
+    <header class="findings-head">
+      <div class="stack-xs">
+        <h2 class="h2-section">{sectionCopy.findingsHeading}</h2>
+        <p class="prose">{sectionCopy.findingsIntro}</p>
+      </div>
+      <a href={`${prefix}/research`} class="editorial-link findings-all-link">
+        <span>{sectionCopy.findingsAll}</span>
+        <span class="rtl-flip" aria-hidden="true">→</span>
+      </a>
+    </header>
+
+    <div class="findings-grid">
+      {
+        LANDMARK_FINDINGS.map((item) => (
+          <article class:list={['finding-plate', 'monograph-plate', `finding--${item.domain}`]}>
+            <div class="finding-meta-row">
+              <span class="finding-year num-tabular">{item.year}</span>
+              <span aria-hidden="true">·</span>
+              <span class="finding-domain">{item.domainLabel[locale]}</span>
+            </div>
+
+            <div class="finding-body stack-xs">
+              <h3 class="finding-title rtl-align-ltr">{item.title}</h3>
+              <p class="finding-journal rtl-align-ltr">
+                <strong>{item.journal}</strong>, {item.citationMeta}
+              </p>
+              <p class="finding-summary">{item.finding[locale]}</p>
+            </div>
+
+            <div class="finding-foot">
+              <a
+                href={`https://doi.org/${item.doi}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="editorial-link finding-doi-link"
+              >
+                <span>{sectionCopy.readPaperDoi}</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+              <span class="finding-doi-code mono-value"><bdi dir="ltr">{item.doi}</bdi></span>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .findings-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem 2rem;
+  }
+
+  .findings-all-link {
+    flex-shrink: 0;
+  }
+
+  .findings-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 960px) {
+    .findings-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .finding-plate {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.15rem;
+    padding: clamp(1.3rem, 2.2vw, 1.65rem);
+  }
+
+  .finding--cobalt {
+    --plate-accent: var(--domain-cobalt);
+  }
+
+  .finding--violet {
+    --plate-accent: var(--domain-violet);
+  }
+
+  .finding--teal {
+    --plate-accent: var(--domain-teal);
+  }
+
+  .finding-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--plate-accent);
+    padding-bottom: 0.65rem;
+    border-bottom: 1px solid var(--rule-light);
+  }
+
+  .finding-year {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+  }
+
+  .finding-title {
+    font-family: var(--font-display-en);
+    font-size: 1.07rem;
+    font-weight: 600;
+    line-height: 1.38;
+    color: var(--ink-1);
+    letter-spacing: -0.01em;
+  }
+
+  .finding-journal {
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+    line-height: 1.45;
+  }
+
+  .finding-summary {
+    font-size: 0.91rem;
+    color: var(--ink-2);
+    line-height: 1.62;
+    padding-top: 0.2rem;
+  }
+
+  .finding-foot {
+    display: grid;
+    gap: 0.3rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--rule-light);
+  }
+
+  .finding-doi-link {
+    justify-self: start;
+    font-size: 0.88rem;
+  }
+
+  .finding-doi-code {
+    font-size: 0.74rem;
+    color: var(--ink-muted);
+  }
+</style>

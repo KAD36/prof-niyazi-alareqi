@@ -1,9 +1,7 @@
 ---
 import HomeContactDispatch from './HomeContactDispatch.astro';
-import { ACADEMIC_BOOKS } from '../data/booksAndConferences';
-import { JOURNAL_ARTICLES, PUB_STATUS_LABELS } from '../data/publications';
 import { VERIFIED_METRICS, VERIFIED_PROFILES, type Locale } from '../data/site';
-import { getHomeSectionCopy } from '../data/views/homeB';
+import { getHomeSectionCopy, getResearchRecordTiles } from '../data/views/homeB';
 
 interface Props {
   locale: Locale;
@@ -11,211 +9,302 @@ interface Props {
 }
 
 const { locale, prefix } = Astro.props;
+const isAr = locale === 'ar';
 const sectionCopy = getHomeSectionCopy(locale);
-const featuredPapers = JOURNAL_ARTICLES.filter((p) => Boolean(p.doi)).slice(0, 6);
+const recordTiles = getResearchRecordTiles(prefix);
+
+const featuredBooks = isAr
+  ? [
+      'أساسيات الكيمياء الفيزيائية (الجزآن 1 و2 — غوميل 2026)',
+      'الكيمياء الكهربائية لفيليب ريجر — الترجمة العربية المعتمدة (2026)',
+      'كيمياء المواد والهندسة الكيميائية (دار السعيد للنشر 2026)',
+    ]
+  : [
+      'Fundamentals of Physical Chemistry, Parts 1 & 2 (GSTU, 2026)',
+      'Electrochemistry by Philip H. Rieger — Arabic Translation (2026)',
+      'Materials Chemistry & Chemical Engineering Editions (2026)',
+    ];
 ---
 
 <section class="band-vellum hair-rule-top section-pad">
-  <div class="container spread-layout">
-    <div class="recent-articles stack-md">
-      <header class="spread-head">
-        <h2 class="h2-section spread-title">{sectionCopy.papersHeading}</h2>
-        <a href={`${prefix}/research`} class="editorial-link">{sectionCopy.papersAll}</a>
+  <div class="container stack-lg">
+    <div class="stack-md">
+      <header class="record-head">
+        <h2 class="h2-section">{sectionCopy.recordHeading}</h2>
+        <p class="prose">{sectionCopy.recordLead}</p>
       </header>
 
-      <ul class="bib-brief-list">
+      <div class="record-grid">
         {
-          featuredPapers.map((pub) => (
-            <li class="bib-brief-row">
-              <h3 class="brief-title rtl-align-ltr">{pub.title}</h3>
-              <p class="brief-authors rtl-align-ltr">{pub.authors}</p>
-              <p class="brief-venue rtl-align-ltr">
-                <strong>{pub.journal}</strong>, {pub.citationMeta}
-                {pub.status === 'accepted' && ` [${PUB_STATUS_LABELS.accepted[locale]}]`}
-                {pub.doi && (
-                  <>
-                    {' · '}
-                    <a
-                      href={`https://doi.org/${pub.doi}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="mono-value brief-doi u-sweep"
-                    >
-                      DOI: {pub.doi}
-                    </a>
-                  </>
-                )}
-              </p>
-            </li>
+          recordTiles.map((tile) => (
+            <a href={tile.href} class="record-tile monograph-plate">
+              <div class="record-top">
+                <span class="record-count num-tabular" data-count-settle>{tile.count}</span>
+                <span class="record-arrow rtl-flip" aria-hidden="true">→</span>
+              </div>
+              <h3 class="record-label">{tile.label[locale]}</h3>
+              <p class="record-sub">{tile.sub[locale]}</p>
+            </a>
           ))
         }
-      </ul>
+      </div>
     </div>
 
-    <aside class="scholarly-sidebar stack-md">
-      <div class="sidebar-block stack-xs">
-        <h2 class="sidebar-h2">{sectionCopy.sidebarBooksHeading}</h2>
-        <p class="sidebar-text">{sectionCopy.sidebarBooksText}</p>
-        <a href={`${prefix}/research#books-press`} class="editorial-link">
-          {sectionCopy.sidebarBooksCta} ({ACADEMIC_BOOKS.length})
-        </a>
-      </div>
+    <div class="archive-split">
+      <aside class="press-teaser band-press">
+        <div class="stack-sm">
+          <h2 class="h2-section press-teaser-h2">{sectionCopy.booksHeading}</h2>
+          <p class="press-teaser-text">{sectionCopy.booksText}</p>
+          <ul class="press-highlights">
+            {featuredBooks.map((title) => <li>{title}</li>)}
+          </ul>
+        </div>
+        <div class="press-teaser-foot">
+          <a href={`${prefix}/books`} class="btn btn--press">
+            <span>{sectionCopy.booksCta}</span>
+            <span class="rtl-flip" aria-hidden="true">→</span>
+          </a>
+        </div>
+      </aside>
 
-      <div class="sidebar-block stack-xs">
-        <h2 class="sidebar-h2">{sectionCopy.sidebarMetricsHeading}</h2>
-        <p class="sidebar-cutoff">{VERIFIED_METRICS.cutoff[locale]}</p>
-        <dl class="sidebar-metrics">
-          {
-            VERIFIED_METRICS.items.slice(0, 3).map((m) => (
-              <div class="sidebar-metric-row">
-                <dt>{m.source[locale]}</dt>
-                <dd class="num-tabular">
-                  <strong>{m.primaryValue}</strong> {m.primaryLabel[locale]} · {m.detail[locale]}
-                </dd>
-              </div>
-            ))
-          }
-        </dl>
-      </div>
+      <div class="metrics-plate monograph-plate stack-md">
+        <div class="stack-xs">
+          <h2 class="metrics-h2">{sectionCopy.metricsHeading}</h2>
+          <p class="metrics-cutoff">{VERIFIED_METRICS.cutoff[locale]}</p>
+          <dl class="metrics-list">
+            {
+              VERIFIED_METRICS.items.slice(0, 3).map((m) => (
+                <div class="metric-row">
+                  <dt>{m.source[locale]}</dt>
+                  <dd class="num-tabular">
+                    <strong>{m.primaryValue}</strong> {m.primaryLabel[locale]} · {m.detail[locale]}
+                  </dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
 
-      <div class="sidebar-block stack-xs">
-        <h2 class="sidebar-h2">{sectionCopy.sidebarProfilesHeading}</h2>
-        <ul class="sidebar-links">
-          {
-            VERIFIED_PROFILES.slice(0, 5).map((p) => (
-              <li>
-                <a href={p.url} target="_blank" rel="noopener noreferrer" class="editorial-link">
-                  {p.label[locale]}
-                </a>
-              </li>
-            ))
-          }
-        </ul>
+        <div class="profiles-block stack-xs">
+          <h2 class="metrics-h2">{sectionCopy.profilesHeading}</h2>
+          <ul class="profiles-list">
+            {
+              VERIFIED_PROFILES.map((p) => (
+                <li>
+                  <a href={p.url} target="_blank" rel="noopener noreferrer" class="editorial-link">
+                    <span>{p.label[locale]}</span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
       </div>
-    </aside>
+    </div>
   </div>
 </section>
 
 <HomeContactDispatch locale={locale} prefix={prefix} />
 
 <style>
-  .spread-layout {
+  .record-head {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 2.25rem 3rem;
-    align-items: start;
+    gap: 0.55rem 2.5rem;
+    align-items: end;
   }
 
-  @media (min-width: 960px) {
-    .spread-layout {
-      grid-template-columns: minmax(0, 1.55fr) minmax(0, 0.95fr);
+  @media (min-width: 860px) {
+    .record-head {
+      grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
     }
   }
 
-  .spread-head {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 0.65rem 1.25rem;
-    padding-bottom: 0.85rem;
-    border-bottom: 2px solid var(--rule-strong);
-  }
-
-  .spread-title {
-    font-size: clamp(1.35rem, 2.2vw, 1.75rem);
-  }
-
-  .bib-brief-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-  }
-
-  .bib-brief-row {
+  .record-grid {
     display: grid;
-    gap: 0.28rem;
-    padding-block: 1rem;
-    border-bottom: 1px solid var(--rule-light);
+    grid-template-columns: 1fr;
+    gap: 1.15rem;
   }
 
-  .brief-title {
-    font-size: 0.98rem;
+  @media (min-width: 560px) {
+    .record-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 960px) {
+    .record-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .record-tile {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 1.2rem 1.35rem;
+    --plate-accent: var(--domain-cobalt);
+    text-decoration: none;
+  }
+
+  .record-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .record-count {
+    font-family: var(--font-display-en);
+    font-size: clamp(1.9rem, 2.8vw, 2.35rem);
     font-weight: 600;
-    color: var(--ink-1);
-    line-height: 1.42;
-  }
-
-  .brief-authors {
-    font-size: 0.85rem;
-    color: var(--ink-2);
-  }
-
-  .brief-venue {
-    font-size: 0.83rem;
-    color: var(--ink-muted);
-  }
-
-  .brief-doi {
-    font-size: 0.77rem;
+    line-height: 1.05;
     color: var(--cobalt);
   }
 
-  .scholarly-sidebar {
-    background-color: var(--paper-recessed);
-    border-top: 2px solid var(--cobalt);
-    padding: clamp(1.3rem, 2.6vw, 1.85rem);
-    border-radius: var(--radius-sharp);
+  .record-arrow {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+    transition: color var(--t-fast) ease, transform var(--t-fast) var(--ease-editorial);
   }
 
-  .sidebar-block {
-    padding-bottom: 1.15rem;
-    border-bottom: 1px solid var(--rule-mid);
+  .record-tile:hover .record-arrow {
+    color: var(--oxide);
   }
 
-  .sidebar-block:last-child {
-    padding-bottom: 0;
-    border-bottom: 0;
+  .record-label {
+    font-family: var(--font-sans-en);
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: var(--ink-1);
+    line-height: 1.35;
   }
 
-  .sidebar-h2 {
+  html[lang='ar'] .record-label {
+    font-family: var(--font-sans-ar);
+    font-weight: 700;
+  }
+
+  .record-sub {
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+    line-height: 1.48;
+  }
+
+  .archive-split {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    align-items: stretch;
+  }
+
+  @media (min-width: 960px) {
+    .archive-split {
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    }
+  }
+
+  .press-teaser {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: clamp(1.5rem, 3vw, 2.2rem);
+    border-radius: var(--radius-plate);
+    border: 1px solid var(--press-border);
+    border-top: 3px solid var(--press-gold);
+    box-shadow: var(--plate-shadow);
+  }
+
+  .press-teaser-h2 {
+    font-size: clamp(1.35rem, 2.2vw, 1.78rem);
+    color: var(--press-ink);
+  }
+
+  .press-teaser-text {
+    font-size: 0.94rem;
+    color: var(--press-muted);
+    line-height: 1.68;
+  }
+
+  .press-highlights {
+    margin: 0.35rem 0 0;
+    padding-inline-start: 1.15rem;
+    display: grid;
+    gap: 0.4rem;
+    font-size: 0.86rem;
+    color: var(--press-ink);
+  }
+
+  .press-highlights li::marker {
+    color: var(--press-gold);
+  }
+
+  .press-teaser-foot {
+    padding-top: 0.25rem;
+  }
+
+  .metrics-plate {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: clamp(1.4rem, 2.8vw, 2rem);
+    --plate-accent: var(--domain-oxide);
+  }
+
+  .metrics-plate:hover {
+    transform: none;
+  }
+
+  .metrics-h2 {
     font-size: 1.12rem;
     color: var(--ink-1);
   }
 
-  .sidebar-text {
-    font-size: 0.89rem;
-    color: var(--ink-2);
-    line-height: 1.62;
-  }
-
-  .sidebar-cutoff {
-    font-size: 0.78rem;
+  .metrics-cutoff {
+    font-size: 0.8rem;
     font-weight: 600;
     color: var(--oxide);
   }
 
-  .sidebar-metrics {
+  .metrics-list {
     display: grid;
-    gap: 0.6rem;
-    padding-top: 0.2rem;
+    gap: 0.65rem;
+    padding-top: 0.4rem;
   }
 
-  .sidebar-metric-row dt {
-    font-size: 0.79rem;
-    color: var(--cobalt);
+  .metric-row {
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--rule-light);
+  }
+
+  .metric-row:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .metric-row dt {
+    font-size: 0.8rem;
     font-weight: 600;
+    color: var(--cobalt);
   }
 
-  .sidebar-metric-row dd {
-    font-size: 0.87rem;
+  .metric-row dd {
+    font-size: 0.88rem;
     color: var(--ink-1);
   }
 
-  .sidebar-links {
+  .profiles-block {
+    padding-top: 1rem;
+    border-top: 1px solid var(--rule-mid);
+  }
+
+  .profiles-list {
     list-style: none;
     padding: 0;
-    margin: 0;
+    margin: 0.2rem 0 0;
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem 1.1rem;

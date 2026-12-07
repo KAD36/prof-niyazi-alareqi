@@ -8,15 +8,15 @@ interface Props {
 }
 
 const { locale, currentPath, altUrl } = Astro.props;
+const isAr = locale === 'ar';
 const cleanPath = getCanonicalPath(currentPath);
-const homeHref = locale === 'ar' ? '/ar' : '/';
+const homeHref = isAr ? '/ar' : '/';
 const switchLabel = UI_STRINGS.languageLabel[locale];
 const switchAria = UI_STRINGS.languageSwitchAria[locale];
 const menuLabel = UI_STRINGS.menuToggle[locale];
-const closeLabel = locale === 'ar' ? 'إغلاق' : 'Close';
+const closeLabel = isAr ? 'إغلاق' : 'Close';
 const navAriaLabel = UI_STRINGS.primaryNavAria[locale];
-const monogram = locale === 'ar' ? 'أ.د. نيازي العريقي' : 'Prof. Niyazi A. S. Al-Areqi';
-const monogramSub = locale === 'ar' ? 'قسم الكيمياء · جامعة تعز · JINR دوبنا' : 'Dept. of Chemistry · Taiz University · JINR Dubna';
+const monogramSub = isAr ? 'جامعة تعز · JINR دوبنا' : 'Taiz University · JINR Dubna';
 
 const isItemActive = (href: string) => {
   const cleanHref = getCanonicalPath(href);
@@ -28,21 +28,49 @@ const isItemActive = (href: string) => {
 <header class="site-header">
   <div class="container header-inner">
     <a class="wordmark" href={homeHref}>
-      <span class="wordmark-name">{monogram}</span>
-      <span class="wordmark-dept">{monogramSub}</span>
+      <svg
+        class="wordmark-seal"
+        viewBox="0 0 28 28"
+        width="26"
+        height="26"
+        aria-hidden="true"
+      >
+        <rect x="0.75" y="0.75" width="26.5" height="26.5" rx="2" fill="#F8F6F1" stroke="#BFB6A7" stroke-width="1" />
+        <rect x="4" y="4" width="20" height="2.2" fill="#173B6B" />
+        <rect x="4" y="7.5" width="8.5" height="1.5" fill="#8F351A" />
+        <rect x="15.5" y="7.5" width="8.5" height="1.5" fill="#8F351A" />
+        <path d="M8.5 19.5V11H11.2L17 17.8V11H19.5V19.5H16.8L11 12.7V19.5H8.5Z" fill="#101B29" />
+        <rect x="4" y="21.8" width="20" height="2.2" fill="#173B6B" />
+      </svg>
+      <span class="wordmark-text">
+        <span class="wordmark-name">
+          {
+            isAr ? (
+              <>أ.د. نيازي <span class="no-break">العريقي</span></>
+            ) : (
+              <>Prof. Niyazi A. S. <span class="no-break">Al-Areqi</span></>
+            )
+          }
+        </span>
+        <span class="wordmark-dept">{monogramSub}</span>
+      </span>
     </a>
 
     <nav class="primary-nav" aria-label={navAriaLabel}>
       {
-        NAV_ITEMS.map((item) => (
-          <a
-            class:list={['nav-item', { 'is-active': isItemActive(item.href[locale]) }]}
-            href={item.href[locale]}
-            aria-current={isItemActive(item.href[locale]) ? 'page' : undefined}
-          >
-            {item.label[locale]}
-          </a>
-        ))
+        NAV_ITEMS.map((item) => {
+          const active = isItemActive(item.href[locale]);
+          return (
+            <a
+              class:list={['nav-item', { 'is-active': active }]}
+              href={item.href[locale]}
+              aria-current={active ? 'page' : undefined}
+            >
+              <span>{item.label[locale]}</span>
+              {active && <span class="nav-active-bar" transition:name="nav-active-bar" aria-hidden="true" />}
+            </a>
+          );
+        })
       }
     </nav>
 
@@ -50,7 +78,7 @@ const isItemActive = (href: string) => {
       <a
         class="lang-btn"
         href={altUrl}
-        hreflang={locale === 'ar' ? 'en' : 'ar'}
+        hreflang={isAr ? 'en' : 'ar'}
         aria-label={switchAria}
         data-astro-reload
       >
@@ -72,7 +100,7 @@ const isItemActive = (href: string) => {
   </div>
 
   <div id="mobile-nav-drawer" class="mobile-drawer" hidden>
-    <div class="container mobile-drawer-list">
+    <nav class="container mobile-drawer-list" aria-label={navAriaLabel}>
       {
         NAV_ITEMS.map((item) => (
           <a
@@ -84,8 +112,9 @@ const isItemActive = (href: string) => {
           </a>
         ))
       }
-    </div>
+    </nav>
   </div>
+  <div class="global-scroll-rail" aria-hidden="true" data-global-scroll-rail></div>
 </header>
 
 <script is:inline>
@@ -112,14 +141,22 @@ const isItemActive = (href: string) => {
       drawer.querySelectorAll('a').forEach((link) => {
         link.addEventListener('click', () => setOpen(false));
       });
+    };
 
+    if (!window.__headerEscBound) {
+      window.__headerEscBound = true;
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') {
-          setOpen(false);
+        if (e.key !== 'Escape') return;
+        const btn = document.querySelector('.menu-toggle-btn');
+        const drawer = document.getElementById('mobile-nav-drawer');
+        if (btn && drawer && btn.getAttribute('aria-expanded') === 'true') {
+          btn.setAttribute('aria-expanded', 'false');
+          drawer.hidden = true;
+          btn.textContent = btn.getAttribute('data-menu-open-label') || 'Menu';
           btn.focus();
         }
       });
-    };
+    }
 
     setupMenu();
     document.addEventListener('astro:page-load', setupMenu);
@@ -131,31 +168,61 @@ const isItemActive = (href: string) => {
     position: sticky;
     top: 0;
     z-index: 200;
-    background-color: rgba(248, 246, 241, 0.96);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    border-bottom: 1px solid var(--rule-light);
-    color: var(--ink-1);
+    background-color: rgba(9, 19, 34, 0.94);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(216, 163, 104, 0.22);
+    color: var(--sovereign-ink);
   }
 
   .header-inner {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
+    gap: clamp(0.35rem, 1.2vw, 0.9rem);
     min-height: var(--header-height);
   }
 
   .wordmark {
-    display: grid;
-    gap: 0.08rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.48rem;
     min-width: 0;
-    color: var(--ink-1);
+    flex: 1 1 auto;
+    color: var(--sovereign-ink);
+  }
+
+  .wordmark-seal {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    transition: transform var(--t-med) var(--ease-editorial);
+  }
+
+  .wordmark:hover .wordmark-seal {
+    transform: translateY(-1px) scale(1.04);
+  }
+
+  @media (min-width: 480px) {
+    .wordmark {
+      gap: 0.65rem;
+    }
+
+    .wordmark-seal {
+      width: 26px;
+      height: 26px;
+    }
+  }
+
+  .wordmark-text {
+    display: grid;
+    gap: 0.06rem;
+    min-width: 0;
   }
 
   .wordmark-name {
     font-family: var(--font-display-en);
-    font-size: 1.04rem;
+    font-size: clamp(0.8rem, 2.2vw, 1.05rem);
     font-weight: 600;
     line-height: 1.15;
     letter-spacing: -0.015em;
@@ -164,19 +231,39 @@ const isItemActive = (href: string) => {
 
   html[lang='ar'] .wordmark-name {
     font-family: var(--font-display-ar);
-    font-size: 1.06rem;
+    font-size: clamp(0.86rem, 2.4vw, 1.05rem);
     letter-spacing: 0;
     font-weight: 700;
   }
 
+  @media (min-width: 980px) {
+    .wordmark {
+      flex: 0 0 auto;
+    }
+
+    .wordmark-name {
+      font-size: clamp(0.95rem, 1.2vw, 1.05rem);
+    }
+
+    html[lang='ar'] .wordmark-name {
+      font-size: 1.05rem;
+    }
+  }
+
   .wordmark-dept {
     display: none;
-    font-size: 0.74rem;
-    color: var(--ink-muted);
+    font-size: 0.72rem;
+    color: var(--sovereign-muted);
     white-space: nowrap;
   }
 
-  @media (min-width: 580px) {
+  @media (min-width: 560px) and (max-width: 979px) {
+    .wordmark-dept {
+      display: block;
+    }
+  }
+
+  @media (min-width: 1140px) {
     .wordmark-dept {
       display: block;
     }
@@ -185,33 +272,66 @@ const isItemActive = (href: string) => {
   .primary-nav {
     display: none;
     align-items: center;
-    gap: 1.35rem;
+    gap: clamp(0.65rem, 1.2vw, 1.25rem);
+    min-width: 0;
   }
 
   .nav-item {
-    font-size: 0.91rem;
+    position: relative;
+    font-size: clamp(0.84rem, 0.95vw, 0.91rem);
     font-weight: 500;
-    color: var(--ink-2);
-    padding-block: 0.45rem;
-    border-bottom: 2px solid transparent;
+    color: #c9d5e6;
+    padding-block: 0.48rem;
+    padding-inline: 0.2rem;
     white-space: nowrap;
-    transition: color var(--t-fast) ease, border-color var(--t-fast) ease;
+    transition: color var(--t-fast) ease, transform var(--t-fast) var(--ease-editorial);
   }
 
   .nav-item:hover {
-    color: var(--cobalt);
+    color: #ffffff;
+    transform: translateY(-1px);
   }
 
-  .nav-item.is-active {
-    color: var(--cobalt);
+  .nav-item::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0.2rem;
+    bottom: 0;
+    height: 2px;
+    background-color: rgba(216, 163, 104, 0.45);
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform var(--t-med) var(--ease-editorial);
+  }
+
+  .nav-item:hover::after {
+    transform: scaleX(1);
+  }
+
+  .nav-item.is-active,
+  .nav-item[aria-current='page'] {
+    color: var(--sovereign-gold-bright);
     font-weight: 600;
-    border-bottom-color: var(--oxide);
+  }
+
+  .nav-item.is-active::after,
+  .nav-item[aria-current='page']::after {
+    display: none;
+  }
+
+  .nav-active-bar {
+    position: absolute;
+    inset-inline: 0.2rem;
+    bottom: 0;
+    height: 2px;
+    background-color: var(--sovereign-gold);
+    border-radius: 1px;
   }
 
   .header-actions {
     display: inline-flex;
     align-items: center;
-    gap: 0.45rem;
+    gap: 0.35rem;
     flex-shrink: 0;
   }
 
@@ -221,36 +341,46 @@ const isItemActive = (href: string) => {
     align-items: center;
     justify-content: center;
     min-height: 36px;
-    padding: 0.3rem 0.65rem;
-    border-radius: var(--radius-sharp);
-    border: 1px solid var(--rule-mid);
-    background-color: var(--paper-white);
-    color: var(--ink-1);
-    font-size: 0.83rem;
+    padding: 0.28rem 0.52rem;
+    border-radius: var(--radius-plate);
+    border: 1px solid rgba(216, 163, 104, 0.34);
+    background-color: rgba(20, 38, 66, 0.78);
+    color: var(--sovereign-ink);
+    font-size: 0.78rem;
     font-weight: 600;
     white-space: nowrap;
     cursor: pointer;
-    transition: border-color var(--t-fast) ease, background-color var(--t-fast) ease, color var(--t-fast) ease;
+    transition: border-color var(--t-fast) ease, background-color var(--t-fast) ease, color var(--t-fast) ease, transform var(--t-fast) ease;
   }
 
-  @media (min-width: 560px) {
+  .lang-btn:active,
+  .menu-toggle-btn:active {
+    transform: translateY(1px);
+  }
+
+  @media (min-width: 480px) {
+    .header-actions {
+      gap: 0.45rem;
+    }
+
     .lang-btn,
     .menu-toggle-btn {
-      padding: 0.32rem 0.8rem;
-      font-size: 0.85rem;
+      padding: 0.32rem 0.78rem;
+      font-size: 0.84rem;
     }
   }
 
   .lang-btn:hover,
   .menu-toggle-btn:hover {
-    border-color: var(--cobalt);
-    background-color: var(--cobalt-soft);
-    color: var(--cobalt);
+    border-color: var(--sovereign-gold);
+    background-color: var(--sovereign-elevated);
+    color: var(--sovereign-gold-bright);
   }
 
   .mobile-drawer {
-    border-top: 1px solid var(--rule-light);
-    background-color: var(--paper-white);
+    border-top: 1px solid rgba(216, 163, 104, 0.22);
+    background-color: #0b1729;
+    box-shadow: 0 20px 44px rgba(3, 8, 18, 0.5);
   }
 
   .mobile-drawer-list {
@@ -259,29 +389,36 @@ const isItemActive = (href: string) => {
   }
 
   .mobile-drawer-link {
-    padding: 0.72rem 0.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 0.4rem;
     font-size: 1rem;
     font-weight: 500;
-    border-bottom: 1px solid var(--rule-light);
-    color: var(--ink-1);
+    border-bottom: 1px solid rgba(216, 163, 104, 0.14);
+    color: var(--sovereign-ink);
   }
 
   .mobile-drawer-link:last-child {
     border-bottom: 0;
   }
 
-  .mobile-drawer-link.is-active {
-    color: var(--cobalt);
+  .mobile-drawer-link.is-active,
+  .mobile-drawer-link[aria-current='page'] {
+    color: var(--sovereign-gold-bright);
     font-weight: 700;
+    border-inline-start: 3px solid var(--sovereign-gold);
+    padding-inline-start: 0.75rem;
   }
 
-  @media (min-width: 1020px) {
+  @media (min-width: 980px) {
     .primary-nav {
       display: flex;
     }
 
-    .menu-toggle-btn {
-      display: none;
+    .menu-toggle-btn,
+    .mobile-drawer {
+      display: none !important;
     }
   }
 </style>

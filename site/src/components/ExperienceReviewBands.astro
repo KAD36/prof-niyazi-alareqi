@@ -20,7 +20,7 @@ interface Props {
 const { locale, copy } = Astro.props;
 ---
 
-<section class="band-white chapter-rule-top section-pad">
+<section id="supervision" class="band-white chapter-rule-top section-pad">
   <div class="container stack-lg">
     <h2 class="h2-section">{copy.supervisionHeading}</h2>
 
@@ -30,7 +30,7 @@ const { locale, copy } = Astro.props;
         <ul class="theses-ledger">
           {
             SUPERVISED_THESES.map((th) => (
-              <li class="thesis-item stack-xs">
+              <li class="thesis-item thesis-item--supervised stack-xs">
                 <div class="thesis-top">
                   <span class="degree-text">{th.degree}</span>
                   <span aria-hidden="true">·</span>
@@ -50,7 +50,7 @@ const { locale, copy } = Astro.props;
         <ul class="theses-ledger">
           {
             EXAMINED_THESES.map((th) => (
-              <li class="thesis-item stack-xs">
+              <li class="thesis-item thesis-item--examined stack-xs">
                 <div class="thesis-top">
                   <span class="degree-text">{th.degree}</span>
                   <span aria-hidden="true">·</span>
@@ -74,7 +74,7 @@ const { locale, copy } = Astro.props;
   </div>
 </section>
 
-<section class="band-vellum chapter-rule-top section-pad">
+<section id="peer-review" class="band-vellum chapter-rule-top section-pad">
   <div class="container grid-12">
     <div class="col-7 stack-md">
       <div class="stack-xs">
@@ -124,6 +124,11 @@ const { locale, copy } = Astro.props;
 </section>
 
 <style>
+  #supervision,
+  #peer-review {
+    scroll-margin-top: calc(var(--header-height, 76px) + 1.25rem);
+  }
+
   .syllabus-kicker {
     font-size: 0.95rem;
     font-weight: 700;
@@ -136,13 +141,30 @@ const { locale, copy } = Astro.props;
     list-style: none;
     padding: 0;
     margin: 0;
-    border-top: 1px solid var(--rule-mid);
+    display: grid;
+    gap: 0.85rem;
   }
 
-  .thesis-item,
+  .thesis-item {
+    background-color: var(--paper-white, #ffffff);
+    border: 1px solid var(--rule-light, #dad4c8);
+    border-inline-start: 3px solid var(--cobalt, #173b6b);
+    border-radius: 3px;
+    padding: 1.05rem 1.2rem;
+    box-shadow: var(--plate-shadow);
+  }
+
+  .thesis-item--examined {
+    border-inline-start-color: var(--oxide, #8f351a);
+  }
+
   .award-row {
-    padding-block: 1rem;
-    border-bottom: 1px solid var(--rule-light);
+    background-color: var(--paper-white, #ffffff);
+    border: 1px solid var(--rule-light, #dad4c8);
+    border-top: 2px solid var(--domain-solar, #945b12);
+    border-radius: 3px;
+    padding: 1.05rem 1.2rem;
+    box-shadow: var(--plate-shadow);
   }
 
   .thesis-top {
@@ -185,8 +207,10 @@ const { locale, copy } = Astro.props;
 
   .ledger-scroll {
     overflow-x: auto;
-    border: 1px solid var(--rule-light);
-    background-color: var(--paper-white);
+    border: 1px solid var(--rule-light, #dad4c8);
+    border-radius: 3px;
+    background-color: var(--paper-white, #ffffff);
+    box-shadow: var(--plate-shadow);
   }
 
   .review-table {
@@ -200,6 +224,10 @@ const { locale, copy } = Astro.props;
     padding: 0.65rem 0.85rem;
     text-align: start;
     border-bottom: 1px solid var(--rule-light);
+  }
+
+  .review-table tbody tr:last-child td {
+    border-bottom: 0;
   }
 
   .review-table th {

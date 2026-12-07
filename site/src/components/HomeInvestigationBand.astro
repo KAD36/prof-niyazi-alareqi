@@ -1,0 +1,318 @@
+---
+import type { Locale } from '../data/site';
+import { INVESTIGATION_PILLARS } from '../data/views/homeA';
+
+interface Props {
+  locale: Locale;
+  heading: string;
+  intro: string;
+  techniquesLabel: string;
+}
+
+const { locale, heading, intro, techniquesLabel } = Astro.props;
+---
+
+<section class="band-white chapter-rule-top section-pad" data-investigation-lens>
+  <div class="container stack-md">
+    <header class="lens-head">
+      <h2 class="h2-section">{heading}</h2>
+      <p class="prose lens-intro">{intro}</p>
+    </header>
+
+    <div class="lens-shell monograph-plate">
+      <div class="lens-pillars" role="group" aria-label={heading} data-investigation-tabs>
+        {
+          INVESTIGATION_PILLARS.map((pillar, idx) => (
+            <button
+              type="button"
+              class:list={['lens-tab', `lens-tab--${pillar.domain}`, { 'is-active': idx === 0 }]}
+              data-lens-btn={pillar.id}
+              aria-pressed={idx === 0 ? 'true' : 'false'}
+              aria-controls={`lens-panel-${pillar.id}`}
+            >
+              <span class="lens-tab-num mono-value">0{idx + 1}</span>
+              <span class="lens-tab-title">{pillar.label[locale]}</span>
+            </button>
+          ))
+        }
+      </div>
+
+      <div class="lens-stage" aria-live="polite">
+        {
+          INVESTIGATION_PILLARS.map((pillar, idx) => (
+            <div
+              id={`lens-panel-${pillar.id}`}
+              class:list={['lens-panel', `lens-panel--${pillar.domain}`]}
+              data-lens-panel={pillar.id}
+              hidden={idx !== 0}
+            >
+              <div class="lens-panel-main stack-xs">
+                <p class="lens-question">{pillar.question[locale]}</p>
+                <p class="lens-explanation prose">{pillar.explanation[locale]}</p>
+              </div>
+
+              <div class="lens-methods stack-xs">
+                <span class="lens-methods-label">{techniquesLabel}</span>
+                <ul class="lens-methods-list">
+                  {pillar.techniques.map((tech) => <li class="mono-value">{tech}</li>)}
+                </ul>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  (() => {
+    const initLens = () => {
+      document.querySelectorAll('[data-investigation-lens]').forEach((root) => {
+        if (root.dataset.bound === 'true') return;
+        root.dataset.bound = 'true';
+
+        const buttons = Array.from(root.querySelectorAll('[data-lens-btn]'));
+        const panels = Array.from(root.querySelectorAll('[data-lens-panel]'));
+        if (!buttons.length || !panels.length) return;
+
+        const activate = (id) => {
+          buttons.forEach((btn) => {
+            const active = btn.getAttribute('data-lens-btn') === id;
+            btn.classList.toggle('is-active', active);
+            btn.setAttribute('aria-pressed', String(active));
+          });
+          panels.forEach((panel) => {
+            panel.hidden = panel.getAttribute('data-lens-panel') !== id;
+          });
+        };
+
+        buttons.forEach((btn, idx) => {
+          const id = btn.getAttribute('data-lens-btn');
+          if (!id) return;
+
+          btn.addEventListener('click', () => activate(id));
+          btn.addEventListener('focus', () => activate(id));
+          if (window.matchMedia('(hover: hover)').matches) {
+            btn.addEventListener('mouseenter', () => activate(id));
+          }
+
+          btn.addEventListener('keydown', (e) => {
+            const isRtl = document.documentElement.dir === 'rtl';
+            const nextKey = isRtl ? 'ArrowLeft' : 'ArrowRight';
+            const prevKey = isRtl ? 'ArrowRight' : 'ArrowLeft';
+            let targetIndex = -1;
+            if (e.key === nextKey || e.key === 'ArrowDown') {
+              targetIndex = (idx + 1) % buttons.length;
+            } else if (e.key === prevKey || e.key === 'ArrowUp') {
+              targetIndex = (idx - 1 + buttons.length) % buttons.length;
+            }
+            if (targetIndex >= 0) {
+              e.preventDefault();
+              buttons[targetIndex].focus();
+              const targetId = buttons[targetIndex].getAttribute('data-lens-btn');
+              if (targetId) activate(targetId);
+            }
+          });
+        });
+      });
+    };
+
+    initLens();
+    document.addEventListener('astro:page-load', initLens);
+  })();
+</script>
+
+<style>
+  .lens-head {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.75rem 2.5rem;
+    align-items: end;
+  }
+
+  @media (min-width: 900px) {
+    .lens-head {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    }
+  }
+
+  .lens-intro {
+    font-size: 0.98rem;
+  }
+
+  .lens-shell {
+    overflow: hidden;
+    --plate-accent: var(--domain-cobalt);
+  }
+
+  .lens-shell:hover {
+    transform: none;
+  }
+
+  .lens-pillars {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-bottom: 1px solid var(--rule-light);
+    background-color: var(--vellum);
+  }
+
+  @media (min-width: 720px) {
+    .lens-pillars {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .lens-tab {
+    display: flex;
+    align-items: baseline;
+    gap: 0.55rem;
+    padding: 1.05rem 1.25rem;
+    border: 0;
+    border-inline-end: 1px solid var(--rule-light);
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    text-align: start;
+    cursor: pointer;
+    color: var(--ink-2);
+    transition:
+      background-color var(--t-fast) ease,
+      color var(--t-fast) ease,
+      border-color var(--t-fast) ease;
+  }
+
+  .lens-tab:last-child {
+    border-inline-end: 0;
+  }
+
+  .lens-tab-num {
+    font-size: 0.76rem;
+    color: var(--ink-muted);
+    flex-shrink: 0;
+  }
+
+  .lens-tab-title {
+    font-family: var(--font-display-en);
+    font-size: clamp(1.05rem, 1.5vw, 1.24rem);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  html[lang='ar'] .lens-tab-title {
+    font-family: var(--font-display-ar);
+    font-weight: 700;
+  }
+
+  .lens-tab:hover {
+    background-color: var(--paper-white);
+    color: var(--ink-1);
+  }
+
+  .lens-tab.is-active {
+    background-color: var(--paper-white);
+    color: var(--ink-1);
+  }
+
+  .lens-tab--cobalt.is-active {
+    border-bottom-color: var(--domain-cobalt);
+    color: var(--domain-cobalt);
+  }
+
+  .lens-tab--violet.is-active {
+    border-bottom-color: var(--domain-violet);
+    color: var(--domain-violet);
+  }
+
+  .lens-tab--teal.is-active {
+    border-bottom-color: var(--domain-teal);
+    color: var(--domain-teal);
+  }
+
+  .lens-tab--oxide.is-active {
+    border-bottom-color: var(--domain-oxide);
+    color: var(--domain-oxide);
+  }
+
+  .lens-tab--cobalt.is-active .lens-tab-num {
+    color: var(--domain-cobalt);
+  }
+  .lens-tab--violet.is-active .lens-tab-num {
+    color: var(--domain-violet);
+  }
+  .lens-tab--teal.is-active .lens-tab-num {
+    color: var(--domain-teal);
+  }
+  .lens-tab--oxide.is-active .lens-tab-num {
+    color: var(--domain-oxide);
+  }
+
+  .lens-stage {
+    padding: clamp(1.35rem, 2.8vw, 2rem);
+    background-color: var(--paper-white);
+  }
+
+  .lens-panel {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem 2.25rem;
+    align-items: start;
+  }
+
+  @media (min-width: 860px) {
+    .lens-panel {
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.95fr);
+    }
+  }
+
+  .lens-question {
+    font-family: var(--font-display-en);
+    font-size: clamp(1.12rem, 1.65vw, 1.32rem);
+    font-weight: 600;
+    color: var(--ink-1);
+    line-height: 1.32;
+  }
+
+  html[lang='ar'] .lens-question {
+    font-family: var(--font-display-ar);
+    font-weight: 700;
+    line-height: 1.45;
+  }
+
+  .lens-explanation {
+    font-size: 0.96rem;
+    color: var(--ink-2);
+  }
+
+  .lens-methods {
+    padding: 0.95rem 1.15rem;
+    border-radius: var(--radius-sharp);
+    border: 1px solid var(--rule-light);
+    background-color: var(--vellum);
+  }
+
+  .lens-methods-label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+  }
+
+  .lens-methods-list {
+    list-style: none;
+    padding: 0;
+    margin: 0.45rem 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem 0.6rem;
+  }
+
+  .lens-methods-list li {
+    padding: 0.25rem 0.58rem;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--ink-1);
+    background-color: var(--paper-white);
+    border: 1px solid var(--rule-mid);
+    border-radius: var(--radius-sharp);
+  }
+</style>
