@@ -420,13 +420,17 @@ async function main() {
       }
 
       await page.goto(`${baseUrl}/contact`, { waitUntil: 'networkidle' });
+      const colophonTxt = (await page.textContent('.footer-colophon'))?.trim() || '';
+      if (!colophonTxt.includes('Future Coders') || !colophonTxt.includes('+966 56 533 0259') || !colophonTxt.includes('futurecodershq@gmail.com')) {
+        throw new Error(`Footer colophon missing Future Coders details: "${colophonTxt}"`);
+      }
       await page.locator('.copy-btn[data-copy-value="niyazi.alareqi@alsaeeduni.edu.ye"]').click();
       await page.waitForTimeout(120);
       const contactLive = await page.textContent('[data-contact-copy-live]');
       if (!contactLive || !contactLive.includes('niyazi.alareqi@alsaeeduni.edu.ye')) {
         throw new Error(`Al-Saeed email copy live region did not update: "${contactLive}"`);
       }
-      report.interactions.push({ journey: 'professor-updates-verified', enCap, arCap, contactLive });
+      report.interactions.push({ journey: 'professor-updates-verified', enCap, arCap, contactLive, colophonTxt });
 
       // 3g. ChemicalVisual stage switching
       await page.goto(`${baseUrl}/projects/bimevox-solid-electrolytes`, { waitUntil: 'networkidle' });
@@ -455,11 +459,12 @@ async function main() {
       const printMetrics = await page.evaluate(() => ({
         headerDisplay: window.getComputedStyle(document.querySelector('header')).display,
         footerDisplay: window.getComputedStyle(document.querySelector('footer')).display,
+        colophonDisplay: window.getComputedStyle(document.querySelector('.footer-colophon')).display,
         bodyBg: window.getComputedStyle(document.body).backgroundColor,
       }));
       report.printMode = printMetrics;
-      if (printMetrics.headerDisplay !== 'none') {
-        throw new Error(`Print stylesheet check failed: header display=${printMetrics.headerDisplay}`);
+      if (printMetrics.headerDisplay !== 'none' || printMetrics.colophonDisplay !== 'none') {
+        throw new Error(`Print stylesheet check failed: ${JSON.stringify(printMetrics)}`);
       }
 
       await ctx.close();

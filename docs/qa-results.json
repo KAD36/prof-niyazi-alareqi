@@ -1,5 +1,5 @@
 {
-  "baseUrl": "http://127.0.0.1:19951",
+  "baseUrl": "http://127.0.0.1:4700",
   "httpChecks": [
     {
       "path": "/",
@@ -1066,7 +1066,8 @@
       "journey": "professor-updates-verified",
       "enCap": "Taiz UniversityAl-Saeed UniversityFLNR / JINR Dubna",
       "arCap": "جامعة تعزجامعة السعيدمختبر التفاعلات النووية JINR",
-      "contactLive": "Copied to clipboard: niyazi.alareqi@alsaeeduni.edu.ye"
+      "contactLive": "Copied to clipboard: niyazi.alareqi@alsaeeduni.edu.ye",
+      "colophonTxt": "Engineered by Future Coders ·  +966 56 533 0259  · \nfuturecodershq@gmail.com"
     },
     {
       "journey": "mobile-menu-ar",
@@ -1082,6 +1083,7 @@
   "printMode": {
     "headerDisplay": "none",
     "footerDisplay": "block",
+    "colophonDisplay": "none",
     "bodyBg": "rgb(255, 255, 255)"
   }
 }

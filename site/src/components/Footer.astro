@@ -116,6 +116,21 @@ const labels = isAr
       <span>{labels.cutoff}</span>
     </p>
   </div>
+
+  <div class="container footer-colophon">
+    <p class="colophon-text">
+      <span class="colophon-label">{isAr ? 'تطوير وهندسة:' : 'Engineered by'}</span>
+      <strong class="colophon-brand">Future Coders</strong>
+      <span class="colophon-sep" aria-hidden="true">·</span>
+      <a class="colophon-link mono-value" href="tel:+966565330259">
+        <bdi dir="ltr">+966 56 533 0259</bdi>
+      </a>
+      <span class="colophon-sep" aria-hidden="true">·</span>
+      <a class="colophon-link mono-value" href="mailto:futurecodershq@gmail.com">
+        futurecodershq@gmail.com
+      </a>
+    </p>
+  </div>
 </footer>
 
 <style>
@@ -224,5 +239,48 @@ const labels = isAr
     align-items: center;
     gap: 0.45rem;
     color: var(--press-ink);
+  }
+
+  .footer-colophon {
+    margin-top: 0.85rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid rgba(44, 65, 96, 0.55);
+  }
+
+  .colophon-text {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem 0.58rem;
+    font-size: 0.78rem;
+    line-height: 1.55;
+    color: var(--press-muted);
+  }
+
+  .colophon-brand {
+    font-weight: 600;
+    color: var(--press-ink);
+    letter-spacing: 0.01em;
+  }
+
+  .colophon-sep {
+    color: rgba(216, 163, 104, 0.55);
+  }
+
+  .colophon-link {
+    color: var(--press-muted);
+    text-decoration: none;
+    transition: color var(--t-fast) ease;
+    overflow-wrap: anywhere;
+  }
+
+  .colophon-link:hover {
+    color: var(--press-gold);
+  }
+
+  @media print {
+    .footer-colophon {
+      display: none !important;
+    }
   }
 </style>
