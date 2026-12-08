@@ -16,7 +16,9 @@ const switchAria = UI_STRINGS.languageSwitchAria[locale];
 const menuLabel = UI_STRINGS.menuToggle[locale];
 const closeLabel = isAr ? 'إغلاق' : 'Close';
 const navAriaLabel = UI_STRINGS.primaryNavAria[locale];
-const monogramSub = isAr ? 'جامعة تعز · JINR دوبنا' : 'Taiz University · JINR Dubna';
+const monogramSub = isAr
+  ? 'جامعة تعز · جامعة السعيد · JINR دوبنا'
+  : 'Taiz University · Al-Saeed University · JINR Dubna';
 
 const isItemActive = (href: string) => {
   const cleanHref = getCanonicalPath(href);
@@ -252,7 +254,7 @@ const isItemActive = (href: string) => {
 
   .wordmark-dept {
     display: none;
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     color: var(--sovereign-muted);
     white-space: nowrap;
   }

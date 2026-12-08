@@ -373,11 +373,27 @@ async function main() {
       const copyLive = await firstVisibleEntry.locator('[data-copy-live]').textContent();
       report.interactions.push({ journey: 'research-catalogue', preFiltered, copyLive, backBtnVisible, scrollAfterBack });
 
-      // 3f. Academic Office Contact Copy test (including Al-Saeed email) & Portrait/Awards checks
+      // 3f. Academic Office Contact Copy test (including Al-Saeed email) & Header/Portrait/Awards checks
       await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle' });
+      const enHeaderSub = (await page.textContent('.wordmark-dept'))?.trim() || '';
+      if (!enHeaderSub.includes('Al-Saeed University')) throw new Error(`EN header subline missing Al-Saeed University: "${enHeaderSub}"`);
+      const enHeaderClear = await page.evaluate(() => {
+        const w = document.querySelector('.wordmark')?.getBoundingClientRect();
+        const n = document.querySelector('.primary-nav')?.getBoundingClientRect();
+        return Boolean(w && n && w.right + 12 < n.left);
+      });
+      if (!enHeaderClear) throw new Error('EN header wordmark collides with primary nav');
       const enCap = (await page.textContent('.portrait-caption'))?.trim() || '';
       if (!enCap.includes('Al-Saeed University')) throw new Error(`EN portrait caption missing Al-Saeed University: "${enCap}"`);
       await page.goto(`${baseUrl}/ar`, { waitUntil: 'networkidle' });
+      const arHeaderSub = (await page.textContent('.wordmark-dept'))?.trim() || '';
+      if (!arHeaderSub.includes('جامعة السعيد')) throw new Error(`AR header subline missing جامعة السعيد: "${arHeaderSub}"`);
+      const arHeaderClear = await page.evaluate(() => {
+        const w = document.querySelector('.wordmark')?.getBoundingClientRect();
+        const n = document.querySelector('.primary-nav')?.getBoundingClientRect();
+        return Boolean(w && n && n.right + 12 < w.left);
+      });
+      if (!arHeaderClear) throw new Error('AR header wordmark collides with primary nav');
       const arCap = (await page.textContent('.portrait-caption'))?.trim() || '';
       if (!arCap.includes('جامعة السعيد')) throw new Error(`AR portrait caption missing جامعة السعيد: "${arCap}"`);
 
