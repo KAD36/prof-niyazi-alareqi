@@ -60,7 +60,8 @@
    - Metal corrosion inhibition (Al, Zn), electrochemical NaOCl batch generation, Cr(VI) & Th(IV) sorption kinetics, and surfactant (`CTAB`, `SDS`) microemulsion thermodynamics.
 
 ### 1.5 Verified Identifiers & Links
-- **Institutional Email:** `niyazi75.alareqi@taiz.edu.ye`
+- **Primary Institutional Email (Taiz University):** `niyazi75.alareqi@taiz.edu.ye`
+- **Institutional Email (Al-Saeed University):** `niyazi.alareqi@alsaeeduni.edu.ye` *(explicitly added per Professor confirmation, Dec 2026)*
 - **Personal Academic Email:** `niyazi75.alareqi@gmail.com`
 - **Approved Public Phone:** `+967-738123525` *(confirmed by user in conversation; `+967-775707172` kept omitted unless requested)*
 - **Approved Portrait:** `source/Professional Middle-Aged Man Headshot.png` *(copied to `site/public/images/niyazi-portrait.png`)*
@@ -93,11 +94,12 @@
   - 2 English Physical Chemistry textbooks published by Sukhoi State Technical University of Gomel (2026, with verified `elib.gstu.by` URLs)
   - 7 Arabic textbooks/manuals & translation of Philip H. Rieger's *Electrochemistry (2nd ed.)* published by Al-Saeed Printing & Publishing House (2026, with verified `alsaeeduni.edu.ye` PDF URLs).
 - **Conferences & Workshops:** Header states `40 published conference papers` (`31` conferences/workshops in AR header); Section X lists `60` numbered items (mixed conference papers, conference leadership/secretariat roles, and academic training workshops).
-- **Awards (4 Confirmed):**
+- **Awards (5 Confirmed):**
   1. Second Prize — UGC-SAR Sponsored National Conference on Chemistry of Materials, University of Mumbai, India (20–21 Feb 2009).
   2. Best Presented Ph.D. Thesis for Faculty of Science — Aligarh Muslim University (*AMU Gazette*, Vol. 47, No. 4, Apr 2010).
   3. Golden Distinction Medal for Best Distinguishable Academicians — Taiz University Researcher Honoring Ceremony (13 Dec 2012).
   4. Best Paper Prize — Conference of Science & Development in Yemen (CSDY), International Islamic University Malaysia (IIUM), Malaysia (16–17 Mar 2022).
+  5. Distinguished Commemorative Taiz University Plaque — Ceremony Honoring Outstanding Researchers, Taiz University (10 Sep 2026) *(explicitly added per Professor confirmation, Dec 2026)*.
 - **Teaching Portfolio:**
   - `11` undergraduate subjects listed under Teaching Subjects of Interest (numbered `1–8, 10–12`; note `9` was skipped in CV numbering).
   - `4` postgraduate (M.Sc.) courses taught at Taiz University: Advanced Physical Chemistry, Statistical Thermodynamics, Non-equilibrium Thermodynamics, Research Methodology.

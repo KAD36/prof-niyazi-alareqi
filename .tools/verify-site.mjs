@@ -214,7 +214,7 @@ async function main() {
             await page.waitForTimeout(220);
             await page.screenshot({ path: `${SHOTS_DIR}\\${vp.name}_chem-visual.png`, fullPage: false });
           }
-          if (['/', '/ar', '/projects', '/books', '/contact'].includes(route) && vp.name === 'desktop-1440') {
+          if (['/', '/ar', '/projects', '/books', '/contact', '/ar/contact', '/experience', '/ar/experience'].includes(route) && vp.name === 'desktop-1440') {
             await page.screenshot({ path: `${SHOTS_DIR}\\${vp.name}_${safeName}_full.png`, fullPage: true });
           }
         }
@@ -373,13 +373,44 @@ async function main() {
       const copyLive = await firstVisibleEntry.locator('[data-copy-live]').textContent();
       report.interactions.push({ journey: 'research-catalogue', preFiltered, copyLive, backBtnVisible, scrollAfterBack });
 
-      // 3f. Academic Office Contact Copy test
+      // 3f. Academic Office Contact Copy test (including Al-Saeed email) & Portrait/Awards checks
+      await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle' });
+      const enCap = (await page.textContent('.portrait-caption'))?.trim() || '';
+      if (!enCap.includes('Al-Saeed University')) throw new Error(`EN portrait caption missing Al-Saeed University: "${enCap}"`);
+      await page.goto(`${baseUrl}/ar`, { waitUntil: 'networkidle' });
+      const arCap = (await page.textContent('.portrait-caption'))?.trim() || '';
+      if (!arCap.includes('جامعة السعيد')) throw new Error(`AR portrait caption missing جامعة السعيد: "${arCap}"`);
+
+      await page.goto(`${baseUrl}/experience`, { waitUntil: 'networkidle' });
+      const enAwards = (await page.textContent('.awards-ledger'))?.trim() || '';
+      if (!enAwards.includes('Distinguished Commemorative Taiz University Plaque') || !enAwards.includes('September 10, 2026')) {
+        throw new Error(`EN awards missing Taiz 2026 plaque: "${enAwards}"`);
+      }
+      await page.goto(`${baseUrl}/ar/experience`, { waitUntil: 'networkidle' });
+      const arAwards = (await page.textContent('.awards-ledger'))?.trim() || '';
+      if (!arAwards.includes('درع جامعة تعز التذكاري المتميز') || !arAwards.includes('10 سبتمبر 2026م')) {
+        throw new Error(`AR awards missing Taiz 2026 plaque: "${arAwards}"`);
+      }
+
+      await page.goto(`${baseUrl}/ar/about`, { waitUntil: 'networkidle' });
+      const arLangText = (await page.textContent('.lang-list'))?.trim() || '';
+      if (arLangText.includes('وفق السيرة الذاتية')) {
+        throw new Error(`AR languages still contains forbidden CV note: "${arLangText}"`);
+      }
+      await page.goto(`${baseUrl}/about`, { waitUntil: 'networkidle' });
+      const enLangText = (await page.textContent('.lang-list'))?.trim() || '';
+      if (enLangText.includes('per CV record')) {
+        throw new Error(`EN languages still contains forbidden CV note: "${enLangText}"`);
+      }
+
       await page.goto(`${baseUrl}/contact`, { waitUntil: 'networkidle' });
-      await page.locator('.copy-btn[data-copy-value]').first().click();
+      await page.locator('.copy-btn[data-copy-value="niyazi.alareqi@alsaeeduni.edu.ye"]').click();
       await page.waitForTimeout(120);
       const contactLive = await page.textContent('[data-contact-copy-live]');
-      if (!contactLive || contactLive.length < 3) throw new Error('Contact copy live region did not update');
-      report.interactions.push({ journey: 'contact-copy', contactLive });
+      if (!contactLive || !contactLive.includes('niyazi.alareqi@alsaeeduni.edu.ye')) {
+        throw new Error(`Al-Saeed email copy live region did not update: "${contactLive}"`);
+      }
+      report.interactions.push({ journey: 'professor-updates-verified', enCap, arCap, contactLive });
 
       // 3g. ChemicalVisual stage switching
       await page.goto(`${baseUrl}/projects/bimevox-solid-electrolytes`, { waitUntil: 'networkidle' });

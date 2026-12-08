@@ -51,6 +51,11 @@ const jsonLd = {
         />
         <figcaption class="about-figcap">
           <strong>{IDENTITY.fullName[locale]}</strong>
+          <span class="about-figcap-univs">
+            {locale === 'ar'
+              ? 'جامعة تعز · جامعة السعيد · JINR دوبنا'
+              : 'Taiz University · Al-Saeed University · FLNR / JINR Dubna'}
+          </span>
           <span>{IDENTITY.location[locale]}</span>
         </figcaption>
       </figure>
@@ -182,6 +187,13 @@ const jsonLd = {
 
   .about-figcap strong {
     color: var(--sovereign-ink);
+  }
+
+  .about-figcap-univs {
+    color: var(--sovereign-gold-bright);
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.45;
   }
 
   .ledger-table {

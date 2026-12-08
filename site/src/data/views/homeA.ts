@@ -87,7 +87,8 @@ export function getHomeHeroData(locale: Locale) {
   const heroCopy = isAr
     ? {
         rank: 'أستاذ الكيمياء الفيزيائية · كيمياء وفيزياء المواد',
-        portraitCaption: 'جامعة تعز · مختبر التفاعلات النووية JINR',
+        portraitCaption: 'جامعة تعز · جامعة السعيد · مختبر التفاعلات النووية JINR',
+        portraitAffiliations: ['جامعة تعز', 'جامعة السعيد', 'مختبر التفاعلات النووية JINR'],
         thesis:
           'دراسة كيفية تحكم الاستبدال الذري وهندسة فجوات الأكسجين في التوصيل الأيوني، والتحفيز الضوئي بالضوء المرئي، والتفاعلية الجزيئية عبر الأكاسيد السيراميكية والمواد النانوية والأنظمة الدوائية.',
         primaryCta: 'استكشاف المحاور البحثية',
@@ -105,7 +106,8 @@ export function getHomeHeroData(locale: Locale) {
       }
     : {
         rank: 'Full Professor of Physical Chemistry · Materials Chemistry & Physics',
-        portraitCaption: 'Taiz University · FLNR / JINR Dubna',
+        portraitCaption: 'Taiz University · Al-Saeed University · FLNR / JINR Dubna',
+        portraitAffiliations: ['Taiz University', 'Al-Saeed University', 'FLNR / JINR Dubna'],
         thesis:
           'Investigating how atomic substitution and oxygen-vacancy engineering govern ionic transport, visible-light photocatalysis, and molecular reactivity across ceramic oxides, nanomaterials, and pharmaceutical systems.',
         primaryCta: 'Explore the research',

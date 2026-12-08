@@ -52,7 +52,7 @@ export function getAboutCopy(locale: Locale) {
   const languages = [
     { name: isAr ? 'العربية' : 'Arabic', level: isAr ? 'اللغة الأم' : 'Native' },
     { name: isAr ? 'الإنجليزية' : 'English', level: isAr ? 'ممتازة (التدريس والبحث والتأليف)' : 'Excellent (Teaching, Research & Authorship)' },
-    { name: isAr ? 'الألمانية' : 'German', level: isAr ? 'جيدة (وفق السيرة الذاتية)' : 'Good (per CV record)' },
+    { name: isAr ? 'الألمانية' : 'German', level: isAr ? 'جيدة' : 'Good' },
   ];
 
   const copy = isAr

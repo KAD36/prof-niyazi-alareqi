@@ -52,7 +52,9 @@ const jsonLd = {
               />
             </div>
             <figcaption class="portrait-caption">
-              {heroCopy.portraitCaption}
+              {heroCopy.portraitAffiliations.map((affil) => (
+                <span class="portrait-affil-line">{affil}</span>
+              ))}
             </figcaption>
           </figure>
 
@@ -167,7 +169,7 @@ const jsonLd = {
   }
 
   .portrait-plate {
-    width: 122px;
+    width: 138px;
     flex-shrink: 0;
     background-color: var(--sovereign-elevated);
     border: 1px solid rgba(216, 163, 104, 0.45);
@@ -205,20 +207,31 @@ const jsonLd = {
 
   .portrait-caption {
     margin-top: 0.35rem;
-    padding: 0.22rem 0.35rem;
+    padding: 0.28rem 0.35rem;
+    display: grid;
+    gap: 0.14rem;
     font-size: 0.65rem;
     font-weight: 600;
-    line-height: 1.25;
+    line-height: 1.28;
     text-align: center;
     color: var(--sovereign-gold-bright);
     background-color: rgba(8, 17, 32, 0.85);
     border-radius: var(--radius-sharp);
   }
 
+  .portrait-affil-line {
+    display: block;
+  }
+
+  .portrait-affil-line + .portrait-affil-line {
+    padding-top: 0.14rem;
+    border-top: 1px solid rgba(216, 163, 104, 0.18);
+  }
+
   .credentials-meta {
     display: grid;
     gap: 0.65rem;
-    flex: 1 1 220px;
+    flex: 1 1 200px;
     min-width: 0;
   }
 

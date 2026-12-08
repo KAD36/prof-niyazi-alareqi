@@ -50,11 +50,13 @@ export const TIMELINE_1: TimelineRole[] = [
     highlights: {
       en: [
         'Promoted to Full Professor of Physical Chemistry on 20 December 2022.',
+        'Awarded the Distinguished Commemorative Taiz University Plaque at the Ceremony Honoring Outstanding Researchers, Taiz University (10 Sep 2026).',
         'Appointed Dean of Laboratories, Workshops, Equipping & Investment (16 Feb 2022), plus Coordination Manager of the AWB-USF technician training program.',
         'Editorial Manager of Bulletin of Faculty of Applied Science (BFAS) and General Coordinator of ICTSA & 4SRIC conferences.',
       ],
       ar: [
         'الترقية إلى درجة أستاذ (بروفيسور) في الكيمياء الفيزيائية بتاريخ 20 ديسمبر 2022.',
+        'حائز على درع جامعة تعز التذكاري المتميز في حفل تكريم الباحثين المتميزين، جامعة تعز (10 سبتمبر 2026م).',
         'تكليف عميداً لدائرة المعامل والورش والتجهيزات والاستثمار (16 فبراير 2022) ومنسقاً لبرنامج AWB-USF لتدريب أمناء وفنيي المختبرات.',
         'مدير تحرير مجلة كلية العلوم التطبيقية (BFAS) والأمين العام والمنسق لمؤتمرات ICTSA و4SRIC.',
       ],

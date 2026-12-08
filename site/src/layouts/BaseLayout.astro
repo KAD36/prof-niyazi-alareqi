@@ -61,7 +61,7 @@ const personSchema = {
   honorificPrefix: 'Prof. Dr.',
   jobTitle: IDENTITY.academicTitle.en,
   url: origin,
-  email: IDENTITY.email,
+  email: [IDENTITY.email, IDENTITY.alsaeedEmail],
   image: `${origin}${IDENTITY.portrait}`,
   sameAs: VERIFIED_PROFILES.map((p) => p.url),
   affiliation: [

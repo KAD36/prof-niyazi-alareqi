@@ -33,6 +33,7 @@ export const IDENTITY = {
     ar: 'قسم الكيمياء، كلية العلوم التطبيقية، جامعة تعز، منطقة الحبيل، تعز، الجمهورية اليمنية',
   },
   email: 'niyazi75.alareqi@taiz.edu.ye',
+  alsaeedEmail: 'niyazi.alareqi@alsaeeduni.edu.ye',
   secondaryEmail: 'niyazi75.alareqi@gmail.com',
   phone: '+967-738123525',
   portrait: '/images/niyazi-portrait.webp',

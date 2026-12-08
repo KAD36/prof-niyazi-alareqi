@@ -24,6 +24,17 @@ export const PEER_REVIEW_LEDGER: Array<{ venue: string; publisher: string; count
 
 export const AWARDS: Array<{ date: Record<Locale, string>; title: Record<Locale, string>; scope: Record<Locale, string> }> = [
   {
+    date: { en: 'Sep 10, 2026', ar: '10 سبتمبر 2026م' },
+    title: {
+      en: 'Distinguished Commemorative Taiz University Plaque',
+      ar: 'درع جامعة تعز التذكاري المتميز',
+    },
+    scope: {
+      en: 'The Ceremony Honoring Outstanding Researchers, Taiz University, September 10, 2026',
+      ar: 'حفل تكريم الباحثين المتميزين، جامعة تعز، 10 سبتمبر 2026م',
+    },
+  },
+  {
     date: { en: 'Mar 2022', ar: 'مارس 2022' },
     title: { en: 'Best Paper Prize — Conference of Science & Development in Yemen (CSDY)', ar: 'الجائزة الأولى لأفضل بحث — مؤتمر العلوم والتنمية في اليمن (CSDY)' },
     scope: { en: 'International Islamic University Malaysia (IIUM), Malaysia (16–17 Mar 2022)', ar: 'الجامعة الإسلامية العالمية بماليزيا (IIUM)، ماليزيا' },

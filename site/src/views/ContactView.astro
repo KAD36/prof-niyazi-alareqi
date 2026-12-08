@@ -72,6 +72,28 @@ const jsonLd = {
 
         <article class="monograph-plate channel-plate channel-plate--cobalt">
           <div class="stack-xs">
+            <h3 class="channel-kicker">{copy.alsaeedEmailLabel}</h3>
+            <p class="mono-value channel-value">{IDENTITY.alsaeedEmail}</p>
+          </div>
+          <div class="channel-actions">
+            <a href={`mailto:${IDENTITY.alsaeedEmail}`} class="btn btn--cobalt btn-compact">
+              {copy.alsaeedEmailCta}
+            </a>
+            <button
+              type="button"
+              class="btn btn--outline btn-compact copy-btn"
+              data-copy-value={IDENTITY.alsaeedEmail}
+              data-label-default={copy.copyLabel}
+              data-label-copied={copy.copiedLabel}
+              aria-label={`${copy.copyLabel}: ${IDENTITY.alsaeedEmail}`}
+            >
+              <span data-copy-btn-label>{copy.copyLabel}</span>
+            </button>
+          </div>
+        </article>
+
+        <article class="monograph-plate channel-plate channel-plate--cobalt">
+          <div class="stack-xs">
             <h3 class="channel-kicker">{copy.secondaryEmailLabel}</h3>
             <p class="mono-value channel-value">{IDENTITY.secondaryEmail}</p>
           </div>
@@ -334,9 +356,9 @@ const jsonLd = {
     gap: 1.25rem;
   }
 
-  @media (min-width: 960px) {
+  @media (min-width: 780px) {
     .channels-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
@@ -373,9 +395,10 @@ const jsonLd = {
   }
 
   .channel-value {
-    font-size: 0.98rem;
+    font-size: 0.96rem;
     font-weight: 600;
     color: var(--ink-1);
+    overflow-wrap: anywhere;
   }
 
   .channel-actions {

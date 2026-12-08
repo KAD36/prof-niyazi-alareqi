@@ -20,9 +20,14 @@ const sectionCopy = getHomeSectionCopy(locale);
       </div>
 
       <div class="dispatch-controls stack-xs">
-        <a href={`mailto:${IDENTITY.email}`} class="mono-value dispatch-mail u-sweep">
-          {IDENTITY.email}
-        </a>
+        <div class="dispatch-emails stack-xs">
+          <a href={`mailto:${IDENTITY.email}`} class="mono-value dispatch-mail u-sweep">
+            {IDENTITY.email}
+          </a>
+          <a href={`mailto:${IDENTITY.alsaeedEmail}`} class="mono-value dispatch-mail u-sweep">
+            {IDENTITY.alsaeedEmail}
+          </a>
+        </div>
         <div class="dispatch-buttons">
           <a href={`${prefix}/contact`} class="btn btn--cobalt">{sectionCopy.contactCta}</a>
           <a href={`${prefix}/experience`} class="btn btn--outline">{sectionCopy.contactCareerCta}</a>
@@ -59,6 +64,12 @@ const sectionCopy = getHomeSectionCopy(locale);
 
   .dispatch-h2 {
     font-size: clamp(1.45rem, 2.4vw, 1.95rem);
+  }
+
+  .dispatch-emails {
+    display: grid;
+    gap: 0.22rem;
+    justify-items: start;
   }
 
   .dispatch-mail {
